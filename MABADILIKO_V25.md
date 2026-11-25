@@ -1,0 +1,24 @@
+# MABADILIKO V25
+
+## AI zote
+- 📎 Upload ya picha kwenye AI chat zote (wateja + admin): `zp-ai-upload.js` (picha hupunguzwa kabla ya kutuma). Inahitaji key yenye vision (GOOGLE_GENERATIVE_AI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY au ANTHROPIC_API_KEY).
+- 🧠 Kumbukumbu: kila AI inakumbuka mazungumzo (`ai_memory.json`, inahifadhiwa Supabase).
+- 🤖 Admin → **AI Center**: ongea na AI 5 (Boss, Game Expert, News Editor, Marketing, Automation), hali ya AI/keys, jaribio la AI zote, vitendo vinavyosubiri idhini yako, tuma notification.
+- AI zinazofanya kazi zenyewe (ON/OFF): **Trend Scout** (Steam trending), **News Reporter** (RSS → Kiswahili → Sports News), **TV Keeper** (inakagua Sports TV). Zote zimezimwa mwanzoni.
+
+## Duka
+- Punguzo halisi: weka "Bei ya awali" kwenye game → wateja wanaona "Umepunguzwa X%" (kadi + ukurasa wa bidhaa).
+- Hali ya game: live / inakuja / rasimu. Rasimu hazionekani; "inakuja" haiuzwi (server inazuia).
+- Kila game: BURE au kununua; pia swichi ya "Games ZOTE bure".
+- 🔔 Kengele ya notification kwenye header: game mpya, punguzo, habari, ujumbe wa admin.
+- Home: trailers za games zote, slider haikatwi tena.
+
+## Admin
+- **Timu**: ongeza admin msaidizi na uchague kazi zake (bidhaa, habari, TV, requests, orders, kuponi); mtoe wakati wowote.
+- **Mafunzo**: video 6 + maelezo (folda `guides/`).
+
+## Zilizofutwa
+Gift Cards, eFootball Top Up/Coins, Content, Live TV / Sports (live.html). Sports TV na Sports News zimebaki.
+
+## Zilizoboreshwa
+My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikubwa cha Pakua).

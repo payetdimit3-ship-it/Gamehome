@@ -23,9 +23,9 @@
         <span class="zp-pi" data-ic="cloud"></span>
         <small>CLOUD GAMING</small><h3>Cloud Games</h3><span>Cheza games nzito kwenye simu yoyote — bila kupakua.</span>
       </a>
-      <a class="zp-promo" href="efootball.html" style="--art:linear-gradient(140deg,#6d28d9,#831843)">
-        <span class="zp-pi" data-ic="ball"></span>
-        <small>EFOOTBALL</small><h3>Coins &amp; Vikosi</h3><span>Top-up salama, delivery papo hapo.</span>
+      <a class="zp-promo" href="free-games.html" style="--art:linear-gradient(140deg,#15803d,#1e1b4b)">
+        <span class="zp-pi" data-ic="download"></span>
+        <small>FREE GAMES</small><h3>Games za Bure</h3><span>Pakua bila kulipa — links nyingi kwa kila game.</span>
       </a>
     </div>
   </section>
@@ -49,10 +49,15 @@
     <div class="zp-empty"><p>Inapakia...</p></div>
   </div>
 
+  <!-- TRAILERS ZOTE -->
+  <div class="zp-trl-head"><h2 style="font:700 22px var(--font-d)">🎬 Trailers za Games Zote</h2><span id="trlCount" style="color:#9db0da;font-size:13px"></span></div>
+  <div class="zp-trl" id="zpTrailers"><div class="zp-empty"><p>Inapakia trailers...</p></div></div>
+
   <!-- MORE WORLDS -->
   <div class="zp-sec"><h2>Zaidi ya Gaming</h2></div>
   <div class="zp-strips">
-    <a class="zp-strip" href="live.html" style="--art:linear-gradient(120deg,#0f3d91,#0a1240)"><span class="zp-pi">📺</span><h3>Live TV / Sports</h3><span>Mechi na matukio live, na matokeo ya papo hapo.</span></a>
+    <a class="zp-strip" href="sports-tv.html" style="--art:linear-gradient(120deg,#0f3d91,#0a1240)"><span class="zp-pi">📺</span><h3>Sports TV</h3><span>Channels za michezo live — zinakaguliwa na AI.</span></a>
+    <a class="zp-strip" href="sports-news.html" style="--art:linear-gradient(120deg,#0e7490,#1b0d4a)"><span class="zp-pi">📰</span><h3>Sports News</h3><span>Habari mpya za football na gaming, zinaandikwa na AI.</span></a>
     <a class="zp-strip" href="movies.html" style="--art:linear-gradient(120deg,#7a1fa2,#1b0d4a)"><span class="zp-pi">🎬</span><h3>Movies</h3><span>Filamu na video zilizopakiwa na admin.</span></a>
     <a class="zp-strip" href="academy.html" style="--art:linear-gradient(120deg,#0e7490,#0a1a4a)"><span class="zp-pi">🎓</span><h3>Academy</h3><span>Jifunze coding, design, AI na biashara ya kidijitali.</span></a>
     <a class="zp-strip" href="opportunities.html" style="--art:linear-gradient(120deg,#b45309,#4a0d3a)"><span class="zp-pi">💼</span><h3>Youth Opportunities</h3><span>Kazi, creator work, testing na tournaments.</span></a>
@@ -81,7 +86,7 @@
   <div class="zp-sec"><h2>Njia za Malipo</h2></div>
   <section class="zp-pay">
     <div class="chips"><span>M-Pesa (Vodacom)</span><span>Tigo Pesa</span><span>Airtel Money</span><span>Halotel</span></div>
-    <p>Malipo ni automatic kupitia AzamPay. Ukipata tatizo, tuma pesa moja kwa moja kwa <strong>0786 095 758 — Amina Mwinyi</strong>, kisha wasiliana nasi WhatsApp na namba ya muamala (ref) kupata bidhaa yako.</p>
+    <p>Lipa kwa simu (ClickPesa) — malipo yanathibitishwa automatically. Ukipata tatizo, tumia malipo ya manual au wasiliana nasi WhatsApp na namba ya muamala kupata bidhaa yako.</p>
   </section>
 </div>
 
@@ -105,9 +110,7 @@
     catsEl.innerHTML = ZP.PLATFORMS.map(function(pl){
       var n = counts[pl.key]||0;
       return '<a class="zp-cat" href="shop.html?cat='+pl.key+'"><span class="zp-ci" style="--art:'+pl.art+'">'+ZP.icon(pl.icon)+'</span><b>'+esc(pl.label)+'</b><small>'+(n? n+' bidhaa':'Angalia')+'</small></a>';
-    }).join('') +
-    '<a class="zp-cat" href="giftcards.html"><span class="zp-ci" style="--art:linear-gradient(135deg,#f59e0b,#c2255c)">'+ZP.icon('gift')+'</span><b>Gift Cards</b><small>Steam • PSN</small></a>'+
-    '<a class="zp-cat" href="efootball.html"><span class="zp-ci" style="--art:linear-gradient(135deg,#16a34a,#0b5a8a)">'+ZP.icon('ball')+'</span><b>Top-Up</b><small>eFootball</small></a>';
+    }).join('');
   }
   renderCats([]);
 
@@ -123,7 +126,7 @@
   function safeUrl(u){ u=String(u||''); return /^(https?:\/\/|\/|[\w-]+\.html)/i.test(u) ? u : 'shop.html'; }
   var DEFAULT_SLIDES = [
     {tag:'LIFEISGAMETZ', title:'CHEZA. JIFUNZE. SHINDA.', desc:'Duka la gaming la Tanzania lenye games, digital products, tournaments, live football, Academy na AI assistants — yote sehemu moja.', emoji:'🎮', art:'linear-gradient(120deg,#1a0a56,#0a1f6b 60%,#062a5c)', cta:['Explore Games','shop.html'], cta2:['Gaming Academy','academy.html']},
-    {tag:'DUKA', title:'GAME KEYS & GIFT CARDS', desc:'Games za kudownload moja kwa moja, gift cards na Steam accounts. Lipa kwa M-Pesa, Tigo Pesa, Airtel Money au Halotel.', emoji:'🎁', art:'linear-gradient(120deg,#3b0a5c,#141a6b 60%,#0a2a5c)', cta:['Nunua Sasa','shop.html'], cta2:['Gift Cards','giftcards.html']},
+    {tag:'DUKA', title:'GAMES ZA KUDOWNLOAD', desc:'Games za kudownload moja kwa moja na Steam accounts. Lipa kwa M-Pesa, Tigo Pesa, Airtel Money au Halotel.', emoji:'🎁', art:'linear-gradient(120deg,#3b0a5c,#141a6b 60%,#0a2a5c)', cta:['Nunua Sasa','shop.html'], cta2:['Gift Cards','giftcards.html']},
     {tag:'LIVE', title:'TAZAMA LIVE FOOTBALL', desc:'Mechi live, matokeo ya papo hapo, filamu na video — kila kitu ndani ya LIFEISGAMETZ.', emoji:'⚽', art:'linear-gradient(120deg,#0a3a5c,#0a1a6b 60%,#2a0a5c)', cta:['Watch Live','live.html'], cta2:['Live Scores','livescores.html']}
   ];
   var slidesEl=document.getElementById('zpSlides'), dotsEl=document.getElementById('zpDots'), slider=document.getElementById('zpSlider');
@@ -190,13 +193,41 @@
     fetch('/api/banners').then(function(r){ return r.json(); }).catch(function(){ return {}; })
   ]).then(function(res){
     var prods=res[0]||[], banners=(res[1]&&res[1].banners)||[];
-    var fromProducts=prods.filter(function(p){ return p.admin && (p.trailerUrl||p.imageUrl); }).slice(0,4).map(function(p){
+    var fromProducts=prods.filter(function(p){ return p.admin && p.status!=='draft' && (p.trailerUrl||p.imageUrl); }).map(function(p){
       var id=ytId(p.trailerUrl);
       return {tag:(p.type||'GAME').toUpperCase(), title:p.name, desc:p.desc, price:p.price, yt:id, video:(!id&&p.trailerUrl)?p.trailerUrl:'', image:(!p.trailerUrl)?p.imageUrl:'', poster:p.imageUrl, emoji:p.emoji, art:ZP.art(p.name), cta:['Nunua Sasa',ZP.href(p)]};
     });
-    var fromBanners=banners.slice(0,3).map(function(b){ return {tag:'GAMEHUB UPDATE', title:b.title||'Habari mpya', desc:b.description, image:b.imageUrl||'', poster:b.imageUrl||'', emoji:'📢', art:'linear-gradient(120deg,#3b0a5c,#0a2a6b)', cta:[b.buttonText||'Angalia',safeUrl(b.buttonUrl)]}; });
+    var fromBanners=banners.map(function(b){ return {tag:'GAMEHUB UPDATE', title:b.title||'Habari mpya', desc:b.description, image:b.imageUrl||'', poster:b.imageUrl||'', emoji:'📢', art:'linear-gradient(120deg,#3b0a5c,#0a2a6b)', cta:[b.buttonText||'Angalia',safeUrl(b.buttonUrl)]}; });
     var all=fromProducts.concat(fromBanners);
     if (all.length) build(all.concat(DEFAULT_SLIDES.slice(0, Math.max(0,3-all.length))));
+  });
+
+
+  /* ---------- Trailers zote ---------- */
+  function trlModal(html){
+    var m=document.createElement('div'); m.style.cssText='position:fixed;inset:0;z-index:900;background:rgba(3,6,24,.9);display:grid;place-items:center;padding:16px';
+    m.innerHTML='<div style="width:min(960px,100%);aspect-ratio:16/9;position:relative;background:#000;border-radius:14px;overflow:hidden">'+html+'<button type="button" aria-label="Funga" style="position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:20px;cursor:pointer">×</button></div>';
+    m.addEventListener('click',function(e){ if(e.target===m||e.target.tagName==='BUTTON') m.remove(); });
+    document.addEventListener('keydown',function k(e){ if(e.key==='Escape'){ m.remove(); document.removeEventListener('keydown',k); } });
+    document.body.appendChild(m);
+  }
+  ZP.loadProducts().then(function(list){
+    var withT=list.filter(function(p){ return p.trailerUrl && p.status!=='draft'; });
+    var box=document.getElementById('zpTrailers'), cnt=document.getElementById('trlCount');
+    cnt.textContent=withT.length? (withT.length+' trailers') : '';
+    if(!withT.length){ box.innerHTML='<div class="zp-empty"><h3>Bado hakuna trailers</h3><p>Admin akiweka trailer kwenye game zitaonekana hapa.</p></div>'; return; }
+    box.innerHTML=withT.map(function(p,i){
+      var id=ytId(p.trailerUrl);
+      var th=id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg">':(p.imageUrl?'<img loading="lazy" alt="" src="'+esc(p.imageUrl)+'">':'');
+      var price=p.status==='soon'?'Inakuja':(p.free?'FREE':(p.discountPercent>0?'-'+p.discountPercent+'% • ':'')+ZP.money(p.price)+' TZS');
+      return '<div class="zp-trl-card" data-i="'+i+'" tabindex="0" role="button" aria-label="Cheza trailer ya '+esc(p.name)+'"><div class="th" style="--art:'+ZP.art(p.name)+'">'+th+'<div class="pl"><i>▶</i></div></div><div class="bd"><b>'+esc(p.name)+'</b><span>'+esc(price)+'</span></div></div>';
+    }).join('');
+    function open(i){
+      var p=withT[i], id=ytId(p.trailerUrl);
+      trlModal(id?'<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>':'<video src="'+esc(p.trailerUrl)+'" controls autoplay playsinline style="width:100%;height:100%"></video>');
+    }
+    box.addEventListener('click',function(e){ var c=e.target.closest('.zp-trl-card'); if(c) open(+c.dataset.i); });
+    box.addEventListener('keydown',function(e){ var c=e.target.closest('.zp-trl-card'); if(c&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); open(+c.dataset.i); } });
   });
 
   /* ---------- AI helpers ---------- */

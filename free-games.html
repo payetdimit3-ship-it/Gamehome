@@ -84,9 +84,9 @@
     var img=p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':'';
     var linkHtml='';
     if (links.length){
-      linkHtml='<div class="fg-links">'+links.map(function(l,i){
-        return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"'+(i>1?' class="fg-extra" hidden':'')+'><span>⬇️ '+esc(l.label)+'</span><span>↗</span></a>';
-      }).join('')+'</div>'+(links.length>2?'<button type="button" class="fg-more" data-more="1">+ Links '+(links.length-2)+' zaidi</button>':'');
+      var rest=links.slice(1);
+      linkHtml='<a class="fg-dl" href="'+esc(links[0].url)+'" target="_blank" rel="noopener noreferrer">⬇️ Pakua sasa — '+esc(links[0].label)+'</a>'+
+        (rest.length?'<div class="fg-links">'+rest.map(function(l,i){ return '<a href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer"'+(i>0?' class="fg-extra" hidden':'')+'><span>⬇️ '+esc(l.label)+'</span><span>↗</span></a>'; }).join('')+'</div>'+(rest.length>1?'<button type="button" class="fg-more" data-more="1">+ Links '+(rest.length-1)+' zaidi</button>':''):'');
     } else {
       linkHtml='<p class="fg-specs">Link bado haijawekwa — <a href="'+esc(ZP.waLink('Naomba link ya '+p.name))+'" target="_blank" rel="noopener" style="color:var(--cyan)">omba kwa WhatsApp</a>.</p>';
     }

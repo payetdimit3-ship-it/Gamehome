@@ -87,7 +87,7 @@
 
   function card(it,i){
     var files=ZPFiles(it), link=files.length?files[0].url:'', tag=files.length?'DOWNLOAD':(it.accountUser?'ACCOUNT':'IMENUNULIWA');
-    return '<article class="mg-item"><div class="mg-face" style="--art:'+ZP.art(it.name)+'"><span class="e">'+esc(it.emoji||'🎮')+'</span><span class="ac-tag">'+tag+'</span></div>'+
+    return '<article class="mg-item"><div class="mg-face" style="--art:'+ZP.art(it.name)+'">'+(it.imageUrl?'<img src="'+esc(it.imageUrl)+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">':'<span class="e">'+esc(it.emoji||'🎮')+'</span>')+'<span class="ac-tag">'+tag+'</span></div>'+
       '<div class="mg-body"><h3>'+esc(it.name)+'</h3><small>'+esc(new Date(it.date).toLocaleDateString())+(it.qty>1?' • × '+it.qty:'')+'</small>'+
       (files.length?'<div style="display:grid;gap:6px;margin-top:6px">'+files.map(function(f,n){ return '<a class="zp-btn sm" href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+ZP.icon('download')+esc((files.length>1?(n+1)+'. ':'')+f.label)+'</a>'; }).join('')+'</div>':'')+
       (it.accountUser?'<button class="zp-btn ghost sm" type="button" data-cred="'+i+'">'+ZP.icon('shield')+'Taarifa za account</button><div class="mg-cred" id="cred'+i+'" hidden></div>':'')+
@@ -121,12 +121,15 @@
           if (i.rentalMinutes) return;                     // rentals live in "Muda wa Kucheza"
           var k=(i.name||'')+'|'+(i.downloadLink||'')+'|'+((i.links||[]).map(function(l){return l.url;}).join(','))+'|'+(i.accountUser||'');
           if (seen[k]) return; seen[k]=1;
-          items.push({name:i.name||'Bidhaa',emoji:i.emoji,qty:Number(i.qty)||1,downloadLink:i.downloadLink,downloadLabel:i.downloadLabel,links:i.links,accountUser:i.accountUser,accountPassword:i.accountPassword,date:o.date});
+          items.push({name:i.name||'Bidhaa',emoji:i.emoji,imageUrl:i.imageUrl,qty:Number(i.qty)||1,downloadLink:i.downloadLink,downloadLabel:i.downloadLabel,links:i.links,accountUser:i.accountUser,accountPassword:i.accountPassword,date:o.date});
         });
       });
       note.textContent=pending?('Oda '+pending+' bado zinasubiri uthibitisho wa malipo — angalia My Orders.'):'';
       if (!items.length){ empty('Bado hakuna game kwenye maktaba','Games ulizonunua na malipo yaliyothibitishwa zinaonekana hapa.','<a class="zp-btn" href="shop.html">'+ZP.icon('bag')+'Nenda Dukani</a>'); return; }
-      lib.innerHTML=items.map(card).join('');
+      var tools=document.getElementById('mgTools');
+      if(!tools){ tools=document.createElement('div'); tools.id='mgTools'; tools.style.cssText='display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px'; tools.innerHTML='<label class="zp-search" style="flex:1;min-width:220px"><input id="mgSearch" type="search" placeholder="Tafuta kwenye maktaba yako…" aria-label="Tafuta"></label><b style="color:#9db0da;font-size:13px" id="mgCount"></b>'; lib.parentNode.insertBefore(tools,lib); }
+      function draw(){ var q=(document.getElementById('mgSearch').value||'').toLowerCase(); var list=items.filter(function(x){ return !q||String(x.name).toLowerCase().indexOf(q)>-1; }); document.getElementById('mgCount').textContent=list.length+' / '+items.length+' games'; lib.innerHTML=list.length?list.map(function(x){ return card(x,items.indexOf(x)); }).join(''):'<div class="zp-empty" style="grid-column:1/-1"><h3>Hakuna kilichopatikana</h3><p>Jaribu neno lingine.</p></div>'; }
+      document.getElementById('mgSearch').addEventListener('input',draw); draw();
     }).catch(function(){ empty('Imeshindikana kupakia maktaba','Angalia mtandao kisha jaribu tena.','<button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button>'); });
   }
 })();

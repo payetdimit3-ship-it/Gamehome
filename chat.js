@@ -293,3 +293,6 @@ Uliza chochote! 😊</div>
     r.start();
   });
 })();
+
+/* upload ya picha kwa AI zote (zp-ai-upload.js) */
+(function(){ if (window.__zpAiUpload || document.querySelector('script[src="zp-ai-upload.js"]')) return; var s=document.createElement('script'); s.src='zp-ai-upload.js'; document.head.appendChild(s); })();

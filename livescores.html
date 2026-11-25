@@ -14,7 +14,7 @@
     <div><h1>Live Scores</h1><p>Matokeo ya mechi yanayosasishwa na admin. Ukurasa unajisasisha wenyewe kila sekunde 30.</p></div>
     <div class="zp-ph-side">
       <span class="ls-pill live" id="liveCount" hidden><i class="ls-dot"></i><span></span></span>
-      <a class="zp-btn ghost" href="live.html"><span data-ic="tv"></span>Watch Live</a>
+      <a class="zp-btn ghost" href="sports-tv.html"><span data-ic="tv"></span>Sports TV</a>
     </div>
   </header>
 
@@ -47,7 +47,7 @@
     var score = (live||st==='ended') && hasScore(m)
       ? '<div class="ls-score"><span>'+esc(m.homeScore)+'</span><em>–</em><span>'+esc(m.awayScore)+'</span></div>'
       : '<div class="ls-score pending">'+'vs'+'</div>';
-    var watch = (m.streamUrl||m.videoUrl) && st!=='ended' ? '<a class="zp-btn sm" href="live.html?id='+encodeURIComponent(m.id)+'">'+ZP.icon('play')+'<span class="lbl">Tazama</span></a>' : '';
+    var watch = (m.streamUrl||m.videoUrl) && st!=='ended' ? '<a class="zp-btn sm" target="_blank" rel="noopener" href="'+ZP.esc(m.streamUrl||m.videoUrl)+'">'+ZP.icon('play')+'<span class="lbl">Tazama</span></a>' : '';
     return '<div class="ls-row'+(live?' is-live':'')+'">'+
       '<div class="ls-status">'+status+'</div>'+
       '<div class="ls-team home">'+(t[1]?'<span>'+esc(t[0])+'</span>'+badge(t[0]):'<span>'+esc(t[0])+'</span>')+'</div>'+
