@@ -13,7 +13,7 @@ const app = express();
 app.set('trust proxy', 1);   // Render ina proxy 1 — req.ip inakuwa IP halisi ya mteja
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|package(-lock)?\.json|tools(\/.*)?|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|package(-lock)?\.json|tools(\/.*)?|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -155,27 +155,28 @@ const USER_PAGE_ALIASES = {
   'home':'index.html','store':'store.html','games':'games.html','psp-gaming':'psp-gaming.html',
   'ps2-gaming':'ps2-gaming.html','ps3-gaming':'ps3-gaming.html','winlator-gamehub':'winlator-gamehub.html',
   'nintendo-switch':'nintendo-switch.html','android-gaming':'android-gaming.html','pc-gaming':'pc-gaming.html',
-  'movies':'movies.html','live-tv-esports':'live-tv-esports.html','live-scores':'live-scores.html',
+  'movies':'movies.html','live-scores':'live-scores.html',
   'tournament':'tournament.html','betting':'betting.html','academy':'academy.html','courses':'courses.html',
-  'cloud-gaming':'cloud-gaming.html','efootball-topup':'efootball-topup.html','gift-cards':'gift-cards.html',
+  'cloud-gaming':'cloud-gaming.html',
   'community-chat':'community-chat.html','health-assistant':'health-assistant.html','ai-assistant':'ai-assistant.html',
   'marketplace':'marketplace.html','wishlist':'wishlist.html','cart':'cart.html','my-games-library':'my-games-library.html',
   'profile':'profile.html','login':'login.html','register':'register.html','product-details':'product-details.html',
-  'checkout':'checkout.html','live-football-watch':'live-football-watch.html','live-movies-player':'live-movies-player.html',
+  'checkout':'checkout.html','live-movies-player':'live-movies-player.html',
   'game-trailer':'game-trailer.html','sports-tv':'sports-tv.html','sports-news':'sports-news.html',
   'my-orders':'my-orders.html','requests-transactions':'requests-transactions.html','contact-support':'contact-support.html',
-  'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html','content':'content.html'
+  'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html'
 };
 const ADMIN_PAGE_ALIASES = {
+  'ai-center':'ai-center.html','team-management':'team-management.html','guides':'guides.html',
   'dashboard':'dashboard.html','games-management':'games-management.html','products-management':'products-management.html',
   'movies-management':'movies-management.html','trailers-management':'trailers-management.html','hero-homepage-management':'hero-homepage-management.html',
-  'live-matches-management':'live-matches-management.html','efootball-topup-management':'efootball-topup-management.html',
-  'cloud-gaming-management':'cloud-gaming-management.html','gift-cards-management':'gift-cards-management.html',
+  'live-matches-management':'live-matches-management.html',
+  'cloud-gaming-management':'cloud-gaming-management.html',
   'marketplace-management':'marketplace-management.html','users-management':'users-management.html','orders-sales':'orders-sales.html',
   'coupons-discounts':'coupons-discounts.html','withdraw-requests':'withdraw-requests.html','support-tickets':'support-tickets.html',
   'courses-management':'courses-management.html','lessons-videos-management':'lessons-videos-management.html','students-management':'students-management.html',
   'sports-tv-management':'sports-tv-management.html','sports-news-management':'sports-news-management.html',
-  'analytics':'analytics.html','reports':'reports.html','storage-server':'storage-server.html','settings':'settings.html','web-content':'web-content.html','content-management':'content-management.html','news-management':'news-management.html','tv-management':'tv-management.html','admin-chat':'admin-chat.html'
+  'analytics':'analytics.html','reports':'reports.html','storage-server':'storage-server.html','settings':'settings.html','web-content':'web-content.html','news-management':'news-management.html','admin-chat':'admin-chat.html'
 };
 function servePageAlias(map, req, res) {
   const key = String(req.params.page || '').replace(/\.html$/i, '').toLowerCase();
@@ -199,7 +200,8 @@ const TRACKED_FILES = [
   'matches.json', 'tournaments.json', 'live_streams.json',
   'courses.json', 'movies.json', 'media.json',
   'ai_builder_runs.json', 'banners.json', 'settings.json',
-  'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json'
+  'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json',
+  'ai_memory.json', 'notifications.json', 'ai_agents.json'
 ];
 
 function readJson(file, fallback) {
@@ -486,7 +488,7 @@ app.post('/api/auth/login', (req, res) => {
 app.get('/api/auth/me', (req, res) => {
   const user = getUserByToken(req);
   if (!user) return res.status(401).json({ error: 'Huna token au token si sahihi' });
-  res.json({ success: true, user: { name: user.name, email: user.email, phone: user.phone || '', created: user.created || null, balance: user.balance || 0, adminEarnings: user.adminEarnings || 0, isAdmin: !!user.isAdmin, isStaff: !!user.isStaff } });
+  res.json({ success: true, user: { name: user.name, email: user.email, phone: user.phone || '', created: user.created || null, balance: user.balance || 0, adminEarnings: user.adminEarnings || 0, isAdmin: !!user.isAdmin, isStaff: !!user.isStaff, permissions: Array.isArray(user.permissions) ? user.permissions : (user.isStaff ? ['products', 'requests'] : []) } });
 });
 
 app.put('/api/auth/profile', (req, res) => {
@@ -941,6 +943,10 @@ function isStaffUser(req) { const u = getUserByToken(req); return !!(u && (u.isA
 function publicProduct(p) {
   const out = { ...p };
   delete out.accountUser; delete out.accountPassword;
+  // Hali ya "Games zote BURE" (admin anaweza kuiwasha) — inahusu games zenye file/link pekee
+  if (!out.free && AIC.isFreeAll() && (!out.section || out.section === 'shop') && (out.downloadLink || (out.links || []).length)) out.free = true;
+  out.discountPercent = AIC.discountOf(out);
+  if (out.status === 'soon') { delete out.downloadLink; delete out.links; return out; }   // "Inakuja" — haiuzwi bado
   if (!out.free) { delete out.downloadLink; delete out.links; }
   else {   // games za FREE: 's3:' inakuwa link ya muda mfupi
     out.downloadLink = resolveFileUrl(out.downloadLink);
@@ -950,30 +956,32 @@ function publicProduct(p) {
 }
 app.get('/api/products', (req, res) => {
   const products = Object.values(readJson('products.json', {}));
-  res.json({ success: true, products: isStaffUser(req) ? products : products.map(publicProduct) });
+  res.json({ success: true, freeAll: AIC.isFreeAll(), products: isStaffUser(req) ? products.map(p => ({ ...p, discountPercent: AIC.discountOf(p) })) : products.filter(p => p.status !== 'draft').map(publicProduct) });
 });
 
 app.post('/api/products', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
-  const { name, type, price, emoji, desc, downloadLink, downloadLabel, imageUrl, trailerUrl, category, section, accountUser, accountPassword, free, platform, links, specs, features, requirements } = req.body;
+  if (!AIC.canDo(user, 'products')) return res.status(403).json({ error: 'Huna ruhusa ya kuongeza bidhaa' });
+  const { name, type, price, emoji, desc, downloadLink, downloadLabel, imageUrl, trailerUrl, category, section, accountUser, accountPassword, free, platform, links, specs, features, requirements, origPrice, status } = req.body;
   const isFree = free === true || free === 'true';
   if (!name || (!price && !isFree)) return res.status(400).json({ error: 'Jaza jina na bei (au weka Free)' });
   const products = readJson('products.json', {});
   const id = 'p' + Date.now() + crypto.randomBytes(2).toString('hex');   // random suffix: hakuna mgongano wa id
   const plat = PLATFORM_KEYS.includes(String(platform || '').toLowerCase()) ? String(platform).toLowerCase() : '';
-  products[id] = { id, name, type: type || 'Bidhaa', price: isFree ? 0 : Number(price), emoji: emoji || '🎮', desc: cleanBody(desc, 3000), downloadLink: downloadLink || '', imageUrl: imageUrl || '', trailerUrl: trailerUrl || '', category: category || 'Zote', section: section || 'shop', accountUser: accountUser || '', accountPassword: accountPassword || '', free: isFree, platform: plat, links: cleanLinks(links), specs: String(specs || '').slice(0, 600), downloadLabel: cleanPublicText(downloadLabel, 40), features: cleanLines(features, 10, 140), requirements: cleanRequirements(requirements) };
+  products[id] = { id, name, type: type || 'Bidhaa', price: isFree ? 0 : Number(price), emoji: emoji || '🎮', desc: cleanBody(desc, 3000), downloadLink: downloadLink || '', imageUrl: imageUrl || '', trailerUrl: trailerUrl || '', category: category || 'Zote', section: section || 'shop', accountUser: accountUser || '', accountPassword: accountPassword || '', free: isFree, platform: plat, links: cleanLinks(links), specs: String(specs || '').slice(0, 600), downloadLabel: cleanPublicText(downloadLabel, 40), features: cleanLines(features, 10, 140), requirements: cleanRequirements(requirements),
+    origPrice: (!isFree && Number(origPrice) > Number(price)) ? Number(origPrice) : 0, status: ['live', 'soon', 'draft'].includes(status) ? status : 'live', addedBy: user.email, createdAt: new Date().toISOString() };
   const saved = await writeJson('products.json', products);
+  if ((products[id].section === 'shop') && products[id].status === 'live') AIC.notify({ type: 'newgame', title: '🎮 Game mpya: ' + name, body: isFree ? 'Ni BURE — pakua sasa.' : (products[id].origPrice ? 'Punguzo ' + AIC.discountOf(products[id]) + '% — sasa ' + Number(price).toLocaleString() + ' TZS' : 'Sasa inapatikana dukani.'), url: 'product.html?id=' + id, img: products[id].imageUrl });
   res.json({ success: true, id, persistent: saved.cloud !== false });
 });
 
 app.put('/api/products/:id', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'products')) return res.status(403).json({ error: 'Huna ruhusa ya kuhariri bidhaa' });
   const products = readJson('products.json', {});
   const existing = products[req.params.id];
   if (!existing) return res.status(404).json({ error: 'Bidhaa haipatikani' });
-  const { name, type, price, emoji, desc, downloadLink, downloadLabel, imageUrl, trailerUrl, category, section, accountUser, accountPassword, free, platform, links, specs, features, requirements } = req.body;
+  const { name, type, price, emoji, desc, downloadLink, downloadLabel, imageUrl, trailerUrl, category, section, accountUser, accountPassword, free, platform, links, specs, features, requirements, origPrice, status } = req.body;
   const isFree = free === undefined ? !!existing.free : (free === true || free === 'true');
   const plat = platform === undefined ? (existing.platform || '') : (PLATFORM_KEYS.includes(String(platform).toLowerCase()) ? String(platform).toLowerCase() : '');
   products[req.params.id] = {
@@ -996,7 +1004,16 @@ app.put('/api/products/:id', async (req, res) => {
     links: links !== undefined ? cleanLinks(links) : (existing.links || []),
     specs: specs !== undefined ? String(specs).slice(0, 600) : (existing.specs || '')
   };
+  const np = products[req.params.id];
+  if (origPrice !== undefined) np.origPrice = (!np.free && Number(origPrice) > Number(np.price)) ? Number(origPrice) : 0;
+  else if (np.origPrice && Number(np.price) >= Number(np.origPrice)) np.origPrice = 0;   // bei ilipandishwa — punguzo limeisha
+  if (['live', 'soon', 'draft'].includes(status)) np.status = status;
   const saved = await writeJson('products.json', products);
+  if ((np.section || 'shop') === 'shop' && (np.status || 'live') === 'live') {
+    if (AIC.discountOf(np) > AIC.discountOf(existing)) AIC.notify({ type: 'discount', title: '🏷️ Punguzo ' + AIC.discountOf(np) + '%: ' + np.name, body: 'Sasa ' + Number(np.price).toLocaleString() + ' TZS badala ya ' + Number(np.origPrice).toLocaleString() + ' TZS', url: 'product.html?id=' + np.id, img: np.imageUrl });
+    else if ((existing.status || 'live') !== 'live') AIC.notify({ type: 'newgame', title: '🎮 Game mpya: ' + np.name, body: np.free ? 'Ni BURE — pakua sasa.' : 'Sasa inapatikana dukani.', url: 'product.html?id=' + np.id, img: np.imageUrl });
+    else if (!existing.free && np.free) AIC.notify({ type: 'promo', title: '🎁 Sasa ni BURE: ' + np.name, body: 'Pakua bila kulipa.', url: 'product.html?id=' + np.id, img: np.imageUrl });
+  }
   res.json({ success: true, product: products[req.params.id], persistent: saved.cloud !== false });
 });
 
@@ -1386,7 +1403,8 @@ function priceCart(items, couponCode, wantsShipping) {
     } else {
       product = products[String(it.id)];
       if (!product) return { error: 'Bidhaa "' + cleanPublicText(it.name || it.id, 60) + '" haipatikani tena. Iondoe kwenye kikapu.' };
-      if (product.free) return { error: '"' + product.name + '" ni FREE — pakua moja kwa moja kwenye Free Games.' };
+      if (product.free || (AIC.isFreeAll() && (!product.section || product.section === 'shop') && (product.downloadLink || (product.links || []).length))) return { error: '"' + product.name + '" ni FREE — pakua moja kwa moja kwenye Free Games.' };
+      if (product.status === 'soon' || product.status === 'draft') return { error: '"' + product.name + '" bado haijafunguliwa kwa kununua (inakuja hivi karibuni).' };
       unit = Number(product.price);
       row = { id: product.id, name: product.name, emoji: product.emoji || '🎮', imageUrl: product.imageUrl || '' };
     }
@@ -1733,9 +1751,21 @@ async function askAI(prompt, preferred, opts) {
     }
   };
 
+  // 🖼️ Picha: ni providers zenye vision tu zinazotumika (google, anthropic, openai, openrouter, groq)
+  const images = Array.isArray(opts.images) ? opts.images.filter(x => /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(String(x || ''))).slice(0, 3) : [];
+  if (images.length) {
+    providers.groq.model = process.env.NEXUS_GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct';
+    providers.openrouter.model = process.env.NEXUS_OPENROUTER_VISION_MODEL || 'google/gemini-2.0-flash-001';
+    providers.openai.model = process.env.NEXUS_OPENAI_VISION_MODEL || 'gpt-4o-mini';
+    providers.anthropic.model = process.env.NEXUS_ANTHROPIC_VISION_MODEL || providers.anthropic.model;
+    providers.google.model = process.env.NEXUS_GOOGLE_VISION_MODEL || 'gemini-2.0-flash';
+    delete providers.cerebras.key; delete providers.deepseek.key;   // hazina vision
+  }
   const configured = Object.keys(providers).filter(p => providers[p].key);
   if (!configured.length) {
-    return 'AI API key haijawekwa. Weka CEREBRAS_API_KEY au GROQ_API_KEY kwenye Render.';
+    return images.length
+      ? 'Kusoma picha kunahitaji AI key yenye vision (GOOGLE_GENERATIVE_AI_API_KEY, GROQ_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY au ANTHROPIC_API_KEY) kwenye Render.'
+      : 'AI API key haijawekwa. Weka CEREBRAS_API_KEY au GROQ_API_KEY kwenye Render.';
   }
 
   const primary = preferred && providers[preferred] && providers[preferred].key
@@ -1773,7 +1803,9 @@ async function askAI(prompt, preferred, opts) {
             model: cfg.model,
             messages: [
               { role: 'system', content: SYS },
-              { role: 'user', content: clean(prompt) }
+              { role: 'user', content: images.length
+                ? [{ type: 'text', text: clean(prompt) }].concat(images.map(u => ({ type: 'image_url', image_url: { url: u } })))
+                : clean(prompt) }
             ],
             temperature: 0.7,
             max_tokens: MAXTOK
@@ -1788,7 +1820,7 @@ async function askAI(prompt, preferred, opts) {
         const response = await fetch('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01' },
-          body: JSON.stringify({ model: cfg.model, max_tokens: MAXTOK, temperature: 0.7, system: SYS, messages: [{ role: 'user', content: clean(prompt) }] })
+          body: JSON.stringify({ model: cfg.model, max_tokens: MAXTOK, temperature: 0.7, system: SYS, messages: [{ role: 'user', content: images.length ? images.map(u => { const m = u.match(/^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i); return { type: 'image', source: { type: 'base64', media_type: m[1].toLowerCase().replace('image/jpg', 'image/jpeg'), data: m[2] } }; }).concat([{ type: 'text', text: clean(prompt) }]) : clean(prompt) }] })
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data?.error?.message || ('HTTP ' + response.status));
@@ -1801,7 +1833,7 @@ async function askAI(prompt, preferred, opts) {
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents: [{ parts: [{ text: clean(prompt) }] }], generationConfig: { temperature: 0.7, maxOutputTokens: MAXTOK } })
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYS }] }, contents: [{ parts: [{ text: clean(prompt) }].concat(images.map(u => { const m = u.match(/^data:(image\/[a-z0-9.+-]+);base64,(.*)$/i); return { inlineData: { mimeType: m[1].toLowerCase().replace('image/jpg', 'image/jpeg'), data: m[2] } }; })) }], generationConfig: { temperature: 0.7, maxOutputTokens: MAXTOK } })
           }
         );
         const data = await response.json();
@@ -1897,8 +1929,9 @@ function aiLimit(req, res, next) {
 
 // ═══════════ 💬 AI CHAT ═══════════
 app.post('/api/ai/chat', aiLimit, async (req, res) => {
-  const { message, history } = req.body;
-  if (!message || !message.trim()) return res.status(400).json({ error: 'Andika ujumbe' });
+  const { history } = req.body;
+  const message = String(req.body.message || '').trim() || (Array.isArray(req.body.images) && req.body.images.length ? '(mteja ametuma picha)' : '');
+  if (!message) return res.status(400).json({ error: 'Andika ujumbe' });
   const products = Object.values(readJson('products.json', {}));
   const productList = products.length ? products.map(p => '• ' + p.name + ' (' + (p.type || 'Bidhaa') + ') — ' + Number(p.price).toLocaleString() + ' TZS' + (p.downloadLink ? ' [download moja kwa moja]' : ' [Steam key/account]')).join('\n') : 'Hakuna bidhaa bado kwenye duka';
   let transcript = '';
@@ -1920,7 +1953,9 @@ Malipo: M-Pesa, Tigo Pesa, Airtel Money, HaloPesa kupitia ClickPesa au Malipo Ma
 ${transcript}Jibu swali hili la sasa HIVI: "${message}"
 
 Jibu kwa ufupi (sentensi 2-4), kirafiki, kwa Kiswahili.`;
-  const reply = await askAI(prompt);
+  const _p = AIC.prep(req, 'shop');
+  const reply = await askAI(_p.memory + prompt + (_p.images.length ? '\n\n[Mteja ametuma picha — ichambue na ujibu kulingana nayo.]' : ''), undefined, { images: _p.images });
+  AIC.save(_p, message, reply, _p.images.length > 0);
   res.json({ reply });
 });
 
@@ -1961,11 +1996,14 @@ app.post('/api/public-chat/ai', async (req, res) => {
   if (!publicAiAllowed(ip)) return res.status(429).json({ error: 'AI inapumzika sekunde chache. Jaribu tena baada ya muda mfupi.' });
   const name = cleanPublicText(req.body?.name, 32) || 'Mgeni';
   let message = cleanPublicText(req.body?.message, 500).replace(/^\s*@(ai|nexus|gamehub)\b[:,]?\s*/i, '').trim();
+  if (!message && Array.isArray(req.body?.images) && req.body.images.length) message = '(ametuma picha — ichambue)';
   if (!message) return res.status(400).json({ error: 'Andika swali kwanza.' });
   const all = readJson('public_chat.json', []);
   const recent = all.slice(-6).map(m => (m.isAI ? 'AI' : m.name) + ': ' + String(m.message).slice(0, 160)).join('\n');
   const prompt = 'Mazungumzo ya karibuni ya chat (taarifa tu):\n' + recent + '\n\nSwali la ' + name + ' kwa AI: ' + message;
-  const reply = await askAI(prompt, undefined, { system: COMMUNITY_AI_SYSTEM, maxTokens: 600 });
+  const _p = AIC.prep(req, 'community');
+  const reply = await askAI(_p.memory + prompt, undefined, { system: COMMUNITY_AI_SYSTEM, maxTokens: 600, images: _p.images });
+  AIC.save(_p, message, reply, _p.images.length > 0);
   const now = Date.now();
   const askRow = { id: 'chat_' + now + '_' + crypto.randomBytes(3).toString('hex'), name, message: '@AI ' + message, time: new Date(now).toISOString() };
   const aiRow = { id: 'chat_' + (now + 1) + '_' + crypto.randomBytes(3).toString('hex'), name: '🤖 GameHub AI', message: String(reply).slice(0, 1500), isAI: true, replyTo: askRow.id, time: new Date(now + 1).toISOString() };
@@ -2112,7 +2150,7 @@ app.post('/api/ai/game-advisor', async (req, res) => {
   const ip = getIP(req);
   if (!advisorAllowed(ip)) return res.status(429).json({ error: 'Subiri sekunde chache kisha jaribu tena.' });
   const b = req.body || {};
-  const message = String(b.message || '').trim().slice(0, 1200);
+  const message = String(b.message || '').trim().slice(0, 1200) || (Array.isArray(b.images) && b.images.length ? '(mteja ametuma picha ya kifaa/game — ichambue)' : '');
   if (!message) return res.status(400).json({ error: 'Andika swali' });
   const cat = Object.prototype.hasOwnProperty.call(ADVISOR_KB, b.category) ? b.category : 'android';
   const d = b.device && typeof b.device === 'object' ? b.device : {};
@@ -2128,14 +2166,17 @@ app.post('/api/ai/game-advisor', async (req, res) => {
   }
   const hist = Array.isArray(b.history) ? b.history.slice(-6).map(h => (h.role === 'user' ? 'Mteja: ' : 'Advisor: ') + String(h.text || '').slice(0, 300)).join('\n') : '';
   const prompt = (deviceLine ? 'Kifaa cha mteja: ' + deviceLine + '\n' : 'Mteja bado hajaweka specs za kifaa.\n') + (productLine ? productLine + '\n' : '') + (hist ? 'Mazungumzo ya awali:\n' + hist + '\n' : '') + '\nSwali jipya la mteja: ' + message;
-  const reply = await askAI(prompt, undefined, { system: advisorSystem(cat), maxTokens: 800 });
+  const _p = AIC.prep(req, 'advisor');
+  const reply = await askAI(_p.memory + prompt, undefined, { system: advisorSystem(cat), maxTokens: 800, images: _p.images });
+  AIC.save(_p, message, reply, _p.images.length > 0);
   res.json({ success: true, reply, category: cat });
 });
 
 // ═══════════ 🩺 AI HEALTH ═══════════
 app.post('/api/ai/health', aiLimit, async (req, res) => {
-  const { message, history } = req.body;
-  if (!message || !String(message).trim()) return res.status(400).json({ error: 'Andika swali' });
+  const { history } = req.body;
+  const message = String(req.body.message || '').trim() || (Array.isArray(req.body.images) && req.body.images.length ? '(mtumiaji ametuma picha)' : '');
+  if (!message) return res.status(400).json({ error: 'Andika swali' });
   const safeMessage = healthSafetyLayer(String(message).slice(0, 5000));
   const transcript = Array.isArray(history) ? history.slice(-8).map(h => `${h && h.role === 'user' ? 'user' : 'assistant'}: ${String(h && h.text || '').slice(0, 400)}`).join('\n') : '';
   const prompt = `Wewe ni msaidizi wa taarifa za afya wa jamii ndani ya GameHub.
@@ -2145,7 +2186,9 @@ Usiombe taarifa nyeti zisizo muhimu.
 Mazungumzo:
 ${transcript}
 Swali jipya: ${safeMessage}`;
-  const reply = await askAI(prompt, process.env.NEXUS_HEALTH_PROVIDER || 'cerebras');
+  const _p = AIC.prep(req, 'health');
+  const reply = await askAI(_p.memory + prompt, process.env.NEXUS_HEALTH_PROVIDER || 'cerebras', { images: _p.images });
+  AIC.save(_p, safeMessage, reply, _p.images.length > 0);
   const healthLog = readJson('health_chats.json', []);
   healthLog.push({ id: 'hc_' + Date.now(), user: getUserByToken(req)?.email || 'anonymous', question: safeMessage.slice(0, 200), time: new Date().toISOString() });
   if (healthLog.length > 500) healthLog.splice(0, healthLog.length - 500);
@@ -2203,7 +2246,9 @@ app.post('/api/ai/admin', async (req, res) => {
     'Mauzo: ' + stats.length + ' orders. Bidhaa: ' + productsCount + '.\n' +
     'Admin ameuliza: "' + command + '"\n' +
     'Msaidi: jibu kwa Kiswahili kwa ufupi, toa ushauri wa biashara.';
-  const reply = await askAI(prompt);
+  const _p = AIC.prep(req, 'boss');
+  const reply = await askAI(_p.memory + prompt, undefined, { images: _p.images });
+  AIC.save(_p, command, reply, _p.images.length > 0);
   res.json({ reply });
 });
 
@@ -2211,8 +2256,9 @@ app.post('/api/ai/admin', async (req, res) => {
 app.post('/api/ai/boss', async (req, res) => {
   const user = getUserByToken(req);
   if (!user || !user.isAdmin) return res.status(403).json({ error: 'Wewe si Boss (Admin).' });
-  const { message, mode } = req.body;
-  if (!message || !message.trim()) return res.status(400).json({ error: 'Andika au sema amri yako.' });
+  const mode = req.body.mode;
+  const message = String(req.body.message || '').trim() || (Array.isArray(req.body.images) && req.body.images.length ? '(Boss ametuma picha — ichambue)' : '');
+  if (!message) return res.status(400).json({ error: 'Andika au sema amri yako.' });
   const orders = readJson('orders.json', []);
   const paid = orders.filter(o => o.status === 'successful');
   const usersCount = Object.keys(readJson('users.json', {})).length;
@@ -2235,7 +2281,9 @@ KANUNI:
 3. Kama ni ripoti tu, itoe kwa ufupi.
 
 ${needsApproval ? '⚠️ TAMBUA: Ombi hili linahitaji Boss Approval — lisifanye lolote lenyewe.' : ''}`;
-  const reply = await askAI(prompt, process.env.NEXUS_BOSS_PROVIDER || 'cerebras');
+  const _p = AIC.prep(req, 'boss');
+  const reply = await askAI(_p.memory + prompt, process.env.NEXUS_BOSS_PROVIDER || 'cerebras', { images: _p.images });
+  AIC.save(_p, message, reply, _p.images.length > 0);
   if (needsApproval) {
     const approvals = readJson('boss_approvals.json', []);
     approvals.push({ id: 'appr_' + Date.now(), command: message.slice(0, 500), status: 'pending', time: new Date().toISOString(), requestedBy: user.email });
@@ -2367,13 +2415,13 @@ app.get('/api/news/:id', (req, res) => {
 });
 app.get('/api/admin/news', (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'news')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   const section = req.query.section === 'content' ? 'content' : 'sports';
   res.json({ success: true, categories: newsCats(section), posts: readNews().filter(n => (n.section || 'sports') === section).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(n => ({ ...newsView(n, true), status: n.status })) });
 });
 app.post('/api/admin/news', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'news')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   const r = buildNews(req.body, null, user);
   if (r.error) return res.status(400).json({ error: r.error });
   const all = readNews(); all.push(r.item);
@@ -2382,7 +2430,7 @@ app.post('/api/admin/news', async (req, res) => {
 });
 app.put('/api/admin/news/:id', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'news')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   const all = readNews(); const i = all.findIndex(x => x.id === req.params.id);
   if (i < 0) return res.status(404).json({ error: 'Habari haipatikani' });
   const r = buildNews(req.body, all[i], user);
@@ -2392,7 +2440,7 @@ app.put('/api/admin/news/:id', async (req, res) => {
 });
 app.delete('/api/admin/news/:id', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'news')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   await writeJson('news.json', readNews().filter(x => x.id !== req.params.id));
   res.json({ success: true });
 });
@@ -2400,7 +2448,7 @@ app.delete('/api/admin/news/:id', async (req, res) => {
 // 🤖 AI inasaidia kuandika habari / caption ya video (haibuni ukweli — inatumia taarifa ulizotoa tu)
 app.post('/api/admin/news/ai-assist', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'news')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   if (!analyzeAllowed('news:' + user.email)) return res.status(429).json({ error: 'Subiri sekunde chache kisha jaribu tena.' });
   const b = req.body || {};
   const section = b.section === 'content' ? 'content' : 'sports';
@@ -2442,12 +2490,12 @@ app.get('/api/tv/channels', (req, res) => {
 });
 app.get('/api/admin/tv/channels', (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'tv')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   res.json({ success: true, categories: TV_CATEGORIES, channels: readChannels().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name))) });
 });
 app.post('/api/admin/tv/channels', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'tv')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   const r = buildChannel(req.body, null);
   if (r.error) return res.status(400).json({ error: r.error });
   const all = readChannels(); all.push(r.item);
@@ -2456,7 +2504,7 @@ app.post('/api/admin/tv/channels', async (req, res) => {
 });
 app.put('/api/admin/tv/channels/:id', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'tv')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   const all = readChannels(); const i = all.findIndex(x => x.id === req.params.id);
   if (i < 0) return res.status(404).json({ error: 'Channel haipatikani' });
   const r = buildChannel(req.body, all[i]);
@@ -2466,7 +2514,7 @@ app.put('/api/admin/tv/channels/:id', async (req, res) => {
 });
 app.delete('/api/admin/tv/channels/:id', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user || (!user.isAdmin && !user.isStaff)) return res.status(403).json({ error: 'Huna ruhusa' });
+  if (!AIC.canDo(user, 'tv')) return res.status(403).json({ error: 'Huna ruhusa ya kazi hii' });
   await writeJson('tv_channels.json', readChannels().filter(x => x.id !== req.params.id));
   res.json({ success: true });
 });
@@ -2517,14 +2565,16 @@ app.post('/api/admin/ai-chat', async (req, res) => {
   const now = Date.now(), r = adminChatRate.get(user.email) || { win: now, n: 0 };
   if (now - r.win > 60000) { r.win = now; r.n = 0; } r.n++; adminChatRate.set(user.email, r);
   if (r.n > 20) return res.status(429).json({ error: 'Subiri sekunde chache kisha jaribu tena.' });
-  const message = cleanBody(req.body && req.body.message, 2000);
+  const message = cleanBody(req.body && req.body.message, 2000) || (Array.isArray(req.body && req.body.images) && req.body.images.length ? '(Boss ametuma picha — ichambue)' : '');
   if (!message) return res.status(400).json({ error: 'Andika ujumbe' });
+  const _p = AIC.prep(req, 'boss');
   const history = Array.isArray(req.body.history) ? req.body.history.slice(-8).map(h => (h && h.role === 'user' ? 'Boss: ' : 'AI: ') + cleanBody(h && h.text, 500)).join('\n') : '';
   const briefing = buildAdminBriefing();
   const system = 'Wewe ni "AI Msaidizi" wa mmiliki/admin wa website ya LIFEISGAMETZ. Unajibu SWALI LOLOTE analoliuliza — kuhusu website yake, biashara, gaming, teknolojia, uandishi, hesabu, maisha, n.k. — kwa lugha anayotumia (Kiswahili au English). ' +
     'Unaijua website yake: tumia MAARIFA YA WEBSITE na TAARIFA ZA SASA hapa chini kutoa namba na ushauri sahihi. KANUNI: (1) Usibuni namba — kama taarifa haipo kwenye data, sema huna na umwelekeze ni tab ipi ya admin ya kuangalia. (2) Hutoi password, API keys wala taarifa binafsi za wateja zaidi ya zilizopo. (3) Huwezi kutekeleza mabadiliko kwenye website kutoka kwenye chat hii — mwelekeze hatua za kufanya kwenye admin. (4) Jibu fupi na wazi (aya fupi au orodha fupi); toa ushauri wa vitendo.\n\nMAARIFA YA WEBSITE:\n' + SITE_KNOWLEDGE + '\n\nTAARIFA ZA SASA:\n' + briefing;
   const prompt = (history ? 'Mazungumzo ya awali:\n' + history + '\n\n' : '') + 'Boss: ' + message;
-  let reply = await askAI(prompt, undefined, { system, maxTokens: 900 });
+  let reply = await askAI(_p.memory + prompt, undefined, { system, maxTokens: 900, images: _p.images });
+  AIC.save(_p, message, reply, _p.images.length > 0);
   let degraded = false;
   if (/^(AI API key haijawekwa|Samahani, AI haikupatikana)/.test(String(reply))) { degraded = true; reply = 'AI haipatikani kwa sasa (' + String(reply).slice(0, 80) + '). Hizi ndizo taarifa za sasa za website yako:\n\n' + briefing; }
   res.json({ success: true, reply, degraded });
@@ -2790,6 +2840,9 @@ app.post('/api/tournaments/register', (req, res) => {
   res.json({ success: true, message: 'Umefanikiwa kusajiliwa kwenye tournament.' });
 });
 
+
+// ═══════════ 🤖 AI CENTER (kumbukumbu, notifications, agents, timu) ═══════════
+const AIC = require('./aicenter')({ app, crypto, readJson, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {

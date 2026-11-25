@@ -42,10 +42,12 @@
   function itemRow(i,o,idx,oi){
     var files=o.status==='successful'?ZPFiles(i):[], showDL=files.length>0, showAcct=o.status==='successful'&&i.accountUser;
     var key='c'+idx+'-'+oi;
-    return '<div class="or-item"><div class="n"><b>'+esc(i.emoji||'🎮')+' '+esc(i.name)+'</b> × '+esc(i.qty||1)+
-      (showAcct?' <button class="zp-btn ghost sm" type="button" data-cred="'+key+'" style="margin-left:8px">'+ZP.icon('shield')+'Taarifa za account</button><div class="mg-cred" id="cred'+key+'" hidden></div>':'')+'</div>'+
-      (showDL?'<div class="or-files" style="display:grid;gap:6px;justify-items:stretch">'+files.map(function(f,n){ return '<a class="zp-btn sm" href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">'+ZP.icon('download')+esc((files.length>1?(n+1)+'. ':'')+f.label)+'</a>'; }).join('')+'</div>':'<span class="p">'+ZP.money((Number(i.num)||0)*(Number(i.qty)||1))+'</span>')+
-      '</div>';
+    var img=i.imageUrl?'<img src="'+esc(i.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':esc(i.emoji||'🎮');
+    return '<div class="ord-item"><div class="im">'+img+'</div><div style="flex:1;min-width:0"><b style="display:block;font-size:15px">'+esc(i.name)+'</b>'+
+      '<small style="color:#9db0da">Idadi: '+esc(i.qty||1)+' • '+ZP.money((Number(i.num)||0)*(Number(i.qty)||1))+' TZS</small>'+
+      (showAcct?'<div style="margin-top:8px"><button class="zp-btn ghost sm" type="button" data-cred="'+key+'">'+ZP.icon('shield')+'Taarifa za account</button><div class="mg-cred" id="cred'+key+'" hidden></div></div>':'')+
+      (showDL?'<div class="ord-dl">'+files.map(function(f,n){ return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">⬇️ '+esc((files.length>1?(n+1)+'. ':'')+f.label)+'</a>'; }).join('')+'</div>':'')+
+      '</div></div>';
   }
   function card(o,idx){
     var g=groupOf(o), items=(o.items||[]).map(function(i,oi){ return itemRow(i,o,idx,oi); }).join('');
@@ -65,6 +67,10 @@
   function render(){
     var counts={all:all.length,ok:0,wait:0,bad:0};
     all.forEach(function(o){ counts[groupOf(o)]++; });
+    var paid=all.filter(function(o){return o.status==='successful';}), spent=paid.reduce(function(t,o){return t+Number(o.amount||0);},0);
+    var sum=document.getElementById('ordSummary');
+    if(!sum){ sum=document.createElement('div'); sum.id='ordSummary'; sum.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px'; tabsEl.parentNode.insertBefore(sum,tabsEl); }
+    sum.innerHTML=all.length?[['📦','Oda zote',all.length],['✅','Zilizothibitishwa',paid.length],['⏳','Zinazosubiri',counts.wait],['💰','Jumla uliyolipa',ZP.money(spent)+' TZS']].map(function(x){ return '<div class="ord-card" style="margin:0;padding:12px 14px"><div style="font-size:20px">'+x[0]+'</div><b style="font-size:18px">'+x[2]+'</b><div style="color:#9db0da;font-size:12px">'+x[1]+'</div></div>'; }).join(''):'';
     tabsEl.hidden=all.length<2;
     tabsEl.innerHTML=TABS.map(function(t){ return '<button type="button" class="zp-chip'+(t[0]===filter?' active':'')+'" data-f="'+t[0]+'">'+t[1]+' <i>'+counts[t[0]]+'</i></button>'; }).join('');
     var list=all.filter(function(o){ return filter==='all'||groupOf(o)===filter; });

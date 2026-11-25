@@ -191,8 +191,9 @@
       return 'pc';
     })();
     const priceNum = isFree ? 0 : (Number(p.priceNumber || String(p.price||'').replace(/[^\d]/g,'')) || 0);
-    const oldPrice = priceNum ? Math.round(priceNum * 1.35) : 0;
-    const off = priceNum ? Math.round(((oldPrice - priceNum) / oldPrice) * 100) : 0;
+    const oldPrice = (!isFree && Number(p.origPrice) > priceNum) ? Number(p.origPrice) : 0;   // punguzo HALISI la admin tu
+    const off = oldPrice ? Math.round(((oldPrice - priceNum) / oldPrice) * 100) : 0;
+    const isSoon = p.status === 'soon';
 
     const imgs = [p.imageUrl, p.image2, p.image3, p.image4].filter(Boolean);
     const trailerId = ytId(p.trailerUrl);
@@ -247,7 +248,8 @@
           <div class="p2-price">
             ${isFree
               ? '<span class="now" style="color:#2be879">FREE</span>'
-              : '<span class="now">' + money(priceNum) + '</span>'}
+              : isSoon ? '<span class="now" style="color:#fb923c">🔥 Inakuja hivi karibuni</span>'
+              : '<span class="now">' + money(priceNum) + '</span>' + (oldPrice ? '<span class="old">' + money(oldPrice) + '</span><span class="off" style="background:rgba(239,68,68,.2);color:#ff8a8a">Umepunguzwa ' + off + '%</span>' : '')}
           </div>
 
           ${isFree ? `
@@ -264,7 +266,7 @@
             <div><b style="color:#fff">Digital Download</b><br>Links/akaunti utazipata kwenye My Orders baada ya malipo</div>
           </div>`}
 
-          <div class="p2-qty"${isFree ? ' style="display:none"' : ''}>
+          <div class="p2-qty"${(isFree || isSoon) ? ' style="display:none"' : ''}>
             <label>Quantity</label>
             <div class="p2-qty-btns">
               <button type="button" id="qtyDec">−</button>
@@ -274,8 +276,8 @@
           </div>
 
           <div class="p2-buttons">
-            <button class="p2-buy" id="buyNow"${isFree ? ' style="display:none"' : ''}>⚡ Buy Now</button>
-            <button class="p2-add" id="addCart"${isFree ? ' style="display:none"' : ''}>🛒 Add to Cart</button>
+            <button class="p2-buy" id="buyNow"${(isFree || isSoon) ? ' style="display:none"' : ''}>⚡ Buy Now</button>
+            <button class="p2-add" id="addCart"${(isFree || isSoon) ? ' style="display:none"' : ''}>🛒 Add to Cart</button>
             <button class="p2-wish" id="wish" title="Wishlist">🤍</button>
           </div>
 

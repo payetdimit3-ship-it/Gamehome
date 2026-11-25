@@ -48,6 +48,7 @@
   function norm(p){
     return {id:p.id, name:p.name||'Bidhaa', type:p.type||'Bidhaa', price:Number(p.price)||0, emoji:p.emoji||'🎮', imageUrl:p.imageUrl||'',
       trailerUrl:p.trailerUrl||'', desc:p.desc||'', kind:detectKind(p), platform:detectPlatform(p), admin:true,
+      origPrice:Number(p.origPrice)||0, discountPercent:Number(p.discountPercent)||0, status:p.status||'live',
       free:!!p.free, specs:p.specs||'', features:Array.isArray(p.features)?p.features:[], requirements:(p.requirements&&typeof p.requirements==='object')?p.requirements:{minimum:[],recommended:[]}, downloadLink:p.downloadLink||'', links:Array.isArray(p.links)?p.links:[]};
   }
 
@@ -170,10 +171,10 @@
     var img = p.imageUrl ? '<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">' : '';
     var href = ZP.href(p);
     return '<article class="zp-poster">'+
-      '<a class="zp-art" href="'+href+'" style="--art:'+ZP.art(p.name)+'" aria-label="'+esc(p.name)+'">'+img+(p.imageUrl?'':'<span class="zp-emoji">'+esc(p.emoji)+'</span>')+'<span class="zp-tag">'+esc(tag)+'</span></a>'+
+      '<a class="zp-art" href="'+href+'" style="--art:'+ZP.art(p.name)+'" aria-label="'+esc(p.name)+'">'+img+(p.imageUrl?'':'<span class="zp-emoji">'+esc(p.emoji)+'</span>')+'<span class="zp-tag">'+esc(tag)+'</span>'+(!p.free&&p.discountPercent>0&&p.status!=='soon'?'<span class="zp-off">-'+p.discountPercent+'%</span>':'')+(p.status==='soon'?'<span class="zp-soon">INAKUJA</span>':'')+'</a>'+
       '<button class="zp-fav'+(w?' on':'')+'" data-fav="'+esc(p.id)+'" aria-pressed="'+(w?'true':'false')+'" aria-label="Wishlist">'+ZP.icon('heart')+'</button>'+
       '<div class="zp-info"><h3>'+esc(p.name)+'</h3><small>'+esc(p.type)+'</small>'+
-      '<div class="zp-buyrow"><span class="zp-price">'+(p.free?'FREE':ZP.money(p.price)+'<small>TZS</small>')+'</span><a class="zp-btn" href="'+href+'">'+(p.free?'Pata Free':'Nunua')+'</a></div></div></article>';
+      '<div class="zp-buyrow"><span class="zp-price">'+(p.status==='soon'?'Inakuja':p.free?'FREE':(p.discountPercent>0?'<span class="zp-was">'+ZP.money(p.origPrice)+'</span>':'')+ZP.money(p.price)+'<small>TZS</small>')+(!p.free&&p.discountPercent>0&&p.status!=='soon'?'<span class="zp-save">Umepunguzwa '+p.discountPercent+'%</span>':'')+'</span><a class="zp-btn" href="'+href+'">'+(p.status==='soon'?'Angalia':p.free?'Pata Free':'Nunua')+'</a></div></div></article>';
   };
 
   /* Wishlist hearts (same storage as product.html / wishlist.html) */

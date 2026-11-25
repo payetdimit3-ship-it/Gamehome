@@ -101,12 +101,13 @@
       <button class="tab-btn" data-tab="webcontent">🌐 Web Content</button>
       <button class="tab-btn" data-tab="withdrawals">💸 Withdraw</button>
       <button class="tab-btn" data-tab="news">📰 Habari</button>
-      <button class="tab-btn" data-tab="contentposts">📝 Content Posts</button>
-      <button class="tab-btn" data-tab="tvchannels">📺 TV Channels</button>
-      <button class="tab-btn" data-tab="aichat">💬 AI Chat</button>
+      <button class="tab-btn" data-tab="tvchannels">📺 Sports TV</button>
+      <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
+      <button class="tab-btn" data-tab="team">👥 Timu</button>
+      <button class="tab-btn" data-tab="guides">🎓 Mafunzo</button>
       <button class="tab-btn" data-tab="security">🛡️ Usalama</button>
       <button class="tab-btn" data-tab="media">📺 Media & Live</button>
-      <button class="tab-btn" data-tab="ai">🤖 AI</button>
+      <button class="tab-btn" data-tab="ai">🛠️ AI Builder</button>
     </div>
 
 
@@ -180,6 +181,7 @@
     </div>
 
     <div class="tab-content" id="tab-products" style="display:none;">
+      <div class="admin-form" id="storeModeBox" style="margin-bottom:14px;border-color:#2b8f5a"></div>
       <h2>🎮 Bidhaa Zako</h2>
 
       <div class="admin-form">
@@ -247,8 +249,19 @@
           </div>
 
           <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#2be879;font-weight:600">
-            <input type="checkbox" id="pFree" style="width:auto"> 🎁 Hii ni FREE game (haiuzwi — itaonekana kwenye Free Games, bei 0)
+            <input type="checkbox" id="pFree" style="width:auto"> 🎁 BURE kwa wateja wote (bila malipo, bei 0) — usipoweka tiki, wateja wananunua
           </label>
+          <div class="admin-form" style="margin:10px 0;border-color:#2b43a8">
+            <h3 style="margin:0 0 8px">🏷️ Punguzo na Hali ya Game</h3>
+            <input type="number" id="pOrigPrice" placeholder="Bei ya AWALI kabla ya punguzo (hiari) — mfano 50000, kisha bei ya juu iwe 35000" oninput="updDiscPreview()">
+            <p id="pDiscPreview" style="margin:6px 0 10px;color:#ff8a8a;font-weight:700"></p>
+            <select id="pStatus">
+              <option value="live">✅ Inauzwa / inapatikana sasa (live)</option>
+              <option value="soon">🔥 Inakuja hivi karibuni (inaonekana, haiuzwi bado)</option>
+              <option value="draft">📝 Rasimu (haionekani kwa wateja)</option>
+            </select>
+            <p style="color:#8f8faa;font-size:12.5px;margin:6px 0 0">Ukiongeza game au kuweka punguzo, wateja wanapata <b>notification</b> kwenye kengele ya Home kiotomatiki. Punguzo linaonekana kama "Umepunguzwa X%".</p>
+          </div>
           <select id="pPlatform">
             <option value="">Platform: (chagua)</option>
             <option value="psp">PSP</option><option value="ps2">PS2</option><option value="ps3">PS3</option>
@@ -401,7 +414,6 @@
         <h3>🦶 Footer</h3>
         <input type="text" id="wcFooter" maxlength="200" placeholder="Maandishi ya chini ya kila ukurasa">
       </div>
-      <button class="btn-secondary" type="button" onclick="document.querySelector('.tab-btn[data-tab=contentposts]').click()" style="margin-right:8px">📝 Nenda kupost content kwa wateja</button>
       <button class="btn-primary" id="saveSiteBtn">💾 Hifadhi Mabadiliko</button> <a href="index.html" target="_blank" style="margin-left:10px">👁️ Angalia Home →</a>
       <p id="siteMsg" class="pay-status"></p>
     </div>
@@ -458,6 +470,64 @@
         <div style="display:flex;gap:8px"><textarea id="acIn" rows="2" maxlength="2000" placeholder="Uliza chochote… (Enter = tuma, Shift+Enter = mstari mpya)" style="flex:1"></textarea><button class="btn-primary" id="acSend" type="button">Tuma</button></div>
         <button class="btn-secondary" id="acClear" type="button" style="margin-top:8px">🗑️ Futa mazungumzo</button>
       </div>
+    </div>
+
+    <!-- ═════════ 🤖 AI CENTER ═════════ -->
+    <div class="tab-content" id="tab-aicenter" style="display:none;">
+      <h2>🤖 AI Center — AI zako zote mahali pamoja</h2>
+      <p style="color:#8f8faa">Ongea na AI yoyote (inajibu chochote, inakumbuka mazungumzo, na inasoma picha), washa/zima AI zinazofanya kazi zenyewe, na tuma ujumbe kwa wateja.</p>
+      <div id="ctrStatus" class="admin-form" style="margin-bottom:14px"><p style="color:#8f8faa">Inakagua AI…</p></div>
+
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>⚙️ AI Zinazofanya Kazi Zenyewe (ON / OFF)</h3>
+        <p style="color:#8f8faa;font-size:13px">Zikiwa ON, server inazifanya kazi kila baada ya muda uliopanga — hata wewe usipokuwa online. Kuziwasha au kuzima ni hapa tu.</p>
+        <div id="ctrAgents" style="display:grid;gap:12px"></div>
+      </div>
+
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>💬 Ongea na AI</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="ctrPersona" style="max-width:280px"></select><button class="btn-secondary" id="ctrClear" type="button">🗑️ Futa kumbukumbu ya AI hii</button></div>
+        <div id="ctrLog" role="log" aria-live="polite" style="display:grid;gap:10px;max-height:480px;overflow:auto;padding:4px"></div>
+        <div id="ctrQuick" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+        <div style="display:flex;gap:8px;align-items:flex-end"><textarea id="ctrIn" rows="2" maxlength="3000" placeholder="Uliza chochote, au bandika/weka picha (📎)… Enter = tuma" style="flex:1"></textarea><button class="btn-primary" id="ctrSend" type="button">Tuma</button></div>
+        <p style="color:#8f8faa;font-size:12px;margin:6px 0 0">AI ikipendekeza kitendo (kuongeza game, punguzo, habari…) utaona kitufe cha kuthibitisha — hakitekelezwi bila idhini yako.</p>
+      </div>
+
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>🔔 Tuma Notification kwa Wateja</h3>
+        <input type="text" id="ntTitle" maxlength="90" placeholder="Kichwa (mfano: 🎁 Ofa ya weekend!)">
+        <input type="text" id="ntBody" maxlength="220" placeholder="Maelezo mafupi">
+        <input type="text" id="ntUrl" placeholder="Link ya kufungua (hiari, mfano shop.html au product.html?id=...)">
+        <button class="btn-primary" id="ntSend" type="button">🔔 Tuma sasa</button> <span id="ntMsg" class="pay-status"></span>
+      </div>
+
+      <div class="admin-form">
+        <h3>🧾 Shughuli za AI (log)</h3>
+        <div id="ctrLogList" class="admin-list"><p style="color:#8f8faa">Hakuna bado.</p></div>
+      </div>
+    </div>
+
+    <!-- ═════════ 👥 TIMU / ADMINS ═════════ -->
+    <div class="tab-content" id="tab-team" style="display:none;">
+      <h2>👥 Timu — Admin Wasaidizi</h2>
+      <p style="color:#8f8faa">Ongeza mtu atakayekusaidia, na uchague <b>kazi anazoruhusiwa kufanya</b> (mfano kuongeza bidhaa tu). Hawezi kuona mauzo, pesa wala mipangilio. Unaweza kumtoa wakati wowote.</p>
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>➕ Ongeza Admin Msaidizi</h3>
+        <input type="email" id="tmEmail" placeholder="Email yake (aliyejisajili, au mpya)">
+        <input type="text" id="tmName" placeholder="Jina (kama akaunti ni mpya)">
+        <input type="password" id="tmPass" placeholder="Password (angalau herufi 8) — kama hajajisajili bado" autocomplete="new-password">
+        <div id="tmPerms" style="display:grid;gap:6px;margin:8px 0"></div>
+        <button class="btn-primary" id="tmAdd" type="button">✅ Ongeza</button> <span id="tmMsg" class="pay-status"></span>
+      </div>
+      <h3>Timu yako</h3>
+      <div id="tmList" class="admin-list"><p style="color:#8f8faa">Inapakia…</p></div>
+    </div>
+
+    <!-- ═════════ 🎓 MAFUNZO (VIDEO) ═════════ -->
+    <div class="tab-content" id="tab-guides" style="display:none;">
+      <h2>🎓 Mafunzo — Video na Maelezo</h2>
+      <p style="color:#8f8faa">Video 6 ulizotuma, pamoja na muhtasari wa kila moja na jinsi inavyokusaidia kwenye website yako. <small>(Muhtasari umetokana na picha za video — si maneno yaliyosemwa.)</small></p>
+      <div id="guideList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -588,6 +658,7 @@
           return false;
         }
         currentRole = data.user.isAdmin ? 'admin' : 'staff';
+        if (Array.isArray(data.user.permissions) && data.user.permissions.length) staffPerms = data.user.permissions;
         document.getElementById('welcomeText').textContent = '👋 Karibu Tena, ' + (data.user.name || 'Admin');
         if (currentRole === 'staff') applyStaffRestrictions();
         return true;
@@ -595,9 +666,12 @@
     }
 
     // Staff anaona tab za Bidhaa na Requests pekee — kificha vingine
+    let staffPerms = ['products', 'requests'];
     function applyStaffRestrictions() {
+      const TABMAP = { products: 'products', requests: 'requests', news: 'news', tv: 'tvchannels', orders: 'orders', coupons: 'coupons' };
+      const allowed = staffPerms.map(p => TABMAP[p]).filter(Boolean);
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        if (!['products', 'requests'].includes(btn.dataset.tab)) btn.style.display = 'none';
+        if (!allowed.includes(btn.dataset.tab)) btn.style.display = 'none';
       });
       document.getElementById('adminStats').style.display = 'none';
       // Onyesha tab ya Bidhaa kwa default kwa Staff
@@ -607,7 +681,7 @@
       document.getElementById('tab-products').style.display = 'block';
       const banner = document.createElement('div');
       banner.style.cssText = 'background:#1a1040; border:1px solid #7b2ff7; border-radius:10px; padding:12px; margin-bottom:16px; color:#c9a3ff; font-size:13px;';
-      banner.textContent = '👤 Umeingia kama Staff — unaweza kuongeza/kuhariri bidhaa na kusimamia Requests pekee.';
+      banner.textContent = '👤 Umeingia kama Admin msaidizi — unaruhusiwa: ' + staffPerms.join(', ') + '.';
       document.querySelector('.admin-page').insertBefore(banner, document.querySelector('.admin-tabs'));
     }
 
@@ -881,15 +955,21 @@
         <div class="admin-row">
           <div style="display:flex; align-items:center; gap:10px;">
             ${p.imageUrl ? `<img src="${p.imageUrl}" style="width:40px; height:40px; object-fit:cover; border-radius:8px;" onerror="this.style.display='none'">` : `<span style="font-size:26px;">${p.emoji}</span>`}
-            <div><strong>${p.name}</strong><br><small>${p.type || ''} — ${Number(p.price).toLocaleString()} TZS</small>${p.free ? '<br><small style="color:#2be879;">🎁 FREE</small>' : ''}${(p.downloadLink || (p.links && p.links.length)) ? '<br><small style="color:#00e5ff;">⬇️ Links: ' + ((p.links ? p.links.length : 0) + (p.downloadLink ? 1 : 0)) + '</small>' : ''}${p.accountUser ? '<br><small style="color:#00e5ff;">🔑 Ina account credentials</small>' : ''}${p.section && p.section !== 'shop' ? '<br><small style="color:#ffb020;">📍 ' + p.section + '</small>' : ''}</div>
+            <div><strong>${p.name}</strong><br><small>${p.type || ''} — ${Number(p.price).toLocaleString()} TZS</small>${p.free ? '<br><small style="color:#2be879;">🎁 FREE</small>' : ''}${p.discountPercent > 0 ? '<br><small style="color:#ff8a8a;">🏷️ Punguzo ' + p.discountPercent + '% (zamani ' + Number(p.origPrice).toLocaleString() + ')</small>' : ''}${p.status === 'draft' ? '<br><small style="color:#ffd166;">📝 Rasimu — haionekani kwa wateja</small>' : ''}${p.status === 'soon' ? '<br><small style="color:#fb923c;">🔥 Inakuja (haiuzwi bado)</small>' : ''}${p.aiSource ? '<br><small style="color:#a78bfa;">🤖 Imeongezwa na AI (trending)</small>' : ''}${(p.downloadLink || (p.links && p.links.length)) ? '<br><small style="color:#00e5ff;">⬇️ Links: ' + ((p.links ? p.links.length : 0) + (p.downloadLink ? 1 : 0)) + '</small>' : ''}${p.accountUser ? '<br><small style="color:#00e5ff;">🔑 Ina account credentials</small>' : ''}${p.section && p.section !== 'shop' ? '<br><small style="color:#ffb020;">📍 ' + p.section + '</small>' : ''}</div>
           </div>
           <div style="display:flex; gap:6px;">
+            ${(p.status === 'draft' || p.status === 'soon') ? `<button class="btn-vote" onclick="publishProduct('${p.id}')">🚀 Chapisha</button>` : ''}
             <button class="btn-vote" onclick="editProduct('${p.id}')">✏️ Hariri</button>
             <button class="btn-remove" onclick="deleteProduct('${p.id}')">🗑️</button>
           </div>
         </div>`).join('');
     }
 
+    async function publishProduct(id) {
+      const r = await fetch('/api/admin/agents/trend/publish', { method: 'POST', headers: { 'Authorization': token, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status: 'live' }) });
+      const d = await r.json();
+      if (d.success) { alert('✅ Imechapishwa — wateja wamepata notification.'); loadProducts(); } else alert('❌ ' + (d.error || 'Hitilafu') + '\n\nBonyeza "Hariri" uweke bei/link kwanza.');
+    }
     function lines(id) { return (document.getElementById(id).value || '').split('\n').map(x => x.trim()).filter(Boolean); }
 
     // ===== LINKS NYINGI KWA GAME MOJA =====
@@ -939,6 +1019,8 @@
       document.getElementById('pDownload').value = p.downloadLink || '';
       document.getElementById('pDownloadLabel').value = p.downloadLabel || '';
       document.getElementById('pFree').checked = !!p.free;
+      document.getElementById('pOrigPrice').value = p.origPrice || '';
+      document.getElementById('pStatus').value = p.status || 'live'; updDiscPreview();
       document.getElementById('pPlatform').value = p.platform || '';
       document.getElementById('pSpecs').value = p.specs || '';
       document.getElementById('pFeatures').value = (p.features || []).join('\n');
@@ -957,12 +1039,19 @@
       document.querySelector('.admin-form').scrollIntoView({ behavior: 'smooth' });
     }
 
+    function updDiscPreview() {
+      const o = Number(document.getElementById('pOrigPrice').value) || 0, n = Number(document.getElementById('pPrice').value) || 0, el = document.getElementById('pDiscPreview');
+      if (!el) return; el.textContent = (o > n && n > 0) ? '🏷️ Wateja wataona: Umepunguzwa ' + Math.round((o - n) / o * 100) + '% (' + o.toLocaleString() + ' → ' + n.toLocaleString() + ' TZS)' : '';
+    }
+    document.addEventListener('input', e => { if (e.target && e.target.id === 'pPrice') updDiscPreview(); });
+
     function resetProductForm() {
       document.getElementById('pId').value = '';
       ['pName','pType','pPrice','pEmoji','pDesc','pImage','pTrailer','pDownload','pAccUserSteam','pAccPassSteam','pAccUserEf','pAccPassEf'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('pCategory').value = 'Zote';
       document.getElementById('pSection').value = 'shop';
       document.getElementById('pFree').checked = false;
+      document.getElementById('pOrigPrice').value = ''; document.getElementById('pStatus').value = 'live'; updDiscPreview();
       document.getElementById('pDownloadLabel').value = '';
       document.getElementById('pPlatform').value = '';
       document.getElementById('pSpecs').value = '';
@@ -1009,6 +1098,8 @@
         downloadLink: section === 'shop' ? document.getElementById('pDownload').value.trim() : '',
         downloadLabel: section === 'shop' ? document.getElementById('pDownloadLabel').value.trim() : '',
         free: section === 'shop' && document.getElementById('pFree').checked,
+        origPrice: section === 'shop' ? (document.getElementById('pOrigPrice').value || 0) : 0,
+        status: section === 'shop' ? document.getElementById('pStatus').value : 'live',
         platform: section === 'shop' ? document.getElementById('pPlatform').value : '',
         specs: section === 'shop' ? document.getElementById('pSpecs').value.trim() : '',
         features: section === 'shop' ? lines('pFeatures') : [],
@@ -1825,6 +1916,147 @@
       const r=await fetch('/api/admin/courses/'+courseId+'/videos/upload',{method:'POST',headers:{'Authorization':token},body:fd});const d=await r.json();alert(r.ok?'✅ Video ya course imepakiwa.':('❌ '+(d.error||'Hitilafu')));loadMediaData();
     }
 
+    // ===== 🤖 AI CENTER =====
+    const AH = () => ({ 'Authorization': token, 'Content-Type': 'application/json' });
+    let ctrReady = false, ctrPersonaNow = 'boss';
+    function ctrFmt(t) { return escAdmin(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+    function ctrSay(who, html, raw) {
+      const log = document.getElementById('ctrLog'), d = document.createElement('div');
+      d.style.cssText = 'max-width:92%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55;' + (who === 'me' ? 'justify-self:end;background:linear-gradient(90deg,#6a2cff,#4c1bd6);color:#fff' : 'justify-self:start;background:#0b1636;border:1px solid #1d3570');
+      d.innerHTML = raw ? html : ctrFmt(html); log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+    }
+    async function ctrLoadHistory() {
+      document.getElementById('ctrLog').innerHTML = '';
+      try {
+        const d = await (await fetch('/api/admin/ai-center/history?agent=' + ctrPersonaNow, { headers: AH() })).json();
+        const sel = document.getElementById('ctrPersona');
+        if (!sel.options.length && d.personas) sel.innerHTML = Object.entries(d.personas).map(([k, v]) => `<option value="${k}">${escAdmin(v)}</option>`).join('');
+        sel.value = ctrPersonaNow;
+        ctrSay('ai', 'Karibu Boss! 👋 Niulize chochote, au niambie kazi (mfano "ongeza game Tekken 3 ya PSP bei 5000" au "weka punguzo la 20% kwa FIFA 25"). Naweza pia kusoma picha — bonyeza 📎.');
+        (d.turns || []).forEach(t => { ctrSay('me', t.u); ctrSay('ai', t.a); });
+      } catch (e) {}
+    }
+    async function ctrAsk(text) {
+      text = (text || '').trim(); const hasImg = document.querySelectorAll('.zpu-chip').length > 0;
+      if (!text && !hasImg) return;
+      document.getElementById('ctrIn').value = ''; ctrSay('me', text || '📷 (picha)');
+      const wait = ctrSay('ai', '<span style="color:#9db0da">⏳ AI inafikiria…</span>', true);
+      const btn = document.getElementById('ctrSend'); btn.disabled = true;
+      try {
+        const res = await fetch('/api/admin/ai-center/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ agent: ctrPersonaNow, message: text }) });
+        const d = await res.json();
+        wait.innerHTML = ctrFmt(d.reply || d.error || 'Hitilafu');
+        (d.actions || []).forEach(a => {
+          const box = document.createElement('div'); box.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px dashed #7c5cff;border-radius:10px;background:#0d1740';
+          box.innerHTML = `<div style="margin-bottom:6px">${escAdmin(a.text)}</div><button class="btn-primary" type="button">✅ Tekeleza</button> <button class="btn-secondary" type="button">✖ Acha</button> <span class="pay-status"></span>`;
+          const [ok, no] = box.querySelectorAll('button'), st = box.querySelector('span');
+          ok.onclick = async () => { ok.disabled = no.disabled = true; const r = await (await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: '{}' })).json(); st.style.color = r.success ? '#2be879' : '#ff6b8a'; st.textContent = r.success ? '✅ ' + r.message : '❌ ' + (r.error || 'Imeshindwa'); if (r.success) { loadProducts(); ctrLoad(); } };
+          no.onclick = async () => { ok.disabled = no.disabled = true; await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: JSON.stringify({ cancel: true }) }); st.textContent = 'Imeachwa.'; };
+          wait.appendChild(box);
+        });
+      } catch (e) { wait.textContent = 'Hitilafu ya mtandao. Jaribu tena.'; }
+      btn.disabled = false; document.getElementById('ctrLog').scrollTop = 1e9;
+    }
+    const ago2 = ts => { if (!ts) return 'bado'; const m = Math.round((Date.now() - ts) / 60000); return m < 60 ? m + ' dk zilizopita' : m < 1440 ? Math.round(m / 60) + ' saa zilizopita' : Math.round(m / 1440) + ' siku zilizopita'; };
+    async function ctrLoad() {
+      let d; try { d = await (await fetch('/api/admin/agents', { headers: AH() })).json(); } catch (e) { return; }
+      if (!d.success) return;
+      document.getElementById('ctrStatus').innerHTML = '<h3>🩺 Hali ya AI</h3>' + (d.providers.length
+        ? `<p>✅ AI zilizounganishwa: <b>${d.providers.map(escAdmin).join(', ')}</b> — ${d.vision ? '🖼️ kusoma picha kunafanya kazi' : '⚠️ hakuna AI yenye vision (weka GOOGLE_GENERATIVE_AI_API_KEY au GROQ_API_KEY ili picha zisomwe)'}</p>`
+        : '<p style="color:#ff6b8a">❌ Hakuna AI key kwenye Render. Weka angalau GROQ_API_KEY au GOOGLE_GENERATIVE_AI_API_KEY (zote zina kiwango cha bure).</p>')
+        + `<p style="color:#8f8faa;font-size:13px">Rasimu za games zinazosubiri uchapishe: <b>${d.counts.drafts}</b> • Zinazokuja: <b>${d.counts.soon}</b> • Habari zilizoandikwa na AI: <b>${d.counts.aiNews}</b></p><button class="btn-secondary" id="ctrTest" type="button">🧪 Jaribu AI zote sasa</button> <pre id="ctrTestOut" style="white-space:pre-wrap;color:#9db0da"></pre>`;
+      document.getElementById('ctrTest').onclick = async (e) => { e.target.disabled = true; const out = document.getElementById('ctrTestOut'); out.textContent = 'Inajaribu…'; try { const r = await (await fetch('/api/ai/test', { headers: AH() })).json(); out.textContent = Object.entries(r.results || {}).map(([k, v]) => (v.status === 'OK' ? '✅ ' : v.status === 'NO_KEY' ? '➖ ' : '❌ ') + k + ' — ' + v.status + (v.error ? ' (' + v.error + ')' : '')).join('\n'); } catch (x) { out.textContent = 'Imeshindwa'; } e.target.disabled = false; };
+      const A = d.agents;
+      document.getElementById('ctrAgents').innerHTML = Object.entries(A).map(([id, a]) => `
+        <div style="border:1px solid ${a.enabled ? '#2b8f5a' : '#27378a'};border-radius:14px;padding:14px;background:#0a1233">
+          <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <b style="font-size:16px">${a.icon} ${escAdmin(a.name)}</b>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" data-ag="${id}" data-f="enabled" ${a.enabled ? 'checked' : ''} style="width:auto"> <span style="color:${a.enabled ? '#2be879' : '#ff9fb4'}">${a.enabled ? 'ON' : 'OFF'}</span></label>
+          </div>
+          <p style="color:#9db0da;font-size:13px;margin:6px 0">${escAdmin(a.desc)}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px">
+            <label>Kila saa <input type="number" min="1" max="168" value="${a.intervalHours}" data-ag="${id}" data-f="intervalHours" style="width:70px"></label>
+            ${a.maxPerRun !== undefined ? `<label>Kiwango/mara <input type="number" min="1" max="10" value="${a.maxPerRun}" data-ag="${id}" data-f="maxPerRun" style="width:60px"></label>` : ''}
+            ${id === 'trend' ? `<label><input type="checkbox" data-ag="trend" data-f="autoPublish" ${a.autoPublish ? 'checked' : ''} style="width:auto"> Zionekane kama "Inakuja" (la sivyo: rasimu)</label><label>Bei ya mwanzo TZS <input type="number" min="0" value="${a.defaultPrice || 0}" data-ag="trend" data-f="defaultPrice" style="width:100px"></label>` : ''}
+            ${id === 'news' ? `<label><input type="checkbox" data-ag="news" data-f="publish" ${a.publish ? 'checked' : ''} style="width:auto"> Chapisha moja kwa moja (la sivyo: rasimu)</label>` : ''}
+            <button class="btn-primary" type="button" data-run="${id}">▶ Fanya sasa</button>
+          </div>
+          ${id === 'news' ? `<details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">Vyanzo vya habari (RSS)</summary><textarea id="feeds_news" rows="5" style="width:100%" placeholder="link | jina | category (Football au Gaming)">${(a.feeds || []).map(f => f.url + ' | ' + f.name + ' | ' + f.category).join('\n')}</textarea><button class="btn-secondary" type="button" data-savefeeds="1">💾 Hifadhi vyanzo</button></details>` : ''}
+          <p style="color:#8f8faa;font-size:12.5px;margin:8px 0 0">Mara ya mwisho: ${ago2(a.lastRun)}${a.lastResult ? ' — ' + (a.lastOk ? '✅ ' : '❌ ') + escAdmin(a.lastResult) : ''}</p>
+        </div>`).join('');
+      document.getElementById('ctrLogList').innerHTML = d.log.length ? d.log.map(l => `<div class="admin-row"><div><b>${escAdmin(l.agent)}</b> ${l.ok ? '✅' : '❌'} ${escAdmin(l.msg)}<br><small style="color:#8f8faa">${new Date(l.ts).toLocaleString()}</small></div></div>`).join('') : '<p style="color:#8f8faa">Hakuna bado.</p>';
+    }
+    function initAiCenter() {
+      ctrLoad();
+      if (ctrReady) return; ctrReady = true;
+      ctrLoadHistory();
+      const quick = ['Nipe muhtasari wa leo', 'Games gani zinatrend sasa hivi?', 'Niandikie tangazo la Instagram la game mpya', 'Nifanyeje automation ya orders na stock?', 'Nipe wazo la kuongeza mauzo wiki hii'];
+      document.getElementById('ctrQuick').innerHTML = quick.map(q => `<button type="button" class="btn-secondary" data-q="${escAdmin(q)}">${escAdmin(q)}</button>`).join('');
+      document.getElementById('ctrQuick').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) ctrAsk(b.dataset.q); });
+      document.getElementById('ctrSend').addEventListener('click', () => ctrAsk(document.getElementById('ctrIn').value));
+      document.getElementById('ctrIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ctrAsk(e.target.value); } });
+      document.getElementById('ctrPersona').addEventListener('change', e => { ctrPersonaNow = e.target.value; ctrLoadHistory(); });
+      document.getElementById('ctrClear').addEventListener('click', async () => { if (!confirm('Futa kumbukumbu ya AI hii?')) return; await fetch('/api/admin/ai-center/history?agent=' + ctrPersonaNow, { method: 'DELETE', headers: AH() }); ctrLoadHistory(); });
+      document.getElementById('ntSend').addEventListener('click', async () => {
+        const m = document.getElementById('ntMsg'); const r = await (await fetch('/api/admin/notifications', { method: 'POST', headers: AH(), body: JSON.stringify({ title: document.getElementById('ntTitle').value, body: document.getElementById('ntBody').value, url: document.getElementById('ntUrl').value }) })).json();
+        m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imetumwa — wateja wataiona kwenye kengele ya Home.' : '❌ ' + (r.error || 'Hitilafu'); if (r.success) ['ntTitle', 'ntBody', 'ntUrl'].forEach(i => document.getElementById(i).value = '');
+      });
+      const ag = document.getElementById('ctrAgents');
+      ag.addEventListener('change', async e => {
+        const el = e.target.closest('[data-ag]'); if (!el) return;
+        const val = el.type === 'checkbox' ? el.checked : el.value;
+        const r = await (await fetch('/api/admin/agents/' + el.dataset.ag, { method: 'PUT', headers: AH(), body: JSON.stringify({ [el.dataset.f]: val }) })).json();
+        if (!r.success) alert(r.error || 'Imeshindwa'); ctrLoad();
+      });
+      ag.addEventListener('click', async e => {
+        const run = e.target.closest('[data-run]'), sf = e.target.closest('[data-savefeeds]');
+        if (run) { run.disabled = true; run.textContent = '⏳ Inafanya kazi…'; const r = await (await fetch('/api/admin/agents/' + run.dataset.run + '/run', { method: 'POST', headers: AH(), body: '{}' })).json(); alert((r.success ? '✅ ' : '❌ ') + (r.message || r.error)); ctrLoad(); loadProducts(); }
+        if (sf) { const feeds = document.getElementById('feeds_news').value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(p => /^https?:/.test(p[0] || '')).map(p => ({ url: p[0], name: p[1] || 'Chanzo', category: p[2] || 'Football' })); const r = await (await fetch('/api/admin/agents/news', { method: 'PUT', headers: AH(), body: JSON.stringify({ feeds }) })).json(); alert(r.success ? '✅ Vyanzo vimehifadhiwa' : '❌ ' + (r.error || 'Hitilafu')); }
+      });
+    }
+
+    // ===== 👥 TIMU =====
+    const PERM_LABEL = { products: '🎮 Kuongeza / kuhariri bidhaa (games)', news: '📰 Kuandika habari', tv: '📺 Kusimamia Sports TV', requests: '🔍 Kuona maombi ya games', orders: '📦 Kuona mauzo (orders)', coupons: '🎟️ Kuponi na punguzo' };
+    async function loadTeam() {
+      if (currentRole !== 'admin') return;
+      const d = await (await fetch('/api/admin/team', { headers: AH() })).json(); if (!d.success) return;
+      const pb = document.getElementById('tmPerms');
+      if (!pb.children.length) pb.innerHTML = d.perms.map(p => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" value="${p}" ${p === 'products' ? 'checked' : ''} style="width:auto"> ${PERM_LABEL[p] || p}</label>`).join('');
+      document.getElementById('tmList').innerHTML = d.team.length ? d.team.map(u => `<div class="admin-row"><div><strong>${escAdmin(u.name)}</strong><br><small>${escAdmin(u.email)}</small><br><small style="color:#7dd3fc">${u.permissions.map(p => PERM_LABEL[p] || p).join(' • ')}</small></div><div style="display:flex;gap:6px"><button class="btn-vote" data-edit="${escAdmin(u.email)}" data-p="${u.permissions.join(',')}">✏️ Badilisha kazi</button><button class="btn-remove" data-rm="${escAdmin(u.email)}">🚫 Mtoe</button></div></div>`).join('') : '<p style="color:#8f8faa">Bado huna admin msaidizi.</p>';
+    }
+    document.getElementById('tmAdd').addEventListener('click', async () => {
+      const m = document.getElementById('tmMsg'); const perms = [...document.querySelectorAll('#tmPerms input:checked')].map(i => i.value);
+      const r = await (await fetch('/api/admin/team', { method: 'POST', headers: AH(), body: JSON.stringify({ email: document.getElementById('tmEmail').value, name: document.getElementById('tmName').value, password: document.getElementById('tmPass').value, permissions: perms }) })).json();
+      m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? r.message : '❌ ' + (r.error || 'Hitilafu');
+      if (r.success) { ['tmEmail', 'tmName', 'tmPass'].forEach(i => document.getElementById(i).value = ''); loadTeam(); }
+    });
+    document.getElementById('tmList').addEventListener('click', async e => {
+      const rm = e.target.closest('[data-rm]'), ed = e.target.closest('[data-edit]');
+      if (rm && confirm('Mtoe ' + rm.dataset.rm + ' kwenye timu?')) { await fetch('/api/admin/team/' + encodeURIComponent(rm.dataset.rm), { method: 'DELETE', headers: AH() }); loadTeam(); }
+      if (ed) { document.getElementById('tmEmail').value = ed.dataset.edit; const ps = ed.dataset.p.split(','); document.querySelectorAll('#tmPerms input').forEach(i => i.checked = ps.includes(i.value)); document.getElementById('tmMsg').textContent = 'Chagua kazi mpya kisha bonyeza "Ongeza" kuhifadhi.'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+
+    // ===== 🎓 MAFUNZO (video) =====
+    const GUIDES = [
+      { f: 'meta-ads', t: '📣 Tangazo la Meta kwa kutumia Claude', d: 'Jinsi ya kuunganisha Claude na Meta Ads Library ili kuona matangazo ya washindani, kisha kumwambia Claude atengeneze tangazo lako. Tangazo zuri lina: hook inayovutia, offer isiyokataliwa, na picha inayouza. Video inaonyesha hatua 4 — fungua, mwambie Claude atafute, tengeneza tangazo, kisha lipime.', u: 'Tumia AI Center → "Marketing & Ads": mpe picha ya game na umwombe hook, offer na caption ya Instagram/WhatsApp.' },
+      { f: 'stock-race', t: '🛒 Kuzuia stock isiuzwe mara mbili (Fravo)', d: 'Tatizo: watu 10,000 wanabonyeza "Nunua" kwa bidhaa yenye stock 1. Suluhisho: sasisha stock kwa sharti moja kwenye database (stock = stock - 1 WHERE stock > 0) ili mteja mmoja tu ashinde, na umpe mteja dakika 10 za kulipa — asipolipa stock inarudi.', u: 'Muhimu kwa akaunti za Steam/eFootball zenye idadi ndogo. Website yako sasa hesabu bei kwenye server; kuzuia oda mbili za bidhaa moja ni hatua inayofuata.' },
+      { f: 'ai-agents', t: '🤖 AI Agents ni nini?', d: 'Kampuni kubwa (Google, Microsoft, Meta, OpenAI, xAI) zinawekeza mabilioni kwenye "AI agents" — AI inayotafuta, kuchagua na kufanya kazi kwa niaba ya mtu (mfano kutafuta tiketi za basi). Meta ina Muse ndani ya WhatsApp, OpenAI ina Dots, na xAI ina Grok Bot.', u: 'AI Center → AI Zinazofanya Kazi Zenyewe: Trend Scout, News Reporter na TV Keeper ni agents zako mwenyewe.' },
+      { f: 'the-agency', t: '🏢 "The Agency" — timu ya AI bure', d: 'Mradi wa GitHub wenye zaidi ya stars 158,000: timu nzima ya AI agents (mfano Paid Social Strategist, mwenye maalum ya matangazo) unaoweza kuutumia bure kupitia Claude Code. Badala ya kuajiri, unaanza na timu ya AI ya masoko.', u: 'Wazo la kufuata: AI moja kwa kila kazi (masoko, habari, games) — ndivyo AI Center ilivyopangwa.' },
+      { f: 'paperclip', t: '📎 Paperclip — AI "CEO" anayeongoza timu', d: 'Zana ya GitHub inayoweka agent kama CEO anayegawa kazi kwa agents wengine (nani anafanya nini, kazi gani imekamilika). Unampa lengo moja — mfano "tengeneza website ya biashara yangu kisha ianze kupata wateja" — na anaratibu timu.', u: 'Boss Assistant kwenye AI Center ndiye "CEO" wako: anajua mauzo na bidhaa, na anapendekeza vitendo unavyothibitisha.' },
+      { f: 'automation', t: '⚙️ Automation ya biashara (Fravo)', d: 'Mambo 4 ya kufanya biashara ijiendeshe: (1) simamia biashara kwa mfumo, (2) automation — mteja akiagiza anapata ujumbe wa uthibitisho, wewe unaarifiwa, stock inapungua, malipo yanaanza, (3)–(4) unganisha website na mifumo mingine ili orders zote ziwe sehemu moja, stock ijisasishe, na uone mauzo ya saa 24.', u: 'Sasa: notifications kwa wateja, Command Center ya mauzo, na agents zinazofanya kazi zenyewe. Inayofuata: ujumbe wa WhatsApp wa oda mpya.' }
+    ];
+    document.getElementById('guideList').innerHTML = GUIDES.map(g => `<div class="admin-form" style="padding:12px"><video controls preload="none" playsinline style="width:100%;max-height:420px;border-radius:12px;background:#000" src="guides/${g.f}.mp4"></video><h3 style="margin:10px 0 4px">${g.t}</h3><p style="color:#c9d4f5;font-size:13.5px;line-height:1.55;margin:0 0 8px">${g.d}</p><p style="color:#7dd3fc;font-size:12.5px;margin:0">💡 ${g.u}</p></div>`).join('');
+
+    // ===== 🎁 Games zote BURE (swichi) =====
+    async function loadStoreMode() {
+      if (currentRole !== 'admin') return;
+      const box = document.getElementById('storeModeBox'); if (!box) return;
+      const d = await (await fetch('/api/store-mode')).json();
+      box.innerHTML = `<label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="freeAllChk" ${d.freeAll ? 'checked' : ''} style="width:auto"> 🎁 Fanya games ZOTE ziwe BURE kwa wateja <span style="color:${d.freeAll ? '#2be879' : '#9db0da'}">(${d.freeAll ? 'IMEWASHWA' : 'imezimwa — kila game inafuata chaguo lake'})</span></label><small style="color:#8f8faa">Ukiwasha, games zote zenye links zinaonekana kwenye Free Games na hazilipiwi. Ukizima, kila game inarudi kwenye bei yake.</small>`;
+      document.getElementById('freeAllChk').onchange = async e => { if (e.target.checked && !confirm('Games ZOTE zitakuwa bure kwa wateja. Endelea?')) { e.target.checked = false; return; } await fetch('/api/admin/store-mode', { method: 'PUT', headers: AH(), body: JSON.stringify({ freeAll: e.target.checked }) }); loadStoreMode(); };
+    }
+
+
     // VICHUPO (TABS)
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1842,7 +2074,9 @@
         if (btn.dataset.tab === 'news') newsEd.load();
         if (btn.dataset.tab === 'contentposts') contentEd.load();
         if (btn.dataset.tab === 'tvchannels') loadTv();
-        if (btn.dataset.tab === 'aichat') initAiChat();
+        if (btn.dataset.tab === 'aicenter') initAiCenter();
+        if (btn.dataset.tab === 'team') loadTeam();
+        if (btn.dataset.tab === 'products') loadStoreMode();
         if (btn.dataset.tab === 'security') { loadSecurityStats(); loadSecurityEvents(); }
         if (btn.dataset.tab === 'payments') loadPaymentStatus();
         if (btn.dataset.tab === 'publicchat') loadPublicChatAdmin();
@@ -1875,5 +2109,6 @@
   </script>
 
   <script src="zoneplay-shell.js"></script>
+<script src="zp-ai-upload.js"></script>
 </body>
 </html>
