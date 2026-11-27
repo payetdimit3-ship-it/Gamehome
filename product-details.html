@@ -254,9 +254,9 @@
 
           ${isFree ? `
           <div class="p2-delivery" style="display:block">
-            <b style="color:#fff">⬇️ Download Links ${dlLinks.length ? '(' + dlLinks.length + ')' : ''}</b>
+            <b style="color:#fff">⬇️ Download Links ${p.adGated ? '(' + p.linkCount + ')' : dlLinks.length ? '(' + dlLinks.length + ')' : ''}</b>
             <div style="display:grid;gap:8px;margin-top:10px">
-              ${dlLinks.length ? dlLinks.map(function(l){
+              ${p.adGated ? ZP.unlockButton(p, 'p2-buy') : dlLinks.length ? dlLinks.map(function(l){
                 return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#0b1a44;border:1px solid #1d3570;color:#fff;text-decoration:none;font-weight:600"><span>⬇️ ' + esc(l.label) + '</span><span>↗</span></a>';
               }).join('') : '<span style="color:var(--muted)">Link bado haijawekwa. Wasiliana nasi kupata link.</span>'}
             </div>

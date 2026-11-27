@@ -22,3 +22,7 @@ Gift Cards, eFootball Top Up/Coins, Content, Live TV / Sports (live.html). Sport
 
 ## Zilizoboreshwa
 My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikubwa cha Pakua).
+
+## V27 — Video kwenye habari za AI + Matangazo
+- News Reporter sasa inapost **video**: YouTube/mp4 kutoka kwenye RSS (ongeza YouTube channel RSS kwenye vyanzo), na **habari ya trailer** kwa kila game mpya ya Trend Scout. AI Center pia inaweza kupost habari yenye videoUrl/imageUrl (kwa idhini yako).
+- **Matangazo (Admin → 💰 Matangazo):** games za BURE zinahitaji mteja atazame tangazo (sekunde unazopanga) kabla ya kupata link. Muda unahesabiwa na server; links hazitolewi hadharani tena ukiwasha. Code ya ad network (iframe salama) + matangazo ya watangazaji wako (picha/video/link), takwimu za views/clicks/siku na makadirio ya mapato (eCPM).

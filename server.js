@@ -13,7 +13,7 @@ const app = express();
 app.set('trust proxy', 1);   // Render ina proxy 1 — req.ip inakuwa IP halisi ya mteja
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|package(-lock)?\.json|tools(\/.*)?|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|package(-lock)?\.json|tools(\/.*)?|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -167,7 +167,7 @@ const USER_PAGE_ALIASES = {
   'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html'
 };
 const ADMIN_PAGE_ALIASES = {
-  'ai-center':'ai-center.html','team-management':'team-management.html','guides':'guides.html',
+  'ai-center':'ai-center.html','ads-management':'ads-management.html','team-management':'team-management.html','guides':'guides.html',
   'dashboard':'dashboard.html','games-management':'games-management.html','products-management':'products-management.html',
   'movies-management':'movies-management.html','trailers-management':'trailers-management.html','hero-homepage-management':'hero-homepage-management.html',
   'live-matches-management':'live-matches-management.html',
@@ -201,7 +201,7 @@ const TRACKED_FILES = [
   'courses.json', 'movies.json', 'media.json',
   'ai_builder_runs.json', 'banners.json', 'settings.json',
   'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json',
-  'ai_memory.json', 'notifications.json', 'ai_agents.json'
+  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json'
 ];
 
 function readJson(file, fallback) {
@@ -951,6 +951,8 @@ function publicProduct(p) {
   else {   // games za FREE: 's3:' inakuwa link ya muda mfupi
     out.downloadLink = resolveFileUrl(out.downloadLink);
     out.links = (out.links || []).map(l => ({ ...l, url: resolveFileUrl(l.url) })).filter(l => l.url);
+    // 📺 Matangazo: links hazitolewi hadharani — mteja lazima atazame tangazo kwanza (/api/ads/start → /api/ads/complete)
+    if (ADS.gateOn() && (out.section || 'shop') === 'shop') { out.adGated = true; out.linkCount = (out.links || []).length + (out.downloadLink ? 1 : 0); delete out.downloadLink; delete out.links; }
   }
   return out;
 }
@@ -2843,6 +2845,8 @@ app.post('/api/tournaments/register', (req, res) => {
 
 // ═══════════ 🤖 AI CENTER (kumbukumbu, notifications, agents, timu) ═══════════
 const AIC = require('./aicenter')({ app, crypto, readJson, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
+
+const ADS = require('./zpads')({ app, crypto, readJson, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {

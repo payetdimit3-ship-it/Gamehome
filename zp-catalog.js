@@ -187,3 +187,6 @@
     var on=!!w[id]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
   });
 })();
+
+/* matangazo kabla ya download ya games za bure */
+(function(){ if (document.querySelector('script[src="zp-ads.js"]')) return; var s=document.createElement('script'); s.src='zp-ads.js'; document.head.appendChild(s); })();
