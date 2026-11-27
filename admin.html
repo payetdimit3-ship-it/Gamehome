@@ -99,6 +99,7 @@
       <button class="tab-btn" data-tab="news">📰 Habari</button>
       <button class="tab-btn" data-tab="tvchannels">📺 Sports TV</button>
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
+      <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
       <button class="tab-btn" data-tab="team">👥 Timu</button>
       <button class="tab-btn" data-tab="guides">🎓 Mafunzo</button>
       <button class="tab-btn" data-tab="security">🛡️ Usalama</button>
@@ -524,6 +525,42 @@
       <h2>🎓 Mafunzo — Video na Maelezo</h2>
       <p style="color:#8f8faa">Video 6 ulizotuma, pamoja na muhtasari wa kila moja na jinsi inavyokusaidia kwenye website yako. <small>(Muhtasari umetokana na picha za video — si maneno yaliyosemwa.)</small></p>
       <div id="guideList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
+    </div>
+
+    <!-- ═════════ 💰 MATANGAZO (ADS) ═════════ -->
+    <div class="tab-content" id="tab-ads" style="display:none;">
+      <h2>💰 Matangazo — Mapato kutoka Free Games</h2>
+      <p style="color:#8f8faa">Ukiwasha, mteja lazima atazame tangazo kwa sekunde ulizopanga kabla ya kupata link ya game ya BURE. Muda unahesabiwa na server, kwa hiyo hawezi kuuruka. Unalipwa na <b>ad network</b> (Adsterra, Monetag, Google AdSense n.k.) au na watangazaji unaowauzia moja kwa moja.</p>
+      <div id="adsStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>⚙️ Mipangilio</h3>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="adsOn" style="width:auto"> <span id="adsOnTxt">Matangazo kabla ya download</span></label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0">
+          <label>Sekunde za tangazo <input type="number" id="adsSec" min="5" max="60" style="width:90px"></label>
+          <label>Akishatazama, link zibaki wazi (dakika) <input type="number" id="adsGrant" min="1" max="1440" style="width:90px"></label>
+          <label>eCPM (mapato kwa views 1,000) <input type="number" id="adsEcpm" min="0" step="0.01" style="width:100px"></label>
+          <label>Sarafu <input type="text" id="adsCur" maxlength="5" style="width:70px"></label>
+        </div>
+        <h4 style="margin:10px 0 4px">Code ya Ad Network</h4>
+        <input type="text" id="adsNetName" placeholder="Jina la network (mfano Adsterra)">
+        <textarea id="adsNetHtml" rows="5" placeholder="Bandika hapa code ya tangazo (banner/native) uliyopewa na ad network. Inaonyeshwa ndani ya iframe salama."></textarea>
+        <button class="btn-primary" id="adsSave" type="button">💾 Hifadhi mipangilio</button> <span id="adsMsg" class="pay-status"></span>
+        <p style="color:#8f8faa;font-size:12.5px;margin:8px 0 0">⚠️ Takwimu za mapato hapa ni <b>makadirio</b> (completes × eCPM ÷ 1000). Pesa halisi unaiona kwenye dashboard ya ad network yako. Network nyingi zinakubali Tanzania — jisajili, weka website yako, kisha bandika code hapa.</p>
+      </div>
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>➕ Tangazo la Mtangazaji Mwenyewe</h3>
+        <select id="adType"><option value="image">🖼️ Picha</option><option value="video">🎬 Video fupi</option><option value="html">🧩 Code (HTML)</option></select>
+        <input type="text" id="adTitle" placeholder="Kichwa (mfano: Duka la Simu Kariakoo)">
+        <input type="text" id="adAdv" placeholder="Jina la mtangazaji">
+        <div id="adMediaRow"><input type="text" id="adMedia" placeholder="Link ya picha/video (https://…) au upload hapa chini"><input type="file" id="adFile" accept="image/*,video/mp4,video/webm"><span id="adUp" class="pay-status"></span></div>
+        <textarea id="adHtml" rows="3" placeholder="Code ya tangazo" style="display:none"></textarea>
+        <input type="text" id="adLink" placeholder="Link ya mtangazaji (mteja akibonyeza tangazo) — hiari">
+        <button class="btn-primary" id="adAdd" type="button">➕ Ongeza tangazo</button> <span id="adAddMsg" class="pay-status"></span>
+      </div>
+      <h3>Matangazo yako</h3>
+      <div id="adsList" class="admin-list"><p style="color:#8f8faa">Inapakia…</p></div>
+      <h3 style="margin-top:16px">Siku 14 zilizopita</h3>
+      <div id="adsDaily" class="admin-list"></div>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -1975,9 +2012,10 @@
             ${a.maxPerRun !== undefined ? `<label>Kiwango/mara <input type="number" min="1" max="10" value="${a.maxPerRun}" data-ag="${id}" data-f="maxPerRun" style="width:60px"></label>` : ''}
             ${id === 'trend' ? `<label><input type="checkbox" data-ag="trend" data-f="autoPublish" ${a.autoPublish ? 'checked' : ''} style="width:auto"> Zionekane kama "Inakuja" (la sivyo: rasimu)</label><label>Bei ya mwanzo TZS <input type="number" min="0" value="${a.defaultPrice || 0}" data-ag="trend" data-f="defaultPrice" style="width:100px"></label>` : ''}
             ${id === 'news' ? `<label><input type="checkbox" data-ag="news" data-f="publish" ${a.publish ? 'checked' : ''} style="width:auto"> Chapisha moja kwa moja (la sivyo: rasimu)</label>` : ''}
+            ${id === 'news' ? `<label><input type="checkbox" data-ag="news" data-f="includeVideo" ${a.includeVideo !== false ? 'checked' : ''} style="width:auto"> 🎬 Post video (YouTube/mp4 kwenye vyanzo)</label><label><input type="checkbox" data-ag="news" data-f="trailerNews" ${a.trailerNews !== false ? 'checked' : ''} style="width:auto"> 🎞️ Habari ya trailer ya games mpya</label>` : ''}
             <button class="btn-primary" type="button" data-run="${id}">▶ Fanya sasa</button>
           </div>
-          ${id === 'news' ? `<details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">Vyanzo vya habari (RSS)</summary><textarea id="feeds_news" rows="5" style="width:100%" placeholder="link | jina | category (Football au Gaming)">${(a.feeds || []).map(f => f.url + ' | ' + f.name + ' | ' + f.category).join('\n')}</textarea><button class="btn-secondary" type="button" data-savefeeds="1">💾 Hifadhi vyanzo</button></details>` : ''}
+          ${id === 'news' ? `<details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">Vyanzo vya habari (RSS) — kwa video ongeza YouTube channel: https://www.youtube.com/feeds/videos.xml?channel_id=ID_YA_CHANNEL</summary><textarea id="feeds_news" rows="5" style="width:100%" placeholder="link | jina | category (Football au Gaming)">${(a.feeds || []).map(f => f.url + ' | ' + f.name + ' | ' + f.category).join('\n')}</textarea><button class="btn-secondary" type="button" data-savefeeds="1">💾 Hifadhi vyanzo</button></details>` : ''}
           <p style="color:#8f8faa;font-size:12.5px;margin:8px 0 0">Mara ya mwisho: ${ago2(a.lastRun)}${a.lastResult ? ' — ' + (a.lastOk ? '✅ ' : '❌ ') + escAdmin(a.lastResult) : ''}</p>
         </div>`).join('');
       document.getElementById('ctrLogList').innerHTML = d.log.length ? d.log.map(l => `<div class="admin-row"><div><b>${escAdmin(l.agent)}</b> ${l.ok ? '✅' : '❌'} ${escAdmin(l.msg)}<br><small style="color:#8f8faa">${new Date(l.ts).toLocaleString()}</small></div></div>`).join('') : '<p style="color:#8f8faa">Hakuna bado.</p>';
@@ -2053,6 +2091,42 @@
     }
 
 
+    // ===== 💰 MATANGAZO =====
+    async function loadAds() {
+      if (currentRole !== 'admin') return;
+      const d = await (await fetch('/api/admin/ads', { headers: AH() })).json(); if (!d.success) return;
+      const s = d.settings, cur = escAdmin(s.currency || 'USD'), st = d.stats;
+      document.getElementById('adsOn').checked = !!s.enabled; document.getElementById('adsOnTxt').innerHTML = s.enabled ? '<span style="color:#2be879">IMEWASHWA — wateja wanatazama tangazo kabla ya kupakua</span>' : '<span style="color:#ff9fb4">IMEZIMWA — links zinaonekana moja kwa moja</span>';
+      document.getElementById('adsSec').value = s.seconds; document.getElementById('adsGrant').value = s.grantMinutes; document.getElementById('adsEcpm').value = s.ecpm; document.getElementById('adsCur').value = s.currency;
+      document.getElementById('adsNetName').value = s.networkName || ''; document.getElementById('adsNetHtml').value = s.networkHtml || '';
+      const card = (t, v, sub) => `<div class="admin-form" style="margin:0;padding:12px"><div style="color:#9db0da;font-size:12px">${t}</div><b style="font-size:22px">${v}</b><div style="color:#8f8faa;font-size:12px">${sub || ''}</div></div>`;
+      document.getElementById('adsStats').innerHTML = card('Leo — matangazo yaliyokamilika', st.today.completes, 'yalianza ' + st.today.starts + ' • clicks ' + st.today.clicks) + card('Siku 7', st.week.completes, '≈ ' + st.est.week + ' ' + cur) + card('Siku 30', st.month.completes, '≈ ' + st.est.month + ' ' + cur) + card('Jumla', st.all.completes, '≈ ' + st.est.all + ' ' + cur + ' (makadirio)');
+      document.getElementById('adsList').innerHTML = d.ads.length ? d.ads.map(a => `<div class="admin-row"><div><strong>${escAdmin(a.title)}</strong> <small>(${a.type})</small>${a.advertiser ? '<br><small>Mtangazaji: ' + escAdmin(a.advertiser) + '</small>' : ''}<br><small style="color:#7dd3fc">Views ${a.views || 0} • Zimekamilika ${a.completes || 0} • Clicks ${a.clicks || 0}</small>${a.link ? '<br><small>→ ' + escAdmin(a.link) + '</small>' : ''}</div><div style="display:flex;gap:6px"><button class="btn-vote" data-tg="${a.id}" data-on="${a.active === false ? 1 : 0}">${a.active === false ? '▶ Washa' : '⏸ Simamisha'}</button><button class="btn-remove" data-del="${a.id}">🗑️</button></div></div>`).join('') : '<p style="color:#8f8faa">Bado hujaweka tangazo lako mwenyewe. ' + (s.networkHtml ? 'Code ya network inatumika.' : 'Weka code ya network au ongeza tangazo — vinginevyo wateja hawataona tangazo na links zitaonekana moja kwa moja.') + '</p>';
+      document.getElementById('adsDaily').innerHTML = d.daily.length ? d.daily.reverse().map(x => `<div class="admin-row"><div>${x.day} — yalianza <b>${x.starts || 0}</b> • yalikamilika <b>${x.completes || 0}</b> • clicks <b>${x.clicks || 0}</b></div></div>`).join('') : '<p style="color:#8f8faa">Hakuna takwimu bado.</p>';
+    }
+    document.getElementById('adsSave').addEventListener('click', async () => {
+      const m = document.getElementById('adsMsg');
+      const r = await (await fetch('/api/admin/ads/settings', { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: document.getElementById('adsOn').checked, seconds: document.getElementById('adsSec').value, grantMinutes: document.getElementById('adsGrant').value, ecpm: document.getElementById('adsEcpm').value, currency: document.getElementById('adsCur').value, networkName: document.getElementById('adsNetName').value, networkHtml: document.getElementById('adsNetHtml').value }) })).json();
+      m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imehifadhiwa' : '❌ ' + (r.error || 'Hitilafu'); loadAds();
+    });
+    document.getElementById('adType').addEventListener('change', e => { const h = e.target.value === 'html'; document.getElementById('adHtml').style.display = h ? '' : 'none'; document.getElementById('adMediaRow').style.display = h ? 'none' : ''; });
+    document.getElementById('adFile').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return; const up = document.getElementById('adUp'); up.style.color = '#9db0da';
+      try { const d = await xhrUpload(f.type.startsWith('video') ? 'video' : 'image', f, p => up.textContent = '⏳ ' + p + '%'); document.getElementById('adMedia').value = d.url; document.getElementById('adType').value = f.type.startsWith('video') ? 'video' : 'image'; up.style.color = '#2be879'; up.textContent = '✅ Imepakiwa'; } catch (x) { up.style.color = '#ff6b8a'; up.textContent = '❌ ' + x.message; }
+    });
+    document.getElementById('adAdd').addEventListener('click', async () => {
+      const m = document.getElementById('adAddMsg');
+      const r = await (await fetch('/api/admin/ads', { method: 'POST', headers: AH(), body: JSON.stringify({ type: document.getElementById('adType').value, title: document.getElementById('adTitle').value, advertiser: document.getElementById('adAdv').value, mediaUrl: document.getElementById('adMedia').value, html: document.getElementById('adHtml').value, link: document.getElementById('adLink').value }) })).json();
+      m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Tangazo limeongezwa' : '❌ ' + (r.error || 'Hitilafu');
+      if (r.success) { ['adTitle', 'adAdv', 'adMedia', 'adHtml', 'adLink'].forEach(i => document.getElementById(i).value = ''); loadAds(); }
+    });
+    document.getElementById('adsList').addEventListener('click', async e => {
+      const t = e.target.closest('[data-tg]'), d = e.target.closest('[data-del]');
+      if (t) { await fetch('/api/admin/ads/' + t.dataset.tg, { method: 'PUT', headers: AH(), body: JSON.stringify({ active: t.dataset.on === '1' }) }); loadAds(); }
+      if (d && confirm('Futa tangazo hili?')) { await fetch('/api/admin/ads/' + d.dataset.del, { method: 'DELETE', headers: AH() }); loadAds(); }
+    });
+
+
     // VICHUPO (TABS)
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2072,6 +2146,7 @@
         if (btn.dataset.tab === 'tvchannels') loadTv();
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
+        if (btn.dataset.tab === 'ads') loadAds();
         if (btn.dataset.tab === 'products') loadStoreMode();
         if (btn.dataset.tab === 'security') { loadSecurityStats(); loadSecurityEvents(); }
         if (btn.dataset.tab === 'payments') loadPaymentStatus();
