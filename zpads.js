@@ -6,12 +6,17 @@
 module.exports = function init(ctx) {
   const { app, crypto, readJson, writeJson, getUserByToken, getIP, cleanPublicText } = ctx;
   const resolve = ctx.resolveFileUrl || (u => u);
+  const readShared = ctx.readJsonShared || readJson;
   const FILE = 'ads.json';
   const DEFAULTS = { enabled: false, seconds: 15, grantMinutes: 30, networkHtml: "<script>\n  atOptions = {\n    'key' : 'b7c2269e09736640cb88f97627ba134e',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/b7c2269e09736640cb88f97627ba134e\"></script>", networkName: 'Adsterra', ecpm: 0, currency: 'USD', minGapSec: 3 };
   const isAdmin = req => { const u = getUserByToken(req); return u && u.isAdmin ? u : null; };
   const day = () => new Date().toISOString().slice(0, 10);
-  const load = () => { const d = readJson(FILE, {}) || {}; return { settings: { ...DEFAULTS, ...(d.settings || {}) }, ads: Array.isArray(d.ads) ? d.ads : [], stats: d.stats || {} }; };
-  async function save(d) { await writeJson(FILE, d); }
+  // State inakaa kwenye RAM; takwimu zinaandikwa kila sekunde 15 (si kila view) ili server isizidiwe
+  let _st = null, _dirty = false, _tm = null;
+  const load = () => { if (!_st) { const d = readJson(FILE, {}) || {}; _st = { settings: { ...DEFAULTS, ...(d.settings || {}) }, ads: Array.isArray(d.ads) ? d.ads : [], stats: d.stats || {} }; } return _st; };
+  function flush() { if (!_dirty || !_st) return Promise.resolve(); _dirty = false; return writeJson(FILE, _st).catch(() => {}); }
+  function save(d, now) { _dirty = true; if (now) return flush(); if (!_tm) _tm = setTimeout(() => { _tm = null; flush(); }, 15000); return Promise.resolve(); }
+  ['SIGTERM', 'SIGINT'].forEach(sg => process.once(sg, () => { try { flush(); } catch (e) {} }));
   function bump(d, field, n, adId) {
     const k = day(); d.stats[k] = d.stats[k] || { starts: 0, completes: 0, clicks: 0 }; d.stats[k][field] = (d.stats[k][field] || 0) + (n || 1);
     const keys = Object.keys(d.stats).sort(); while (keys.length > 120) delete d.stats[keys.shift()];
@@ -45,8 +50,8 @@ module.exports = function init(ctx) {
     const ip = getIP(req), pid = String((req.body || {}).productId || '').slice(0, 80);
     const r = rate.get(ip) || { t: Date.now(), n: 0 }; r.n++; rate.set(ip, r);
     if (r.n > 120) return res.status(429).json({ error: 'Maombi mengi. Jaribu baadaye.' });
-    const prods = readJson('products.json', {}), p = prods[pid];
-    const freeAll = !!(((readJson('settings.json', {}) || {}).store || {}).freeAll);
+    const prods = readShared('products.json', {}), p = prods[pid];
+    const freeAll = !!(((readShared('settings.json', {}) || {}).store || {}).freeAll);
     if (!isFreeProduct(p, freeAll)) return res.status(404).json({ error: 'Game hii haipo kwenye Free Games' });
     const d = load();
     if (!d.settings.enabled) return res.json({ success: true, skip: true, links: linksOf(p) });
@@ -75,7 +80,7 @@ module.exports = function init(ctx) {
     if (wait > 800) return res.status(425).json({ error: 'Bado sekunde ' + Math.ceil(wait / 1000) + ' za tangazo.', wait: Math.ceil(wait / 1000) });
     if (s.done) return res.status(409).json({ error: 'Tayari imekamilika' });
     s.done = true;
-    const p = readJson('products.json', {})[s.pid]; if (!p) return res.status(404).json({ error: 'Game haipatikani' });
+    const p = readShared('products.json', {})[s.pid]; if (!p) return res.status(404).json({ error: 'Game haipatikani' });
     const d = load(); bump(d, 'completes', 1, s.adId); save(d);
     grants.set(s.ip + '|' + s.pid, Date.now() + Math.max(1, d.settings.grantMinutes) * 60000);
     sessions.delete(token);
@@ -101,7 +106,7 @@ module.exports = function init(ctx) {
     if (b.currency !== undefined) s.currency = cleanPublicText(b.currency, 5) || 'USD';
     if (b.networkName !== undefined) s.networkName = cleanPublicText(b.networkName, 40);
     if (b.networkHtml !== undefined) s.networkHtml = String(b.networkHtml || '').slice(0, 8000);
-    await save(d); res.json({ success: true, settings: s });
+    await save(d, true); res.json({ success: true, settings: s });
   });
   app.post('/api/admin/ads', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
@@ -112,17 +117,17 @@ module.exports = function init(ctx) {
     if (link && !/^https?:\/\//i.test(link)) return res.status(400).json({ error: 'Link ya tangazo lazima ianze na https://' });
     const d = load();
     d.ads.push({ id: 'ad' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), type, title: cleanPublicText(b.title, 80) || 'Tangazo', advertiser: cleanPublicText(b.advertiser, 80), mediaUrl: type === 'html' ? '' : media, html: type === 'html' ? String(b.html).slice(0, 8000) : '', link, active: true, views: 0, completes: 0, clicks: 0, created: new Date().toISOString() });
-    await save(d); res.json({ success: true });
+    await save(d, true); res.json({ success: true });
   });
   app.put('/api/admin/ads/:id', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
     const d = load(), a = d.ads.find(x => x.id === req.params.id); if (!a) return res.status(404).json({ error: 'Tangazo halipo' });
     if ((req.body || {}).active !== undefined) a.active = !!req.body.active;
-    await save(d); res.json({ success: true });
+    await save(d, true); res.json({ success: true });
   });
   app.delete('/api/admin/ads/:id', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
-    const d = load(); d.ads = d.ads.filter(x => x.id !== req.params.id); await save(d); res.json({ success: true });
+    const d = load(); d.ads = d.ads.filter(x => x.id !== req.params.id); await save(d, true); res.json({ success: true });
   });
 
   return { gateOn, linksOf };

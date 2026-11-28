@@ -295,7 +295,7 @@
       btn.addEventListener('click',function(e){ e.stopPropagation(); pop.hidden=!pop.hidden; if(!pop.hidden){ setTimeout(function(){ try{ localStorage.setItem(KEY,String(Date.now())); }catch(x){} render(); },2500); } });
       document.addEventListener('click',function(e){ if(!pop.hidden && !e.target.closest('#zpNotif')) pop.hidden=true; });
       document.addEventListener('keydown',function(e){ if(e.key==='Escape') pop.hidden=true; });
-      load(); setInterval(function(){ if(!document.hidden) load(); },60000);
+      load(); setInterval(function(){ if(!document.hidden) load(); },150000);
     })();
     applySite();
     document.dispatchEvent(new CustomEvent('zp:ready'));

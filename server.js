@@ -10,10 +10,19 @@ try { s3sign = require('./s3sign'); } catch (e) { console.warn('⚠️ s3sign.js
 const https = require('https');
 
 const app = express();
-app.set('trust proxy', 1);   // Render ina proxy 1 — req.ip inakuwa IP halisi ya mteja
+app.set('trust proxy', Number(process.env.TRUST_PROXY || 1));   // Render/Ingress: idadi ya proxy kabla ya app — req.ip inakuwa IP halisi ya mteja
+// 🛡️ Hitilafu moja isiue server nzima (Node 15+ inazima process kwa unhandledRejection)
+process.on('unhandledRejection', e => console.error('⚠️ unhandledRejection:', (e && e.stack) || e));
+process.on('uncaughtException', e => console.error('⚠️ uncaughtException:', (e && e.stack) || e));
+try { app.use(require('compression')()); } catch (e) { console.warn('ℹ️ compression haipo — endesha npm install'); }   // JSON/HTML ndogo mara 3-5
+// 🩺 Health + vipimo vya mzigo (kwa Docker/Kubernetes/Render)
+let _lagMs = 0, _lagT = Date.now();
+setInterval(() => { const n = Date.now(); _lagMs = Math.max(0, n - _lagT - 500); _lagT = n; }, 500).unref();
+app.get('/healthz', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), rssMB: Math.round(process.memoryUsage().rss / 1048576), eventLoopLagMs: _lagMs }));
+app.get('/readyz', (req, res) => (_lagMs > 2000 ? res.status(503) : res).json({ ready: _lagMs <= 2000, eventLoopLagMs: _lagMs }));
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|package(-lock)?\.json|tools(\/.*)?|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -39,7 +48,7 @@ function requireAdmin(req, res, next) {
 }
 
 // 🎬 MEDIA STORAGE
-const MEDIA_DIR = path.join(__dirname, 'uploads');
+const MEDIA_DIR = process.env.MEDIA_DIR || path.join(__dirname, 'uploads');
 const TMP_MEDIA_DIR = path.join(MEDIA_DIR, 'tmp');
 if (!fs.existsSync(MEDIA_DIR)) fs.mkdirSync(MEDIA_DIR, { recursive: true });
 if (!fs.existsSync(TMP_MEDIA_DIR)) fs.mkdirSync(TMP_MEDIA_DIR, { recursive: true });
@@ -190,7 +199,7 @@ app.get('/user/:page.html', (req,res) => servePageAlias(USER_PAGE_ALIASES, req, 
 app.get('/admin/:page.html', (req,res) => servePageAlias(ADMIN_PAGE_ALIASES, req, res));
 
 // 📁 HIFADHI YA DATA
-const DATA_DIR = path.join(__dirname, '.data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '.data');
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const TRACKED_FILES = [
@@ -212,12 +221,22 @@ function readJson(file, fallback) {
   } catch (e) { return fallback; }
 }
 
+// ⚡ Usomaji wa haraka (read-only!): unasoma disk mara moja tu hadi file libadilike. USIBADILISHE object inayorudishwa.
+const _shared = new Map();
+function readJsonShared(file, fallback) {
+  try {
+    const fp = path.join(DATA_DIR, file), st = fs.statSync(fp), c = _shared.get(file);
+    if (c && c.m === st.mtimeMs && c.s === st.size) return c.d;
+    const d = JSON.parse(fs.readFileSync(fp, 'utf8')); _shared.set(file, { m: st.mtimeMs, s: st.size, d }); return d;
+  } catch (e) { return fallback; }
+}
 const cloudQueue = new Map();
 async function writeJson(file, data) {
   const filePath = path.join(DATA_DIR, file);
   const tmp = filePath + '.' + process.pid + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
   fs.renameSync(tmp, filePath);                       // atomic: file haiharibiki likikatika katikati
+  _shared.delete(file);
   if (!supabase) return { local: true, cloud: false };
   const snapshot = JSON.parse(JSON.stringify(data));
   const prev = cloudQueue.get(file) || Promise.resolve();
@@ -408,14 +427,14 @@ function createSession(email) {
 function getUserByToken(req) {
   const token = req.headers.authorization || (req.method === 'GET' ? req.query.token : '');
   if (!token) return null;
-  const sessions = readJson(sessionsFile, {});
+  const sessions = readJsonShared(sessionsFile, {});
   const entry = sessions[token];
   if (!entry) return null;
   const email = typeof entry === 'string' ? entry : entry.email;     // sessions za zamani (string) bado zinafanya kazi
   if (entry && typeof entry === 'object' && entry.exp && entry.exp < Date.now()) return null;
   if (!email) return null;
-  const users = readJson(usersFile, {});
-  return users[email] || null;
+  const u = readJsonShared(usersFile, {})[email];
+  return u ? { ...u } : null;
 }
 
 app.post('/api/auth/register', (req, res) => {
@@ -957,8 +976,10 @@ function publicProduct(p) {
   return out;
 }
 app.get('/api/products', (req, res) => {
-  const products = Object.values(readJson('products.json', {}));
-  res.json({ success: true, freeAll: AIC.isFreeAll(), products: isStaffUser(req) ? products.map(p => ({ ...p, discountPercent: AIC.discountOf(p) })) : products.filter(p => p.status !== 'draft').map(publicProduct) });
+  const products = Object.values(readJsonShared('products.json', {}));
+  const _staff = isStaffUser(req);
+  if (!_staff) res.set('Cache-Control', 'public, max-age=10');
+  res.json({ success: true, freeAll: AIC.isFreeAll(), products: _staff ? products.map(p => ({ ...p, discountPercent: AIC.discountOf(p) })) : products.filter(p => p.status !== 'draft').map(publicProduct) });
 });
 
 app.post('/api/products', async (req, res) => {
@@ -2844,9 +2865,9 @@ app.post('/api/tournaments/register', (req, res) => {
 
 
 // ═══════════ 🤖 AI CENTER (kumbukumbu, notifications, agents, timu) ═══════════
-const AIC = require('./aicenter')({ app, crypto, readJson, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
+const AIC = require('./aicenter')({ app, crypto, readJson, readJsonShared, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
 
-const ADS = require('./zpads')({ app, crypto, readJson, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
+const ADS = require('./zpads')({ app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {
