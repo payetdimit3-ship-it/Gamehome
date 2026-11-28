@@ -26,3 +26,7 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 ## V27 — Video kwenye habari za AI + Matangazo
 - News Reporter sasa inapost **video**: YouTube/mp4 kutoka kwenye RSS (ongeza YouTube channel RSS kwenye vyanzo), na **habari ya trailer** kwa kila game mpya ya Trend Scout. AI Center pia inaweza kupost habari yenye videoUrl/imageUrl (kwa idhini yako).
 - **Matangazo (Admin → 💰 Matangazo):** games za BURE zinahitaji mteja atazame tangazo (sekunde unazopanga) kabla ya kupata link. Muda unahesabiwa na server; links hazitolewi hadharani tena ukiwasha. Code ya ad network (iframe salama) + matangazo ya watangazaji wako (picha/video/link), takwimu za views/clicks/siku na makadirio ya mapato (eCPM).
+
+## V29 — Uthabiti na Docker/Kubernetes
+- Marekebisho ya mzigo: cache ya usomaji (`readJsonShared`), kumbukumbu ya AI na takwimu za matangazo zinaandikwa kwa makundi, ulinzi dhidi ya server kuzimika, gzip, `/healthz` na `/readyz`.
+- Docker: `Dockerfile`, `docker-compose.yml`, `.env.example`. Kubernetes: folda `k8s/`. Mwongozo: `DEPLOY.md` (soma "Kwa nini replicas: 1").

@@ -1,0 +1,14 @@
+# Data (JSON + sessions) na uploads — zinadumu hata pod ikizimwa.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: gh-data, namespace: lifeisgametz }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 2Gi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: gh-media, namespace: lifeisgametz }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 20Gi } }

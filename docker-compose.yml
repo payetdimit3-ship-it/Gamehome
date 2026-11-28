@@ -1,0 +1,31 @@
+# Kuendesha kwa Docker: cp .env.example .env  (jaza keys)  →  docker compose up -d --build
+services:
+  web:
+    build: .
+    image: lifeisgametz:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      MEDIA_DIR: /media
+      TRUST_PROXY: "1"
+    ports:
+      - "3000:3000"
+    volumes:
+      - gh_data:/data
+      - gh_media:/media
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512M }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+volumes:
+  gh_data:
+  gh_media:

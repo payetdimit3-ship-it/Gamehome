@@ -1,0 +1,36 @@
+# ⚠️ replicas: 1 KWA MAKUSUDI — angalia DEPLOY.md ("Kwa nini replica 1?"). Data iko kwenye files (.json) na RAM,
+# kwa hiyo pod 2+ zingeandika data tofauti na kupoteza oda/salio. Kubernetes bado inakupa: restart ya kiotomatiki,
+# health checks, kikomo cha memory/CPU, rolling image updates, na kuendelea kufanya kazi pod ikifa.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gh-web, namespace: lifeisgametz, labels: { app: gh-web } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }          # volume ya ReadWriteOnce — pod mpya inasubiri ya zamani kuzimwa (hakuna data kuandikwa na mbili)
+  selector: { matchLabels: { app: gh-web } }
+  template:
+    metadata: { labels: { app: gh-web } }
+    spec:
+      terminationGracePeriodSeconds: 40   # nafasi ya server kuhifadhi kumbukumbu/takwimu kabla ya kuzimwa
+      securityContext: { fsGroup: 1000, runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: web
+          image: REGISTRY/lifeisgametz:latest     # badilisha: docker build -t REGISTRY/lifeisgametz:v28 . && docker push
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 3000, name: http }]
+          envFrom:
+            - configMapRef: { name: gh-config }
+            - secretRef: { name: gh-secrets }
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "512Mi" }
+          startupProbe:  { httpGet: { path: /healthz, port: http }, failureThreshold: 30, periodSeconds: 3 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 2 }
+          lifecycle: { preStop: { exec: { command: ["sleep", "5"] } } }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: media, mountPath: /media }
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: gh-data } }
+        - { name: media, persistentVolumeClaim: { claimName: gh-media } }
