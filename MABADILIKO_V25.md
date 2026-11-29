@@ -30,3 +30,7 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 ## V29 — Uthabiti na Docker/Kubernetes
 - Marekebisho ya mzigo: cache ya usomaji (`readJsonShared`), kumbukumbu ya AI na takwimu za matangazo zinaandikwa kwa makundi, ulinzi dhidi ya server kuzimika, gzip, `/healthz` na `/readyz`.
 - Docker: `Dockerfile`, `docker-compose.yml`, `.env.example`. Kubernetes: folda `k8s/`. Mwongozo: `DEPLOY.md` (soma "Kwa nini replicas: 1").
+
+## V30 — Dashboard ya Staff + Matangazo salama
+- Staff wana ukurasa wao: "🏠 Dashboard Yangu" (`/staff`) wenye kazi walizoruhusiwa, takwimu zao na bidhaa walizoongeza. Ruhusa zinazoweza kutolewa sasa ni 4 zinazotekelezwa kweli: bidhaa, habari, Sports TV, maombi ya games.
+- Matangazo: chaguo-msingi sasa ni **banner kando ya download** (salama). Mode ya "lazima atazame tangazo" imebaki lakini ina onyo (incentivized traffic). Admin → Matangazo ina mwongozo wa malipo na kikokotoo.

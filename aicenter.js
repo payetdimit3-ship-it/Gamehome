@@ -121,7 +121,7 @@ module.exports = function init(ctx) {
     if (s.store.freeAll) notify({ type: 'promo', title: '🎁 Games zote ni BURE sasa!', body: 'Pakua games zote bila kulipa. Fungua Free Games.', url: 'free-games.html' });
     res.json({ success: true, freeAll: s.store.freeAll });
   });
-  const PERMS = ['products', 'news', 'tv', 'requests', 'orders', 'coupons'];
+  const PERMS = ['products', 'news', 'tv', 'requests'];   // ni zile tu ambazo server inazitekeleza kweli
   function canDo(user, perm) {
     if (!user) return false;
     if (user.isAdmin) return true;
@@ -163,6 +163,20 @@ module.exports = function init(ctx) {
     users[email].isStaff = false; delete users[email].permissions;
     await writeJson(usersFile, users);
     res.json({ success: true });
+  });
+
+  // 👤 Dashboard ya staff: muhtasari wa kazi zake
+  app.get('/api/staff/summary', (req, res) => {
+    const u = getUserByToken(req);
+    if (!u || (!u.isStaff && !u.isAdmin)) return res.status(403).json({ error: 'Huna ruhusa' });
+    const email = String(u.email || '').toLowerCase();
+    const prods = Object.values(readShared('products.json', {}));
+    const mine = prods.filter(p => String(p.addedBy || '').toLowerCase() === email);
+    const news = (readNews() || []).filter(n => n.author === u.name);
+    const perms = u.isAdmin ? PERMS : (Array.isArray(u.permissions) ? u.permissions : ['products', 'requests']);
+    res.json({ success: true, name: u.name, email, role: u.isAdmin ? 'admin' : 'staff', permissions: perms,
+      stats: { myProducts: mine.length, myLive: mine.filter(p => (p.status || 'live') === 'live').length, totalProducts: prods.length, drafts: prods.filter(p => p.status === 'draft').length, myNews: news.length, openRequests: (readShared('requests.json', []) || []).length },
+      recent: mine.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 8).map(p => ({ id: p.id, name: p.name, price: p.price, free: !!p.free, status: p.status || 'live', createdAt: p.createdAt || '' })) });
   });
 
   /* ───────────────────────── 6) BIDHAA: msaada kwa agents na actions ───────────────────────── */
