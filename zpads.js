@@ -8,7 +8,7 @@ module.exports = function init(ctx) {
   const resolve = ctx.resolveFileUrl || (u => u);
   const readShared = ctx.readJsonShared || readJson;
   const FILE = 'ads.json';
-  const DEFAULTS = { enabled: false, seconds: 15, grantMinutes: 30, networkHtml: "<script>\n  atOptions = {\n    'key' : 'b7c2269e09736640cb88f97627ba134e',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/b7c2269e09736640cb88f97627ba134e\"></script>", networkName: 'Adsterra', ecpm: 0, currency: 'USD', minGapSec: 3 };
+  const DEFAULTS = { enabled: false, mode: 'display', seconds: 15, grantMinutes: 30, networkHtml: "<script>\n  atOptions = {\n    'key' : 'b7c2269e09736640cb88f97627ba134e',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/b7c2269e09736640cb88f97627ba134e\"></script>", networkName: 'Adsterra', ecpm: 0, currency: 'USD', minGapSec: 3 };
   const isAdmin = req => { const u = getUserByToken(req); return u && u.isAdmin ? u : null; };
   const day = () => new Date().toISOString().slice(0, 10);
   // State inakaa kwenye RAM; takwimu zinaandikwa kila sekunde 15 (si kila view) ili server isizidiwe
@@ -22,7 +22,7 @@ module.exports = function init(ctx) {
     const keys = Object.keys(d.stats).sort(); while (keys.length > 120) delete d.stats[keys.shift()];
     if (adId) { const a = d.ads.find(x => x.id === adId); if (a) a[field === 'starts' ? 'views' : field === 'clicks' ? 'clicks' : 'completes'] = (a[field === 'starts' ? 'views' : field === 'clicks' ? 'clicks' : 'completes'] || 0) + (n || 1); }
   }
-  function gateOn() { return !!load().settings.enabled; }
+  function gateOn() { const s = load().settings; return !!s.enabled && s.mode === 'gate'; }
   function linksOf(p) {
     const out = []; (p.links || []).forEach(l => { const u = l && resolve(l.url); if (u && /^(https?:\/\/|\/uploads\/)/i.test(u)) out.push({ label: String(l.label || 'Download').slice(0, 60), url: u }); });
     const dl = p.downloadLink && resolve(p.downloadLink);
@@ -44,7 +44,17 @@ module.exports = function init(ctx) {
   const dim = h => { const w = /['"]width['"]\s*:\s*(\d{2,4})/.exec(h || ''), t = /['"]height['"]\s*:\s*(\d{2,4})/.exec(h || ''); return { w: w ? +w[1] : 0, h: t ? +t[1] : 0 }; };
   const publicAd = a => a ? { id: a.id, type: a.type, title: a.title || 'Tangazo', mediaUrl: a.type === 'html' ? '' : a.mediaUrl, html: a.type === 'html' ? String(a.html || '') : '', hasLink: !!a.link, ...(a.type === 'html' ? dim(a.html) : {}) } : null;
 
-  app.get('/api/ads/config', (req, res) => { const s = load().settings; res.json({ success: true, enabled: !!s.enabled, seconds: s.seconds }); });
+  app.get('/api/ads/config', (req, res) => { const s = load().settings; res.json({ success: true, enabled: !!s.enabled, mode: s.mode, seconds: s.seconds }); });
+  // Tangazo la kawaida (banner) kando ya download — mteja habanwi, hakuna kusubiri
+  const slotRate = new Map();
+  app.get('/api/ads/slot', (req, res) => {
+    const d = load(); if (!d.settings.enabled) return res.json({ success: true, ad: null });
+    const ip = getIP(req), n = (slotRate.get(ip) || 0) + 1; slotRate.set(ip, n); if (n > 200) return res.json({ success: true, ad: null });
+    const ad = pickAd(d); if (!ad) return res.json({ success: true, ad: null });
+    bump(d, 'slots', 1, null); save(d);
+    res.set('Cache-Control', 'no-store'); res.json({ success: true, ad: publicAd(ad) });
+  });
+  setInterval(() => slotRate.clear(), 60 * 60 * 1000).unref();
 
   app.post('/api/ads/start', (req, res) => {
     const ip = getIP(req), pid = String((req.body || {}).productId || '').slice(0, 80);
@@ -54,7 +64,7 @@ module.exports = function init(ctx) {
     const freeAll = !!(((readShared('settings.json', {}) || {}).store || {}).freeAll);
     if (!isFreeProduct(p, freeAll)) return res.status(404).json({ error: 'Game hii haipo kwenye Free Games' });
     const d = load();
-    if (!d.settings.enabled) return res.json({ success: true, skip: true, links: linksOf(p) });
+    if (!d.settings.enabled || d.settings.mode !== 'gate') return res.json({ success: true, skip: true, links: linksOf(p) });
     if ((grants.get(ip + '|' + pid) || 0) > Date.now()) return res.json({ success: true, skip: true, links: linksOf(p) });
     if (!linksOf(p).length) return res.status(404).json({ error: 'Link bado haijawekwa' });
     const ad = pickAd(d);
@@ -88,18 +98,19 @@ module.exports = function init(ctx) {
   });
 
   /* ---- Admin ---- */
-  const sum = (st, from) => Object.entries(st).filter(([k]) => k >= from).reduce((a, [, v]) => ({ starts: a.starts + (v.starts || 0), completes: a.completes + (v.completes || 0), clicks: a.clicks + (v.clicks || 0) }), { starts: 0, completes: 0, clicks: 0 });
+  const sum = (st, from) => Object.entries(st).filter(([k]) => k >= from).reduce((a, [, v]) => ({ starts: a.starts + (v.starts || 0), completes: a.completes + (v.completes || 0), clicks: a.clicks + (v.clicks || 0), slots: a.slots + (v.slots || 0) }), { starts: 0, completes: 0, clicks: 0, slots: 0 });
   app.get('/api/admin/ads', (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
     const d = load(), now = Date.now(), iso = n => new Date(now - n * 86400000).toISOString().slice(0, 10);
     const t = sum(d.stats, day()), w = sum(d.stats, iso(6)), m = sum(d.stats, iso(29)), all = sum(d.stats, '0');
-    const est = x => +(x.completes * (Number(d.settings.ecpm) || 0) / 1000).toFixed(2);
+    const est = x => +((x.completes + x.slots) * (Number(d.settings.ecpm) || 0) / 1000).toFixed(2);
     res.json({ success: true, settings: d.settings, ads: d.ads, stats: { today: t, week: w, month: m, all, est: { today: est(t), week: est(w), month: est(m), all: est(all) } }, daily: Object.entries(d.stats).sort().slice(-14).map(([k, v]) => ({ day: k, ...v })) });
   });
   app.put('/api/admin/ads/settings', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
     const b = req.body || {}, d = load(), s = d.settings;
     if (b.enabled !== undefined) s.enabled = !!b.enabled;
+    if (b.mode !== undefined) s.mode = b.mode === 'gate' ? 'gate' : 'display';
     if (b.seconds !== undefined) s.seconds = Math.max(5, Math.min(60, Number(b.seconds) || 15));
     if (b.grantMinutes !== undefined) s.grantMinutes = Math.max(1, Math.min(1440, Number(b.grantMinutes) || 30));
     if (b.ecpm !== undefined) s.ecpm = Math.max(0, Math.min(1000, Number(b.ecpm) || 0));

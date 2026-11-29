@@ -176,7 +176,7 @@ const USER_PAGE_ALIASES = {
   'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html'
 };
 const ADMIN_PAGE_ALIASES = {
-  'ai-center':'ai-center.html','ads-management':'ads-management.html','team-management':'team-management.html','guides':'guides.html',
+  'ai-center':'ai-center.html','ads-management':'ads-management.html','staff':'staff-dashboard.html','staff-dashboard':'staff-dashboard.html','team-management':'team-management.html','guides':'guides.html',
   'dashboard':'dashboard.html','games-management':'games-management.html','products-management':'products-management.html',
   'movies-management':'movies-management.html','trailers-management':'trailers-management.html','hero-homepage-management':'hero-homepage-management.html',
   'live-matches-management':'live-matches-management.html',

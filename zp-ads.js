@@ -62,6 +62,23 @@
   ZP.unlockButton = function (p, cls) {
     return '<button type="button" class="' + (cls || 'fg-dl') + '" data-unlock="' + esc(p.id) + '" data-name="' + esc(p.name) + '" style="border:0;width:100%;cursor:pointer">📺 Tazama tangazo → ⬇️ Pakua' + (p.linkCount > 1 ? ' (' + p.linkCount + ' links)' : '') + '</button>';
   };
+  // Banner ya kawaida: <div data-ad-slot></div> popote ukurasani (mteja habanwi, hasubiri chochote)
+  function fillSlots() {
+    var els = document.querySelectorAll('[data-ad-slot]:not([data-done])'); if (!els.length) return;
+    els.forEach(function (e) { e.dataset.done = '1'; });
+    fetch('/api/ads/slot').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ad) { els.forEach(function (e) { e.remove(); }); return; }
+      els.forEach(function (e) {
+        var ad = d.ad, h = '';
+        if (ad.type === 'image') h = '<img alt="Tangazo" src="' + esc(ad.mediaUrl) + '" style="max-width:100%;border-radius:10px">';
+        else if (ad.type === 'video') h = '<video src="' + esc(ad.mediaUrl) + '" autoplay muted loop playsinline style="max-width:100%;border-radius:10px"></video>';
+        else h = '<iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="Tangazo" width="' + (ad.w || 300) + '" height="' + (ad.h || 250) + '" style="border:0;max-width:100%;background:#fff;border-radius:10px" srcdoc="' + esc('<!doctype html><html><body style="margin:0">' + ad.html + '</body></html>') + '"></iframe>';
+        e.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px auto;max-width:100%';
+        e.innerHTML = '<small style="color:#6f82c0;font:600 10px system-ui;letter-spacing:.1em">TANGAZO</small>' + h;
+      });
+    }).catch(function () {});
+  }
+  document.addEventListener('DOMContentLoaded', function () { fillSlots(); var t; new MutationObserver(function () { clearTimeout(t); t = setTimeout(fillSlots, 300); }).observe(document.body, { childList: true, subtree: true }); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-unlock]'); if (!b || b.dataset.busy) return;
     e.preventDefault(); b.dataset.busy = '1';

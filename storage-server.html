@@ -102,6 +102,7 @@
       <button class="tab-btn" data-tab="withdrawals">💸 Withdraw</button>
       <button class="tab-btn" data-tab="news">📰 Habari</button>
       <button class="tab-btn" data-tab="tvchannels">📺 Sports TV</button>
+      <button class="tab-btn" data-tab="staffhome" id="staffHomeBtn" style="display:none">🏠 Dashboard Yangu</button>
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
       <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
       <button class="tab-btn" data-tab="team">👥 Timu</button>
@@ -538,7 +539,10 @@
       <div id="adsStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
       <div class="admin-form" style="margin-bottom:16px">
         <h3>⚙️ Mipangilio</h3>
-        <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="adsOn" style="width:auto"> <span id="adsOnTxt">Matangazo kabla ya download</span></label>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="adsOn" style="width:auto"> <span id="adsOnTxt">Matangazo</span></label>
+        <label style="display:block;margin:10px 0 4px;font-weight:700">Aina ya matangazo</label>
+        <select id="adsMode"><option value="display">✅ Banner kando ya download (salama — mteja habanwi)</option><option value="gate">⚠️ Lazima atazame tangazo kabla ya link (hatari kwa akaunti ya ad network — soma onyo)</option></select>
+        <p style="color:#ffd166;font-size:12.5px;margin:6px 0 0">⚠️ Ad network nyingi (pamoja na Adsterra) zinakataza "incentivized traffic" — kumlazimisha mtu atazame tangazo ili apate kitu. Mode ya "lazima atazame" inaweza kufanya akaunti ifungiwe na pesa isilipwe. Tumia "Banner kando ya download" isipokuwa umethibitisha kwa maandishi kutoka kwa network yako.</p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;margin:10px 0">
           <label>Sekunde za tangazo <input type="number" id="adsSec" min="5" max="60" style="width:90px"></label>
           <label>Akishatazama, link zibaki wazi (dakika) <input type="number" id="adsGrant" min="1" max="1440" style="width:90px"></label>
@@ -550,6 +554,18 @@
         <textarea id="adsNetHtml" rows="5" placeholder="Bandika hapa code ya tangazo (banner/native) uliyopewa na ad network. Inaonyeshwa ndani ya iframe salama."></textarea>
         <button class="btn-primary" id="adsSave" type="button">💾 Hifadhi mipangilio</button> <span id="adsMsg" class="pay-status"></span>
         <p style="color:#8f8faa;font-size:12.5px;margin:8px 0 0">⚠️ Takwimu za mapato hapa ni <b>makadirio</b> (completes × eCPM ÷ 1000). Pesa halisi unaiona kwenye dashboard ya ad network yako. Network nyingi zinakubali Tanzania — jisajili, weka website yako, kisha bandika code hapa.</p>
+      </div>
+      <div class="admin-form" style="margin-bottom:16px">
+        <h3>💵 Napataje pesa? (mwongozo + kikokotoo)</h3>
+        <ol style="color:#c9d4f5;font-size:13.5px;line-height:1.6;padding-left:18px;margin:0 0 10px">
+          <li>Ad network (Adsterra) inakulipa kwa <b>views</b> (CPM) au <b>clicks</b> (CPC). Pesa inaonekana kwenye dashboard yao, si hapa — hapa ni makadirio tu.</li>
+          <li>Jaza <b>Payout information</b> kwenye akaunti ya Adsterra (chagua njia inayopatikana nchini kwako). Kiwango cha chini cha kutoa kinategemea njia: kuanzia $5 (Paxum/WebMoney — WebMoney haipatikani kila nchi), $25 (benki za ndani, nchi 40+), $100 (PayPal/Bitcoin), $1,000 (wire).</li>
+          <li>Baada ya kufikia kiwango, kuna <b>hold ya wiki 2</b>, kisha malipo hutolewa kiotomatiki (dirisha la tarehe 1–2 na 16–17 ya mwezi, GMT). Soma ukurasa wa Adsterra "Receiving and Tracking Payouts" kuthibitisha njia ya Tanzania.</li>
+          <li><b>Trafiki lazima iwe ya kweli</b> (watu halisi). Usijibonyeze matangazo mwenyewe wala kununua trafiki ya bots — akaunti inafungiwa.</li>
+          <li>Kuongeza mapato: wageni wengi zaidi, banner kwenye kurasa zenye wageni wengi (Home, Free Games, ukurasa wa game), na matangazo ya watangazaji wa ndani (Duka la simu, n.k.) unayowauzia moja kwa moja kwa bei yako.</li>
+        </ol>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>Wageni wanaoona banner kwa siku <input type="number" id="calcViews" value="1000" min="0" style="width:110px"></label><label>eCPM (USD kwa views 1,000) <input type="number" id="calcCpm" value="0.5" min="0" step="0.01" style="width:90px"></label><b id="calcOut" style="color:#2be879"></b></div>
+        <small style="color:#8f8faa">Mfano tu. eCPM halisi inategemea nchi ya wageni (Tanzania mara nyingi ni ndogo kuliko Ulaya/Marekani) na aina ya tangazo. Angalia eCPM yako halisi kwenye Adsterra baada ya siku chache, kisha uiweke kwenye mipangilio.</small>
       </div>
       <div class="admin-form" style="margin-bottom:16px">
         <h3>➕ Tangazo la Mtangazaji Mwenyewe</h3>
@@ -565,6 +581,17 @@
       <div id="adsList" class="admin-list"><p style="color:#8f8faa">Inapakia…</p></div>
       <h3 style="margin-top:16px">Siku 14 zilizopita</h3>
       <div id="adsDaily" class="admin-list"></div>
+    </div>
+
+    <!-- ═════════ 👤 STAFF DASHBOARD ═════════ -->
+    <div class="tab-content" id="tab-staffhome" style="display:none;">
+      <div id="shHero" style="background:linear-gradient(120deg,#1b1a63,#0e7490);border-radius:18px;padding:20px;margin-bottom:16px;color:#fff"><h2 style="margin:0 0 4px" id="shHi">Karibu 👋</h2><p style="margin:0;color:#cfe0ff" id="shSub">Hapa unaona kazi ulizopewa na Boss.</p></div>
+      <div id="shStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px"></div>
+      <h3>🧰 Kazi zangu</h3>
+      <div id="shTools" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px"></div>
+      <h3>🕘 Bidhaa nilizoongeza hivi karibuni</h3>
+      <div id="shRecent" class="admin-list"><p style="color:#8f8faa">Inapakia…</p></div>
+      <p style="color:#8f8faa;font-size:12.5px;margin-top:14px">Huna ruhusa ya kuona mauzo, pesa, wateja wala mipangilio — hizo ni za Boss pekee. Ukihitaji ruhusa zaidi, muombe Boss.</p>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -705,17 +732,19 @@
     // Staff anaona tab za Bidhaa na Requests pekee — kificha vingine
     let staffPerms = ['products', 'requests'];
     function applyStaffRestrictions() {
-      const TABMAP = { products: 'products', requests: 'requests', news: 'news', tv: 'tvchannels', orders: 'orders', coupons: 'coupons' };
-      const allowed = staffPerms.map(p => TABMAP[p]).filter(Boolean);
+      const TABMAP = { products: 'products', requests: 'requests', news: 'news', tv: 'tvchannels' };
+      const allowed = staffPerms.map(p => TABMAP[p]).filter(Boolean).concat(['staffhome']);
+      document.getElementById('staffHomeBtn').style.display = '';
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (!allowed.includes(btn.dataset.tab)) btn.style.display = 'none';
       });
       document.getElementById('adminStats').style.display = 'none';
       // Onyesha tab ya Bidhaa kwa default kwa Staff
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelector('[data-tab="products"]').classList.add('active');
+      document.querySelector('[data-tab="staffhome"]').classList.add('active');
       document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
-      document.getElementById('tab-products').style.display = 'block';
+      document.getElementById('tab-staffhome').style.display = 'block';
+      loadStaffHome();
       const banner = document.createElement('div');
       banner.style.cssText = 'background:#1a1040; border:1px solid #7b2ff7; border-radius:10px; padding:12px; margin-bottom:16px; color:#c9a3ff; font-size:13px;';
       banner.textContent = '👤 Umeingia kama Admin msaidizi — unaruhusiwa: ' + staffPerms.join(', ') + '.';
@@ -2100,7 +2129,8 @@
       if (currentRole !== 'admin') return;
       const d = await (await fetch('/api/admin/ads', { headers: AH() })).json(); if (!d.success) return;
       const s = d.settings, cur = escAdmin(s.currency || 'USD'), st = d.stats;
-      document.getElementById('adsOn').checked = !!s.enabled; document.getElementById('adsOnTxt').innerHTML = s.enabled ? '<span style="color:#2be879">IMEWASHWA — wateja wanatazama tangazo kabla ya kupakua</span>' : '<span style="color:#ff9fb4">IMEZIMWA — links zinaonekana moja kwa moja</span>';
+      document.getElementById('adsOn').checked = !!s.enabled; document.getElementById('adsOnTxt').innerHTML = s.enabled ? '<span style="color:#2be879">IMEWASHWA — ' + (s.mode === 'gate' ? 'mteja anatazama tangazo kabla ya kupakua' : 'banner inaonekana kando ya download') + '</span>' : '<span style="color:#ff9fb4">IMEZIMWA — links zinaonekana moja kwa moja</span>';
+      document.getElementById('adsMode').value = s.mode || 'display';
       document.getElementById('adsSec').value = s.seconds; document.getElementById('adsGrant').value = s.grantMinutes; document.getElementById('adsEcpm').value = s.ecpm; document.getElementById('adsCur').value = s.currency;
       document.getElementById('adsNetName').value = s.networkName || ''; document.getElementById('adsNetHtml').value = s.networkHtml || '';
       const card = (t, v, sub) => `<div class="admin-form" style="margin:0;padding:12px"><div style="color:#9db0da;font-size:12px">${t}</div><b style="font-size:22px">${v}</b><div style="color:#8f8faa;font-size:12px">${sub || ''}</div></div>`;
@@ -2110,9 +2140,11 @@
     }
     document.getElementById('adsSave').addEventListener('click', async () => {
       const m = document.getElementById('adsMsg');
-      const r = await (await fetch('/api/admin/ads/settings', { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: document.getElementById('adsOn').checked, seconds: document.getElementById('adsSec').value, grantMinutes: document.getElementById('adsGrant').value, ecpm: document.getElementById('adsEcpm').value, currency: document.getElementById('adsCur').value, networkName: document.getElementById('adsNetName').value, networkHtml: document.getElementById('adsNetHtml').value }) })).json();
+      const r = await (await fetch('/api/admin/ads/settings', { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: document.getElementById('adsOn').checked, mode: document.getElementById('adsMode').value, seconds: document.getElementById('adsSec').value, grantMinutes: document.getElementById('adsGrant').value, ecpm: document.getElementById('adsEcpm').value, currency: document.getElementById('adsCur').value, networkName: document.getElementById('adsNetName').value, networkHtml: document.getElementById('adsNetHtml').value }) })).json();
       m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imehifadhiwa' : '❌ ' + (r.error || 'Hitilafu'); loadAds();
     });
+    const calc = () => { const v = +document.getElementById('calcViews').value || 0, c = +document.getElementById('calcCpm').value || 0; const day = v * c / 1000; document.getElementById('calcOut').textContent = '≈ $' + day.toFixed(2) + ' kwa siku • $' + (day * 30).toFixed(2) + ' kwa mwezi'; };
+    ['calcViews', 'calcCpm'].forEach(i => document.getElementById(i).addEventListener('input', calc)); calc();
     document.getElementById('adType').addEventListener('change', e => { const h = e.target.value === 'html'; document.getElementById('adHtml').style.display = h ? '' : 'none'; document.getElementById('adMediaRow').style.display = h ? 'none' : ''; });
     document.getElementById('adFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return; const up = document.getElementById('adUp'); up.style.color = '#9db0da';
@@ -2129,6 +2161,22 @@
       if (t) { await fetch('/api/admin/ads/' + t.dataset.tg, { method: 'PUT', headers: AH(), body: JSON.stringify({ active: t.dataset.on === '1' }) }); loadAds(); }
       if (d && confirm('Futa tangazo hili?')) { await fetch('/api/admin/ads/' + d.dataset.del, { method: 'DELETE', headers: AH() }); loadAds(); }
     });
+
+
+    // ===== 👤 STAFF DASHBOARD =====
+    const SH_TOOLS = { products: ['🎮', 'Kuongeza / kuhariri games', 'Weka game mpya, bei, picha, links na punguzo.', 'products'], news: ['📰', 'Habari', 'Andika na chapisha habari za michezo na gaming.', 'news'], tv: ['📺', 'Sports TV', 'Simamia channels za Sports TV.', 'tvchannels'], requests: ['🔍', 'Maombi ya games', 'Angalia games ambazo wateja wameomba.', 'requests'] };
+    async function loadStaffHome() {
+      let d; try { d = await (await fetch('/api/staff/summary', { headers: AH() })).json(); } catch (e) { return; }
+      if (!d || !d.success) return;
+      document.getElementById('shHi').textContent = 'Karibu, ' + d.name + ' 👋';
+      document.getElementById('shSub').textContent = 'Wewe ni Admin msaidizi. Umeruhusiwa kazi ' + d.permissions.length + '.';
+      const card = (t, v) => `<div class="admin-form" style="margin:0;padding:12px"><div style="color:#9db0da;font-size:12px">${t}</div><b style="font-size:24px">${v}</b></div>`;
+      const st = d.stats, show = d.permissions;
+      document.getElementById('shStats').innerHTML = (show.includes('products') ? card('Bidhaa nilizoongeza', st.myProducts) + card('Zinazouzwa sasa', st.myLive) + card('Bidhaa zote dukani', st.totalProducts) : '') + (show.includes('news') ? card('Habari zangu', st.myNews) : '') + (show.includes('requests') ? card('Maombi ya wateja', st.openRequests) : '');
+      document.getElementById('shTools').innerHTML = show.map(p => SH_TOOLS[p]).filter(Boolean).map(t => `<button type="button" class="admin-form" data-gotab="${t[3]}" style="margin:0;text-align:left;cursor:pointer;border:1px solid #2b43a8"><div style="font-size:26px">${t[0]}</div><b>${t[1]}</b><div style="color:#9db0da;font-size:12.5px;margin-top:4px">${t[2]}</div></button>`).join('') || '<p style="color:#8f8faa">Hujapewa kazi bado. Muombe Boss.</p>';
+      document.getElementById('shRecent').innerHTML = d.recent.length ? d.recent.map(p => `<div class="admin-row"><div><strong>${escAdmin(p.name)}</strong><br><small>${p.free ? '🎁 BURE' : Number(p.price).toLocaleString() + ' TZS'} • ${p.status === 'live' ? '✅ inauzwa' : p.status === 'soon' ? '🔥 inakuja' : '📝 rasimu'}</small></div></div>`).join('') : '<p style="color:#8f8faa">Bado hujaongeza bidhaa.</p>';
+    }
+    document.getElementById('shTools').addEventListener('click', e => { const b = e.target.closest('[data-gotab]'); if (!b) return; const btn = document.querySelector('.tab-btn[data-tab="' + b.dataset.gotab + '"]'); if (btn) btn.click(); });
 
 
     // VICHUPO (TABS)
@@ -2148,6 +2196,7 @@
         if (btn.dataset.tab === 'news') newsEd.load();
         if (btn.dataset.tab === 'contentposts') contentEd.load();
         if (btn.dataset.tab === 'tvchannels') loadTv();
+        if (btn.dataset.tab === 'staffhome') loadStaffHome();
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
         if (btn.dataset.tab === 'ads') loadAds();
