@@ -34,3 +34,6 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 ## V30 — Dashboard ya Staff + Matangazo salama
 - Staff wana ukurasa wao: "🏠 Dashboard Yangu" (`/staff`) wenye kazi walizoruhusiwa, takwimu zao na bidhaa walizoongeza. Ruhusa zinazoweza kutolewa sasa ni 4 zinazotekelezwa kweli: bidhaa, habari, Sports TV, maombi ya games.
 - Matangazo: chaguo-msingi sasa ni **banner kando ya download** (salama). Mode ya "lazima atazame tangazo" imebaki lakini ina onyo (incentivized traffic). Admin → Matangazo ina mwongozo wa malipo na kikokotoo.
+
+## V31 — Wageni (Live)
+- Admin → 👀 Wageni (Live): nani yupo sasa (jina kwa waliojiandikisha, "Mgeni #XXXX" kwa wengine), ukurasa anaotazama, kifaa, nchi, muda, kurasa; waliokuwepo dakika 30 zilizopita; historia ya vipindi; grafu ya saa; kurasa maarufu; siku 7. Inajisasisha kila sekunde 10. Wewe na staff hamhesabiwi; bots wanachujwa.

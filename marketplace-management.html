@@ -104,6 +104,7 @@
       <button class="tab-btn" data-tab="tvchannels">📺 Sports TV</button>
       <button class="tab-btn" data-tab="staffhome" id="staffHomeBtn" style="display:none">🏠 Dashboard Yangu</button>
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
+      <button class="tab-btn" data-tab="visitors">👀 Wageni (Live)</button>
       <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
       <button class="tab-btn" data-tab="team">👥 Timu</button>
       <button class="tab-btn" data-tab="guides">🎓 Mafunzo</button>
@@ -592,6 +593,24 @@
       <h3>🕘 Bidhaa nilizoongeza hivi karibuni</h3>
       <div id="shRecent" class="admin-list"><p style="color:#8f8faa">Inapakia…</p></div>
       <p style="color:#8f8faa;font-size:12.5px;margin-top:14px">Huna ruhusa ya kuona mauzo, pesa, wateja wala mipangilio — hizo ni za Boss pekee. Ukihitaji ruhusa zaidi, muombe Boss.</p>
+    </div>
+
+    <!-- ═════════ 👀 WAGENI (LIVE) ═════════ -->
+    <div class="tab-content" id="tab-visitors" style="display:none;">
+      <h2>👀 Wageni — Nani yupo sasa na nani alikuja</h2>
+      <p style="color:#8f8faa">Inajisasisha yenyewe kila sekunde 10. Wewe na staff wako hamhesabiwi. IP inaonyeshwa kwa kufichwa sehemu ya mwisho.</p>
+      <div id="visCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px"></div>
+      <div class="admin-form" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">🟢 Wapo sasa hivi <span id="visOnN"></span></h3><label style="font-size:13px"><input type="checkbox" id="visOnlyLogged" style="width:auto"> Walioingia na akaunti tu</label></div>
+        <div style="overflow:auto"><table id="visLive" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
+      </div>
+      <div class="admin-form" style="margin-bottom:14px"><h3>🕒 Walikuwa hivi punde (dakika 30 zilizopita)</h3><div style="overflow:auto"><table id="visIdle" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div>
+      <div class="admin-form" style="margin-bottom:14px"><h3>📊 Wageni kwa saa leo (kurasa zilizotazamwa, saa za GMT)</h3><div id="visHours" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div><div style="display:flex;justify-content:space-between;color:#8f8faa;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px">
+        <div class="admin-form" style="margin:0"><h3>🔥 Kurasa maarufu leo</h3><div id="visTop"></div></div>
+        <div class="admin-form" style="margin:0"><h3>📅 Siku 7 zilizopita</h3><div id="visDays"></div></div>
+      </div>
+      <div class="admin-form"><h3>📜 Historia — walioingia kabla (vipindi vya karibuni)</h3><div style="overflow:auto"><table id="visHist" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -2179,6 +2198,38 @@
     document.getElementById('shTools').addEventListener('click', e => { const b = e.target.closest('[data-gotab]'); if (!b) return; const btn = document.querySelector('.tab-btn[data-tab="' + b.dataset.gotab + '"]'); if (btn) btn.click(); });
 
 
+    // ===== 👀 WAGENI (LIVE) =====
+    let visTimer = null, visData = null;
+    const visDur = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? 'chini ya dk 1' : m < 60 ? 'dk ' + m : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
+    const visAgo = ts => { const s = Math.round((Date.now() - ts) / 1000); return s < 60 ? 'sasa hivi' : s < 3600 ? 'dk ' + Math.round(s / 60) + ' zilizopita' : s < 86400 ? 'saa ' + Math.round(s / 3600) + ' zilizopita' : Math.round(s / 86400) + ' siku zilizopita'; };
+    const visFlag = c => c && c.length === 2 ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) + ' ' + c : '—';
+    const visTh = cols => '<tr>' + cols.map(c => `<th style="text-align:left;padding:6px 8px;color:#9db0da;border-bottom:1px solid #1d2a6b;white-space:nowrap">${c}</th>`).join('') + '</tr>';
+    const visTd = v => `<td style="padding:7px 8px;border-bottom:1px solid #14205a;vertical-align:top">${v}</td>`;
+    const visWho = s => `<b>${escAdmin(s.name)}</b>${s.logged ? ' <span style="background:#14532d;color:#86efac;border-radius:6px;padding:1px 6px;font-size:11px">akaunti</span>' : ''}${s.email ? '<br><small style="color:#7dd3fc">' + escAdmin(s.email) + '</small>' : ''}`;
+    function renderVisitors() {
+      const d = visData; if (!d) return;
+      const only = document.getElementById('visOnlyLogged').checked, on = d.online.filter(s => !only || s.logged);
+      document.getElementById('visCards').innerHTML = [['🟢 Wapo sasa', d.online.length, 'walioingia akaunti: ' + d.loggedOnline], ['👤 Wageni leo', d.today.visitors, 'tofauti (GMT)'], ['📄 Kurasa leo', d.today.views, 'zilizotazamwa'], ['📅 Siku 7', d.days.reduce((a, x) => a + x.visitors, 0), 'wageni']].map(c => `<div class="admin-form" style="margin:0;padding:12px"><div style="color:#9db0da;font-size:12px">${c[0]}</div><b style="font-size:26px">${c[1]}</b><div style="color:#8f8faa;font-size:12px">${c[2]}</div></div>`).join('');
+      document.getElementById('visOnN').textContent = '(' + on.length + ')';
+      const row = (s, hist) => '<tr>' + visTd(visWho(s)) + visTd(hist ? escAdmin((s.pages && s.pages.length ? s.pages[s.pages.length - 1].p : '')) : '<b>' + escAdmin(s.title || s.page || '/') + '</b><br><small style="color:#8f8faa">' + escAdmin(s.page || '') + '</small>') + visTd(escAdmin(s.device || '—')) + visTd(visFlag(s.country)) + visTd(visDur(s.last - s.first)) + visTd(s.views) + visTd(hist ? visAgo(s.last) : visAgo(s.last)) + '</tr>';
+      const head = visTh(['Nani', 'Yupo ukurasa gani', 'Kifaa', 'Nchi', 'Muda', 'Kurasa', 'Mwisho']);
+      document.getElementById('visLive').innerHTML = on.length ? head + on.map(s => row(s)).join('') : '<tr><td style="padding:14px;color:#8f8faa">Hakuna aliye online sasa hivi.</td></tr>';
+      const idle = d.idle.filter(s => !only || s.logged);
+      document.getElementById('visIdle').innerHTML = idle.length ? head + idle.map(s => row(s)).join('') : '<tr><td style="padding:14px;color:#8f8faa">Hakuna.</td></tr>';
+      const mx = Math.max(1, ...d.today.hours); document.getElementById('visHours').innerHTML = d.today.hours.map((n, h) => `<div title="Saa ${h}: ${n}" style="flex:1;height:${Math.max(3, n / mx * 100)}%;background:${n ? 'linear-gradient(0deg,#7c5cff,#2be879)' : '#16226a'};border-radius:3px 3px 0 0"></div>`).join('');
+      document.getElementById('visTop').innerHTML = d.topPages.length ? d.topPages.map(p => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #14205a"><span>${escAdmin(p.page)}</span><b>${p.views}</b></div>`).join('') : '<small style="color:#8f8faa">Bado hakuna.</small>';
+      document.getElementById('visDays').innerHTML = d.days.length ? d.days.slice().reverse().map(p => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #14205a"><span>${p.day}</span><span><b>${p.visitors}</b> wageni • ${p.views} kurasa</span></div>`).join('') : '<small style="color:#8f8faa">Bado hakuna.</small>';
+      const rec = d.recent.filter(s => !only || s.name && s.email);
+      document.getElementById('visHist').innerHTML = rec.length ? visTh(['Nani', 'Alitazama', 'Kifaa', 'Nchi', 'Alikaa', 'Kurasa', 'Lini']) + rec.map(s => '<tr>' + visTd(`<b>${escAdmin(s.name)}</b>${s.email ? '<br><small style="color:#7dd3fc">' + escAdmin(s.email) + '</small>' : ''}`) + visTd((s.pages || []).slice(-4).map(p => escAdmin(p.t || p.p)).join(' → ') || '—') + visTd(escAdmin(s.device || '—')) + visTd(visFlag(s.country)) + visTd(visDur(s.last - s.first)) + visTd(s.views) + visTd(new Date(s.first).toLocaleString()) + '</tr>').join('') : '<tr><td style="padding:14px;color:#8f8faa">Historia itaanza kujazwa wageni wakitoka.</td></tr>';
+    }
+    async function loadVisitors() {
+      if (currentRole !== 'admin') return;
+      try { const r = await fetch('/api/admin/visitors', { headers: AH() }); const d = await r.json(); if (d.success) { visData = d; renderVisitors(); } } catch (e) {}
+    }
+    function startVisitors() { loadVisitors(); clearInterval(visTimer); visTimer = setInterval(() => { if (document.getElementById('tab-visitors').style.display !== 'none' && !document.hidden) loadVisitors(); else if (document.getElementById('tab-visitors').style.display === 'none') { clearInterval(visTimer); visTimer = null; } }, 10000); }
+    document.getElementById('visOnlyLogged').addEventListener('change', renderVisitors);
+
+
     // VICHUPO (TABS)
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2200,6 +2251,7 @@
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
         if (btn.dataset.tab === 'ads') loadAds();
+        if (btn.dataset.tab === 'visitors') startVisitors();
         if (btn.dataset.tab === 'products') loadStoreMode();
         if (btn.dataset.tab === 'security') { loadSecurityStats(); loadSecurityEvents(); }
         if (btn.dataset.tab === 'payments') loadPaymentStatus();
