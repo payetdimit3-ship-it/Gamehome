@@ -22,7 +22,7 @@ app.get('/healthz', (req, res) => res.json({ ok: true, uptime: Math.round(proces
 app.get('/readyz', (req, res) => (_lagMs > 2000 ? res.status(503) : res).json({ ready: _lagMs <= 2000, eventLoopLagMs: _lagMs }));
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -176,7 +176,7 @@ const USER_PAGE_ALIASES = {
   'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html'
 };
 const ADMIN_PAGE_ALIASES = {
-  'ai-center':'ai-center.html','ads-management':'ads-management.html','staff':'staff-dashboard.html','staff-dashboard':'staff-dashboard.html','team-management':'team-management.html','guides':'guides.html',
+  'ai-center':'ai-center.html','ads-management':'ads-management.html','visitors':'visitors.html','staff':'staff-dashboard.html','staff-dashboard':'staff-dashboard.html','team-management':'team-management.html','guides':'guides.html',
   'dashboard':'dashboard.html','games-management':'games-management.html','products-management':'products-management.html',
   'movies-management':'movies-management.html','trailers-management':'trailers-management.html','hero-homepage-management':'hero-homepage-management.html',
   'live-matches-management':'live-matches-management.html',
@@ -210,7 +210,7 @@ const TRACKED_FILES = [
   'courses.json', 'movies.json', 'media.json',
   'ai_builder_runs.json', 'banners.json', 'settings.json',
   'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json',
-  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json'
+  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json', 'visitors.json'
 ];
 
 function readJson(file, fallback) {
@@ -2867,6 +2867,7 @@ app.post('/api/tournaments/register', (req, res) => {
 // ═══════════ 🤖 AI CENTER (kumbukumbu, notifications, agents, timu) ═══════════
 const AIC = require('./aicenter')({ app, crypto, readJson, readJsonShared, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
 
+const PRESENCE = require('./zppresence')({ app, crypto, readJson, writeJson, getUserByToken, getIP });
 const ADS = require('./zpads')({ app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
