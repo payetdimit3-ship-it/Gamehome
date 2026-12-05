@@ -12,17 +12,20 @@ const https = require('https');
 const app = express();
 app.set('trust proxy', Number(process.env.TRUST_PROXY || 1));   // Render/Ingress: idadi ya proxy kabla ya app — req.ip inakuwa IP halisi ya mteja
 // 🛡️ Hitilafu moja isiue server nzima (Node 15+ inazima process kwa unhandledRejection)
+global.__zpErrors = [];
+const _origErr = console.error.bind(console);
+console.error = (...a) => { try { global.__zpErrors.push({ t: Date.now(), m: a.map(x => (x && x.message) || String(x)).join(' ').slice(0, 200) }); if (global.__zpErrors.length > 100) global.__zpErrors.shift(); } catch (e) {} _origErr(...a); };
 process.on('unhandledRejection', e => console.error('⚠️ unhandledRejection:', (e && e.stack) || e));
 process.on('uncaughtException', e => console.error('⚠️ uncaughtException:', (e && e.stack) || e));
 try { app.use(require('compression')()); } catch (e) { console.warn('ℹ️ compression haipo — endesha npm install'); }   // JSON/HTML ndogo mara 3-5
 // 🩺 Health + vipimo vya mzigo (kwa Docker/Kubernetes/Render)
 let _lagMs = 0, _lagT = Date.now();
-setInterval(() => { const n = Date.now(); _lagMs = Math.max(0, n - _lagT - 500); _lagT = n; }, 500).unref();
+setInterval(() => { const n = Date.now(); _lagMs = Math.max(0, n - _lagT - 500); _lagT = n; global.__zpLag = _lagMs; }, 500).unref();
 app.get('/healthz', (req, res) => res.json({ ok: true, uptime: Math.round(process.uptime()), rssMB: Math.round(process.memoryUsage().rss / 1048576), eventLoopLagMs: _lagMs }));
 app.get('/readyz', (req, res) => (_lagMs > 2000 ? res.status(503) : res).json({ ready: _lagMs <= 2000, eventLoopLagMs: _lagMs }));
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|kelvin\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -176,7 +179,7 @@ const USER_PAGE_ALIASES = {
   'faq-help':'faq-help.html','free-games':'free-games.html','game-advisor':'game-advisor.html','wallet':'wallet.html'
 };
 const ADMIN_PAGE_ALIASES = {
-  'ai-center':'ai-center.html','ads-management':'ads-management.html','visitors':'visitors.html','staff':'staff-dashboard.html','staff-dashboard':'staff-dashboard.html','team-management':'team-management.html','guides':'guides.html',
+  'ai-center':'ai-center.html','ads-management':'ads-management.html','visitors':'visitors.html','kelvin':'kelvin-agent.html','kelvin-agent':'kelvin-agent.html','staff':'staff-dashboard.html','staff-dashboard':'staff-dashboard.html','team-management':'team-management.html','guides':'guides.html',
   'dashboard':'dashboard.html','games-management':'games-management.html','products-management':'products-management.html',
   'movies-management':'movies-management.html','trailers-management':'trailers-management.html','hero-homepage-management':'hero-homepage-management.html',
   'live-matches-management':'live-matches-management.html',
@@ -210,7 +213,7 @@ const TRACKED_FILES = [
   'courses.json', 'movies.json', 'media.json',
   'ai_builder_runs.json', 'banners.json', 'settings.json',
   'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json',
-  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json', 'visitors.json'
+  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json', 'visitors.json', 'visitors_history.json', 'ai_custom.json'
 ];
 
 function readJson(file, fallback) {
@@ -959,7 +962,7 @@ function cleanRequirements(r) {
 }
 function isStaffUser(req) { const u = getUserByToken(req); return !!(u && (u.isAdmin || u.isStaff)); }
 // Mteja wa kawaida haoni password za akaunti wala links za games za kulipia — hizi hutolewa baada ya malipo (My Orders).
-function publicProduct(p) {
+function publicProduct(p, loggedIn) {
   const out = { ...p };
   delete out.accountUser; delete out.accountPassword;
   // Hali ya "Games zote BURE" (admin anaweza kuiwasha) — inahusu games zenye file/link pekee
@@ -970,6 +973,8 @@ function publicProduct(p) {
   else {   // games za FREE: 's3:' inakuwa link ya muda mfupi
     out.downloadLink = resolveFileUrl(out.downloadLink);
     out.links = (out.links || []).map(l => ({ ...l, url: resolveFileUrl(l.url) })).filter(l => l.url);
+    // 🔐 Lazima ajisajili/aingie ili kupata link za kupakua (admin anaweza kuzima kwenye Products)
+    if (!loggedIn && AIC.requireLogin() && (out.section || 'shop') === 'shop') { out.loginRequired = true; out.linkCount = (out.links || []).length + (out.downloadLink ? 1 : 0); delete out.downloadLink; delete out.links; return out; }
     // 📺 Matangazo: links hazitolewi hadharani — mteja lazima atazame tangazo kwanza (/api/ads/start → /api/ads/complete)
     if (ADS.gateOn() && (out.section || 'shop') === 'shop') { out.adGated = true; out.linkCount = (out.links || []).length + (out.downloadLink ? 1 : 0); delete out.downloadLink; delete out.links; }
   }
@@ -977,9 +982,9 @@ function publicProduct(p) {
 }
 app.get('/api/products', (req, res) => {
   const products = Object.values(readJsonShared('products.json', {}));
-  const _staff = isStaffUser(req);
-  if (!_staff) res.set('Cache-Control', 'public, max-age=10');
-  res.json({ success: true, freeAll: AIC.isFreeAll(), products: _staff ? products.map(p => ({ ...p, discountPercent: AIC.discountOf(p) })) : products.filter(p => p.status !== 'draft').map(publicProduct) });
+  const _staff = isStaffUser(req), _user = getUserByToken(req);
+  if (!_staff) res.set('Cache-Control', 'private, max-age=10');   // majibu yanatofautiana kwa aliyeingia — usi-cache hadharani
+  res.json({ success: true, freeAll: AIC.isFreeAll(), products: _staff ? products.map(p => ({ ...p, discountPercent: AIC.discountOf(p) })) : products.filter(p => p.status !== 'draft').map(p => publicProduct(p, !!_user)) });
 });
 
 app.post('/api/products', async (req, res) => {
@@ -1735,6 +1740,18 @@ async function askAI(prompt, preferred, opts) {
   const SYS_DEFAULT = 'Wewe ni msaidizi wa GameHub Tanzania. Jibu kwa Kiswahili au Kiingereza kulingana na mteja. Kuwa mfupi, rafiki na wa kweli.';
   const SYS = opts.system || SYS_DEFAULT;
   const MAXTOK = opts.maxTokens || 900;
+  // 🔌 AI maalum (OpenAI-compatible) iliyoongezwa na admin kwenye Kelvin Gaming Agent
+  if (opts.custom && opts.custom.baseUrl && opts.custom.key) {
+    try {
+      const imgs = Array.isArray(opts.images) ? opts.images.filter(x => /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(String(x || ''))).slice(0, 3) : [];
+      const r = await fetch(opts.custom.baseUrl + '/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + opts.custom.key },
+        body: JSON.stringify({ model: opts.custom.model, messages: [{ role: 'system', content: SYS }, { role: 'user', content: imgs.length ? [{ type: 'text', text: String(prompt) }].concat(imgs.map(u => ({ type: 'image_url', image_url: { url: u } }))) : String(prompt) }], temperature: 0.7, max_tokens: MAXTOK }) });
+      const d = await r.json(); const t = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (r.ok && t) return String(t).trim();
+      console.error('custom AI error:', (d && d.error && (d.error.message || d.error)) || r.status);
+    } catch (e) { console.error('custom AI failed:', e.message); }
+    // ikishindwa, tumia AI za kawaida za website
+  }
   const providers = {
     // 🥇 CEREBRAS — Bure, kikomo kikubwa (1M tokens/siku)
     cerebras: {
@@ -2868,7 +2885,9 @@ app.post('/api/tournaments/register', (req, res) => {
 const AIC = require('./aicenter')({ app, crypto, readJson, readJsonShared, writeJson, askAI, getUserByToken, getIP, cleanPublicText, cleanBody, extractJson, buildAdminBriefing, buildNews, readNews, readChannels, hashPassword, usersFile, PLATFORM_KEYS });
 
 const PRESENCE = require('./zppresence')({ app, crypto, readJson, writeJson, getUserByToken, getIP });
-const ADS = require('./zpads')({ app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
+const ADS = require('./zpads')({ requireLogin: () => AIC.requireLogin(), app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
+
+const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, getUserByToken, cleanPublicText, cleanBody, buildAdminBriefing, readNews, readChannels, usersFile, supabaseOn: !!supabase, AIC, PRESENCE, ADS });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {
