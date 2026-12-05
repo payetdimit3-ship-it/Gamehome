@@ -99,7 +99,6 @@
       <button class="tab-btn" data-tab="news">📰 Habari</button>
       <button class="tab-btn" data-tab="tvchannels">📺 Sports TV</button>
       <button class="tab-btn" data-tab="staffhome" id="staffHomeBtn" style="display:none">🏠 Dashboard Yangu</button>
-      <button class="tab-btn" data-tab="kelvin">🤵 Kelvin Gaming Agent</button>
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
       <button class="tab-btn" data-tab="visitors">👀 Wageni (Live)</button>
       <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
@@ -595,103 +594,19 @@
     <!-- ═════════ 👀 WAGENI (LIVE) ═════════ -->
     <div class="tab-content" id="tab-visitors" style="display:none;">
       <h2>👀 Wageni — Nani yupo sasa na nani alikuja</h2>
-      <p style="color:#8f8faa">Wewe na staff wako hamhesabiwi. IP inaonyeshwa kwa kufichwa sehemu ya mwisho.</p>
-      <div style="display:flex;gap:8px;margin-bottom:14px"><button type="button" class="btn-primary" data-vv="live" style="outline:2px solid #7c5cff">🟢 Live (sasa hivi)</button><button type="button" class="btn-primary" data-vv="report">📚 Historia / Ripoti ya muda mrefu</button></div>
-      <div id="visLiveWrap">
+      <p style="color:#8f8faa">Inajisasisha yenyewe kila sekunde 10. Wewe na staff wako hamhesabiwi. IP inaonyeshwa kwa kufichwa sehemu ya mwisho.</p>
       <div id="visCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px"></div>
       <div class="admin-form" style="margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">🟢 Wapo sasa hivi <span id="visOnN"></span></h3><label style="font-size:13px"><input type="checkbox" id="visOnlyLogged" style="width:auto"> Walioingia na akaunti tu</label></div>
         <div style="overflow:auto"><table id="visLive" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
       </div>
       <div class="admin-form" style="margin-bottom:14px"><h3>🕒 Walikuwa hivi punde (dakika 30 zilizopita)</h3><div style="overflow:auto"><table id="visIdle" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div>
-      <div class="admin-form" style="margin-bottom:14px"><h3>📊 Wageni kwa saa leo (kurasa zilizotazamwa, saa za Tanzania)</h3><div id="visHours" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div><div style="display:flex;justify-content:space-between;color:#8f8faa;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+      <div class="admin-form" style="margin-bottom:14px"><h3>📊 Wageni kwa saa leo (kurasa zilizotazamwa, saa za GMT)</h3><div id="visHours" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div><div style="display:flex;justify-content:space-between;color:#8f8faa;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px">
         <div class="admin-form" style="margin:0"><h3>🔥 Kurasa maarufu leo</h3><div id="visTop"></div></div>
         <div class="admin-form" style="margin:0"><h3>📅 Siku 7 zilizopita</h3><div id="visDays"></div></div>
       </div>
       <div class="admin-form"><h3>📜 Historia — walioingia kabla (vipindi vya karibuni)</h3><div style="overflow:auto"><table id="visHist" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div>
-      </div><!-- /visLiveWrap -->
-      <div id="visReportWrap" style="display:none">
-        <div class="admin-form" style="margin-bottom:14px">
-          <h3>📅 Chagua kipindi</h3>
-          <div id="vrChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>Kuanzia <input type="date" id="vrFrom"></label><label>Hadi <input type="date" id="vrTo"></label><button class="btn-primary" id="vrGo" type="button">Onyesha ripoti</button><button class="btn-secondary" id="vrCsv" type="button">⬇️ Pakua CSV (siku)</button></div>
-          <small style="color:#8f8faa">Siku zinahesabiwa kwa saa za Tanzania. Takwimu za siku zinahifadhiwa hadi siku 800 (zaidi ya miaka 2). <span id="vrFirst"></span></small>
-        </div>
-        <div id="vrCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
-        <div class="admin-form" style="margin-bottom:14px"><h3>📈 Wageni kwa siku</h3><div id="vrChart" style="display:flex;align-items:flex-end;gap:2px;height:160px;overflow-x:auto"></div><div id="vrChartAxis" style="display:flex;justify-content:space-between;color:#8f8faa;font-size:11px"></div></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px">
-          <div class="admin-form" style="margin:0"><h3>🔥 Kurasa maarufu</h3><div id="vrPages"></div></div>
-          <div class="admin-form" style="margin:0"><h3>📱 Vifaa</h3><div id="vrDevices"></div></div>
-          <div class="admin-form" style="margin:0"><h3>🌍 Nchi</h3><div id="vrCountries"></div></div>
-          <div class="admin-form" style="margin:0"><h3>⭐ Wateja wanaorudi mara nyingi</h3><div id="vrUsers"></div></div>
-        </div>
-        <div class="admin-form" style="margin-bottom:14px"><h3>🗓️ Kila siku</h3><div style="overflow:auto;max-height:360px"><table id="vrTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div></div>
-        <div class="admin-form">
-          <h3>🔎 Tafuta vipindi vya wageni (vya zamani)</h3>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="text" id="vsQ" placeholder="Jina, email, ukurasa au nchi (TZ)" style="flex:1;min-width:200px"><label style="font-size:13px"><input type="checkbox" id="vsLogged" style="width:auto"> Walioingia na akaunti tu</label><button class="btn-primary" id="vsGo" type="button">Tafuta</button><button class="btn-secondary" id="vsCsv" type="button">⬇️ CSV</button></div>
-          <div style="overflow:auto"><table id="vsTable" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
-          <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn-secondary" id="vsPrev" type="button">← Nyuma</button><span id="vsInfo" style="color:#9db0da;font-size:13px"></span><button class="btn-secondary" id="vsNext" type="button">Mbele →</button></div>
-          <small style="color:#8f8faa">Vipindi 4,000 vya karibuni vinahifadhiwa kwa kutafutwa; takwimu za siku zinabaki muda mrefu zaidi.</small>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═════════ 🤵 KELVIN GAMING AGENT ═════════ -->
-    <div class="tab-content" id="tab-kelvin" style="display:none;">
-      <div style="background:linear-gradient(120deg,#1b1a63,#7c1d9c 60%,#0e7490);border-radius:18px;padding:18px;margin-bottom:14px;color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        <div style="font-size:44px;line-height:1">🤵</div>
-        <div style="flex:1;min-width:220px"><h2 style="margin:0">Kelvin Gaming Agent</h2><p style="margin:2px 0 0;color:#dbe6ff;font-size:13.5px">Msimamizi wako wa website: anajua mauzo, ripoti na afya ya kila kitu; anaongea kwa sauti, anasoma picha, na anatengeneza ripoti za documents.</p></div>
-        <div id="kgScore" style="text-align:center;min-width:110px"><div style="font-size:12px;color:#cfe0ff">Afya ya website</div><b style="font-size:28px" id="kgScoreN">…</b></div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start">
-        <!-- CHAT -->
-        <div class="admin-form" style="margin:0">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
-            <select id="kgAi" style="max-width:240px"></select>
-            <button class="btn-secondary" id="kgClear" type="button">🗑️ Futa kumbukumbu</button>
-            <button class="btn-primary" id="kgLive" type="button" style="background:linear-gradient(90deg,#dc2626,#9333ea)">🔴 Ongea Live</button>
-          </div>
-          <div id="kgLog" role="log" aria-live="polite" style="display:grid;gap:10px;max-height:460px;min-height:220px;overflow:auto;padding:4px"></div>
-          <div id="kgQuick" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"></div>
-          <div id="kgLiveBar" style="display:none;padding:8px 10px;border-radius:10px;background:#3b0a0a;color:#fecaca;font-size:13px;margin-bottom:8px"></div>
-          <div style="display:flex;gap:8px;align-items:flex-end"><textarea id="kgIn" data-zp-ai-input rows="2" maxlength="3000" placeholder="Uliza chochote, bonyeza 🎙️ kuongea, au weka picha 📎…" style="flex:1"></textarea><button class="btn-secondary" id="kgMic" type="button" title="Ongea" style="height:44px">🎙️</button><button class="btn-primary" id="kgSend" type="button" style="height:44px">Tuma</button></div>
-          <details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">🔊 Mipangilio ya sauti</summary>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px">
-              <label><input type="checkbox" id="kgSpeak" style="width:auto"> Jibu kwa sauti</label>
-              <label>Lugha ya kusikiliza <select id="kgLang"><option value="sw-TZ">Kiswahili (TZ)</option><option value="sw-KE">Kiswahili (KE)</option><option value="en-US">English</option></select></label>
-              <label>Sauti <select id="kgVoice" style="max-width:220px"></select></label>
-              <label>Kasi <input type="range" id="kgRate" min="0.7" max="1.4" step="0.1" value="1" style="width:110px"></label>
-            </div>
-            <small style="color:#8f8faa">Kusikiliza kunatumia kipaza sauti cha browser (Chrome/Edge/Android ni bora). Simu au kompyuta nyingi hazina sauti ya Kiswahili ya kusoma — kama inasikika vibaya, chagua sauti nyingine au English. Tumia earphones kwenye Live ili asijisikie mwenyewe.</small>
-          </details>
-        </div>
-        <!-- PANELS -->
-        <div style="display:grid;gap:14px">
-          <div class="admin-form" style="margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">🩺 Kipi kiko sawa, kipi si sawa</h3><button class="btn-secondary" id="kgHealthBtn" type="button">↻ Kagua</button></div><div id="kgHealth" style="margin-top:8px"></div></div>
-          <div class="admin-form" style="margin:0">
-            <h3 style="margin:0 0 8px">📄 Tengeneza Ripoti (document)</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="kgRepType"><option value="full">Ripoti kamili</option><option value="sales">Mauzo</option><option value="health">Afya ya website</option><option value="catalog">Bidhaa</option></select><select id="kgRepRange"><option value="7">Siku 7</option><option value="30" selected>Siku 30</option><option value="90">Siku 90</option><option value="365">Mwaka 1</option><option value="0">Leo</option></select><button class="btn-primary" id="kgRepGo" type="button">Tengeneza</button></div>
-            <div id="kgRepOut"></div>
-          </div>
-          <div class="admin-form" style="margin:0">
-            <h3 style="margin:0 0 8px">🧠 AI Zangu (timu ya Kelvin)</h3>
-            <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Kelvin anaweza kuwauliza AI hizi anapohitaji ushauri. Ongeza AI mpya hapa chini — kwa kazi yoyote (mhasibu, mtafsiri, mtaalamu wa masoko…).</p>
-            <div id="kgAis"></div>
-            <details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">➕ Ongeza AI mpya</summary>
-              <div style="display:grid;gap:6px;margin-top:8px">
-                <div style="display:flex;gap:6px"><input type="text" id="kaIcon" maxlength="4" placeholder="🤖" style="width:60px"><input type="text" id="kaName" maxlength="40" placeholder="Jina (mf. Mhasibu)" style="flex:1"></div>
-                <textarea id="kaPrompt" rows="3" maxlength="3000" placeholder="Kazi yake: Wewe ni mhasibu wa duka la games Tanzania. Unachambua mapato, gharama na faida…"></textarea>
-                <select id="kaProvider"><option value="auto">AI ya kawaida ya website (auto)</option></select>
-                <details><summary style="cursor:pointer;font-size:13px;color:#9db0da">Kutumia AI ya nje (si lazima)</summary>
-                  <input type="text" id="kaBase" placeholder="Link ya API (OpenAI-compatible), mf. https://api.openai.com/v1" style="width:100%;margin-top:6px"><input type="text" id="kaModel" placeholder="Model (mf. gpt-4o-mini)" style="width:100%;margin-top:6px"><input type="password" id="kaKey" placeholder="API key" autocomplete="new-password" style="width:100%;margin-top:6px"><small style="color:#8f8faa">Key inahifadhiwa kwenye server na haionyeshwi tena. Ikishindwa, Kelvin anatumia AI za kawaida.</small>
-                </details>
-                <button class="btn-primary" id="kaAdd" type="button">✅ Ongeza AI</button><span id="kaMsg" class="pay-status"></span>
-              </div>
-            </details>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -2219,8 +2134,7 @@
       if (currentRole !== 'admin') return;
       const box = document.getElementById('storeModeBox'); if (!box) return;
       const d = await (await fetch('/api/store-mode')).json();
-      box.innerHTML = `<label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="freeAllChk" ${d.freeAll ? 'checked' : ''} style="width:auto"> 🎁 Fanya games ZOTE ziwe BURE kwa wateja <span style="color:${d.freeAll ? '#2be879' : '#9db0da'}">(${d.freeAll ? 'IMEWASHWA' : 'imezimwa — kila game inafuata chaguo lake'})</span></label><label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;margin-top:10px"><input type="checkbox" id="reqLoginChk" ${d.requireLogin ? 'checked' : ''} style="width:auto"> 🔐 Lazima mteja ajisajili/aingie ili kupakua games za bure <span style="color:${d.requireLogin ? '#2be879' : '#ff9fb4'}">(${d.requireLogin ? 'IMEWASHWA' : 'imezimwa'})</span></label><small style="color:#8f8faa">Ukiwasha games zote zenye links zinaonekana kwenye Free Games na hazilipiwi. Ukizima, kila game inarudi kwenye bei yake.</small>`;
-      document.getElementById('reqLoginChk').onchange = async e => { await fetch('/api/admin/store-mode', { method: 'PUT', headers: AH(), body: JSON.stringify({ requireLogin: e.target.checked }) }); loadStoreMode(); };
+      box.innerHTML = `<label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="freeAllChk" ${d.freeAll ? 'checked' : ''} style="width:auto"> 🎁 Fanya games ZOTE ziwe BURE kwa wateja <span style="color:${d.freeAll ? '#2be879' : '#9db0da'}">(${d.freeAll ? 'IMEWASHWA' : 'imezimwa — kila game inafuata chaguo lake'})</span></label><small style="color:#8f8faa">Ukiwasha, games zote zenye links zinaonekana kwenye Free Games na hazilipiwi. Ukizima, kila game inarudi kwenye bei yake.</small>`;
       document.getElementById('freeAllChk').onchange = async e => { if (e.target.checked && !confirm('Games ZOTE zitakuwa bure kwa wateja. Endelea?')) { e.target.checked = false; return; } await fetch('/api/admin/store-mode', { method: 'PUT', headers: AH(), body: JSON.stringify({ freeAll: e.target.checked }) }); loadStoreMode(); };
     }
 
@@ -2308,184 +2222,8 @@
       if (currentRole !== 'admin') return;
       try { const r = await fetch('/api/admin/visitors', { headers: AH() }); const d = await r.json(); if (d.success) { visData = d; renderVisitors(); } } catch (e) {}
     }
-    function startVisitors() { setVisView('live'); loadVisitors(); clearInterval(visTimer); visTimer = setInterval(() => { if (document.getElementById('tab-visitors').style.display !== 'none' && !document.hidden) loadVisitors(); else if (document.getElementById('tab-visitors').style.display === 'none') { clearInterval(visTimer); visTimer = null; } }, 10000); }
+    function startVisitors() { loadVisitors(); clearInterval(visTimer); visTimer = setInterval(() => { if (document.getElementById('tab-visitors').style.display !== 'none' && !document.hidden) loadVisitors(); else if (document.getElementById('tab-visitors').style.display === 'none') { clearInterval(visTimer); visTimer = null; } }, 10000); }
     document.getElementById('visOnlyLogged').addEventListener('change', renderVisitors);
-
-    // ===== 📚 HISTORIA / RIPOTI YA WAGENI =====
-    const ymd = d => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
-    const vrAgo = n => ymd(new Date(Date.now() - n * 86400e3));
-    let vrRows = [], vsPage = 1, vsLast = [], vrReady = false;
-    const VR_RANGES = [['Leo', 0, 0], ['Jana', 1, 1], ['Siku 7', 6, 0], ['Siku 30', 29, 0], ['Siku 90', 89, 0], ['Mwaka 1', 364, 0], ['Zote', 799, 0]];
-    const csvEsc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    function downloadCsv(name, rows) { const blob = new Blob(['\ufeff' + rows.map(r => r.map(csvEsc).join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
-    const bars = (list, total) => list.length ? list.map(x => `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${escAdmin(x.k)}</span><b>${x.v}</b></div><div style="height:6px;background:#16226a;border-radius:4px"><div style="height:100%;width:${Math.max(3, x.v / Math.max(1, total) * 100)}%;background:linear-gradient(90deg,#7c5cff,#2be879);border-radius:4px"></div></div></div>`).join('') : '<small style="color:#8f8faa">Hakuna data.</small>';
-    async function loadReport() {
-      const from = document.getElementById('vrFrom').value, to = document.getElementById('vrTo').value;
-      const d = await (await fetch('/api/admin/visitors/report?from=' + from + '&to=' + to, { headers: AH() })).json(); if (!d.success) return;
-      vrRows = d.rows; const t = d.totals;
-      document.getElementById('vrFirst').textContent = d.firstData ? 'Data ya kwanza: ' + d.firstData : 'Bado hakuna data.';
-      const card = (a, b, c) => `<div class="admin-form" style="margin:0;padding:12px"><div style="color:#9db0da;font-size:12px">${a}</div><b style="font-size:24px">${b}</b><div style="color:#8f8faa;font-size:12px">${c || ''}</div></div>`;
-      document.getElementById('vrCards').innerHTML = card('👤 Wageni (jumla ya siku)', t.visitors.toLocaleString(), 'kila siku mgeni anahesabiwa mara 1') + card('📄 Kurasa zilizotazamwa', t.views.toLocaleString(), 'wastani ' + d.avgViews + ' kwa mgeni') + card('🆕 Wageni wapya / 🔁 Wanaorudi', t.newV + ' / ' + t.retV, 'wanaorudi ' + (t.visitors ? Math.round(t.retV / t.visitors * 100) : 0) + '%') + card('🔐 Walioingia akaunti', t.logged, t.visitors ? Math.round(t.logged / t.visitors * 100) + '% ya wageni' : '') + card('🏆 Siku bora', d.best ? d.best.visitors : '—', d.best ? d.best.day : '') + card('⏰ Saa yenye shughuli nyingi', d.peakHour == null ? '—' : String(d.peakHour).padStart(2, '0') + ':00', 'saa za Tanzania');
-      const mx = Math.max(1, ...d.rows.map(r => r.visitors));
-      document.getElementById('vrChart').innerHTML = d.rows.length ? d.rows.map(r => `<div title="${r.day}: ${r.visitors} wageni, ${r.views} kurasa" style="flex:1;min-width:${d.rows.length > 120 ? 3 : 8}px;height:${Math.max(3, r.visitors / mx * 100)}%;background:linear-gradient(0deg,#7c5cff,#2be879);border-radius:3px 3px 0 0"></div>`).join('') : '<small style="color:#8f8faa;padding:20px">Hakuna data kwa kipindi hiki.</small>';
-      document.getElementById('vrChartAxis').innerHTML = d.rows.length ? `<span>${d.rows[0].day}</span><span>${d.rows[d.rows.length - 1].day}</span>` : '';
-      document.getElementById('vrPages').innerHTML = bars(d.topPages, d.topPages[0] ? d.topPages[0].v : 1);
-      document.getElementById('vrDevices').innerHTML = bars(d.devices, d.devices.reduce((a, x) => a + x.v, 0));
-      document.getElementById('vrCountries').innerHTML = bars(d.countries.map(x => ({ k: visFlag(x.k), v: x.v })), d.countries.reduce((a, x) => a + x.v, 0)) + (d.countries.length ? '' : '<small style="color:#8f8faa">Nchi zinaonekana ukiweka Cloudflare mbele ya website.</small>');
-      document.getElementById('vrUsers').innerHTML = d.topUsers.length ? d.topUsers.map(u => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #14205a"><span><b>${escAdmin(u.name)}</b><br><small style="color:#7dd3fc">${escAdmin(u.email)}</small></span><span style="text-align:right"><b>${u.visits}</b> ziara<br><small style="color:#8f8faa">mwisho ${visAgo(u.last)}</small></span></div>`).join('') : '<small style="color:#8f8faa">Bado hakuna.</small>';
-      document.getElementById('vrTable').innerHTML = visTh(['Tarehe', 'Wageni', 'Kurasa', 'Wapya', 'Wanaorudi', 'Akaunti']) + d.rows.slice().reverse().map(r => '<tr>' + visTd(r.day) + visTd('<b>' + r.visitors + '</b>') + visTd(r.views) + visTd(r.newV) + visTd(r.retV) + visTd(r.logged) + '</tr>').join('');
-    }
-    async function loadSessions(page) {
-      vsPage = Math.max(1, page || 1);
-      const q = new URLSearchParams({ from: document.getElementById('vrFrom').value, to: document.getElementById('vrTo').value, q: document.getElementById('vsQ').value, logged: document.getElementById('vsLogged').checked ? '1' : '0', page: vsPage, size: 50 });
-      const d = await (await fetch('/api/admin/visitors/sessions?' + q, { headers: AH() })).json(); if (!d.success) return;
-      vsLast = d.items;
-      document.getElementById('vsTable').innerHTML = d.items.length ? visTh(['Nani', 'Kurasa alizotazama', 'Kifaa', 'Nchi', 'Alikaa', 'Kurasa', 'Lini']) + d.items.map(s => '<tr>' + visTd(`<b>${escAdmin(s.n)}</b>${s.e ? '<br><small style="color:#7dd3fc">' + escAdmin(s.e) + '</small>' : ''}`) + visTd((s.p || []).map(escAdmin).join(' → ') || '—') + visTd(escAdmin(s.d || '—')) + visTd(visFlag(s.c)) + visTd(visDur(s.l - s.f)) + visTd(s.v) + visTd(new Date(s.f).toLocaleString()) + '</tr>').join('') : '<tr><td style="padding:14px;color:#8f8faa">Hakuna vipindi vilivyopatikana kwa kipindi/utafutaji huu.</td></tr>';
-      document.getElementById('vsInfo').textContent = d.total ? 'Ukurasa ' + d.page + ' / ' + Math.ceil(d.total / d.size) + ' • jumla ' + d.total : '';
-      document.getElementById('vsPrev').disabled = d.page <= 1; document.getElementById('vsNext').disabled = d.page * d.size >= d.total;
-    }
-    function setRange(a, b) { document.getElementById('vrFrom').value = vrAgo(a); document.getElementById('vrTo').value = vrAgo(b); loadReport(); loadSessions(1); }
-    function initVisReport() {
-      if (vrReady) return; vrReady = true;
-      document.getElementById('vrChips').innerHTML = VR_RANGES.map((r, i) => `<button type="button" class="btn-secondary" data-r="${i}">${r[0]}</button>`).join('');
-      document.getElementById('vrChips').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) setRange(VR_RANGES[+b.dataset.r][1], VR_RANGES[+b.dataset.r][2]); });
-      document.getElementById('vrGo').addEventListener('click', () => { loadReport(); loadSessions(1); });
-      document.getElementById('vsGo').addEventListener('click', () => loadSessions(1));
-      document.getElementById('vsQ').addEventListener('keydown', e => { if (e.key === 'Enter') loadSessions(1); });
-      document.getElementById('vsPrev').addEventListener('click', () => loadSessions(vsPage - 1));
-      document.getElementById('vsNext').addEventListener('click', () => loadSessions(vsPage + 1));
-      document.getElementById('vrCsv').addEventListener('click', () => downloadCsv('wageni-kwa-siku.csv', [['Tarehe', 'Wageni', 'Kurasa', 'Wapya', 'Wanaorudi', 'Akaunti']].concat(vrRows.map(r => [r.day, r.visitors, r.views, r.newV, r.retV, r.logged]))));
-      document.getElementById('vsCsv').addEventListener('click', () => downloadCsv('vipindi-vya-wageni.csv', [['Jina', 'Email', 'Kurasa', 'Kifaa', 'Nchi', 'Mwanzo', 'Mwisho', 'Idadi ya kurasa']].concat(vsLast.map(s => [s.n, s.e, (s.p || []).join(' > '), s.d, s.c, new Date(s.f).toISOString(), new Date(s.l).toISOString(), s.v]))));
-      setRange(29, 0);
-    }
-    function setVisView(v) {
-      document.getElementById('visLiveWrap').style.display = v === 'live' ? '' : 'none'; document.getElementById('visReportWrap').style.display = v === 'report' ? '' : 'none';
-      document.querySelectorAll('[data-vv]').forEach(b => b.style.outline = b.dataset.vv === v ? '2px solid #7c5cff' : 'none');
-      if (v === 'report') initVisReport();
-    }
-    document.addEventListener('click', e => { const b = e.target.closest('[data-vv]'); if (b) setVisView(b.dataset.vv); });
-
-
-
-    // ===== 🤵 KELVIN GAMING AGENT =====
-    let kgReady = false, kgAiNow = 'kelvin', kgLive = false, kgRec = null, kgSpeaking = false, kgBusy = false, kgLastReport = null;
-    const kgSay = (who, text, extra) => {
-      const log = document.getElementById('kgLog'), d = document.createElement('div');
-      d.style.cssText = 'max-width:94%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.55;' + (who === 'me' ? 'justify-self:end;background:linear-gradient(90deg,#6a2cff,#4c1bd6);color:#fff' : 'justify-self:start;background:#0b1636;border:1px solid #1d3570');
-      d.innerHTML = ctrFmt(text) + (extra || ''); log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
-    };
-    const kgPlain = t => String(t || '').replace(/\*\*/g, '').replace(/[#*_`>|]/g, ' ').replace(/https?:\/\/\S+/g, 'link').replace(/\s+/g, ' ').trim();
-    function kgDoc(title, bodyHtml) { return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>' + escAdmin(title) + '</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111}h1{color:#3b1d8f;font-size:20pt}h2{color:#1d3570;font-size:14pt;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:18px}table{border-collapse:collapse;width:100%;margin:6px 0}th{background:#e8e6ff;text-align:left}td,th{border:1px solid #bbb;padding:4px 7px;font-size:10pt;vertical-align:top}.s{white-space:pre-wrap;background:#f6f6ff;border-left:4px solid #7c5cff;padding:8px 12px}.m{color:#666;font-size:9pt}</style></head><body>' + bodyHtml + '</body></html>'; }
-    function kgDownload(name, html) { const b = new Blob(['\ufeff' + html], { type: 'application/msword' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
-    function kgPrint(html) { const w = window.open('', '_blank'); if (!w) { alert('Ruhusu pop-up kisha jaribu tena'); return; } w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
-    function kgReportHtml(r) {
-      return '<h1>' + escAdmin(r.title) + '</h1><p class="m">LIFEISGAMETZ • Imetengenezwa na Kelvin Gaming Agent • ' + new Date(r.generatedAt).toLocaleString() + ' • Kipindi: ' + r.from + ' hadi ' + r.to + '</p>' +
-        '<h2>Muhtasari wa Kelvin</h2><div class="s">' + escAdmin(r.summary) + '</div>' + r.sections.map(s => '<h2>' + escAdmin(s.h) + '</h2>' + (s.table ? '<table><tr>' + s.table.head.map(h => '<th>' + escAdmin(h) + '</th>').join('') + '</tr>' + s.table.rows.map(row => '<tr>' + row.map(c => '<td>' + escAdmin(String(c)) + '</td>').join('') + '</tr>').join('') + '</table>' : '')).join('');
-    }
-    function kgReportCsv(r) { const rows = [[r.title, r.from, r.to]]; r.sections.forEach(s => { rows.push([]); rows.push([s.h]); if (s.table) { rows.push(s.table.head); s.table.rows.forEach(x => rows.push(x)); } }); downloadCsv('ripoti-' + r.type + '-' + r.to + '.csv', rows); }
-    // --- sauti ---
-    function kgVoices() { const sel = document.getElementById('kgVoice'); const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; const prefer = vs.filter(v => /^sw/i.test(v.lang)).concat(vs.filter(v => /^en/i.test(v.lang))); sel.innerHTML = '<option value="">Chaguo-msingi ya kifaa</option>' + vs.slice().sort((a, b) => (prefer.includes(b) - prefer.includes(a)) || a.lang.localeCompare(b.lang)).map(v => `<option value="${escAdmin(v.name)}">${escAdmin(v.name)} (${v.lang})</option>`).join(''); const sw = vs.find(v => /^sw/i.test(v.lang)); if (sw && !sel.value) sel.value = sw.name; }
-    function kgSpeakText(text, done) {
-      if (!window.speechSynthesis) { done && done(); return; }
-      speechSynthesis.cancel(); const t = kgPlain(text); if (!t) { done && done(); return; }
-      const parts = t.match(/[^.!?\n]+[.!?]?/g) || [t]; const chunks = []; let cur = ''; parts.forEach(p => { if ((cur + p).length > 180) { if (cur) chunks.push(cur); cur = p; } else cur += p; }); if (cur) chunks.push(cur);
-      const name = document.getElementById('kgVoice').value, vs = speechSynthesis.getVoices(), voice = vs.find(v => v.name === name), rate = +document.getElementById('kgRate').value || 1;
-      kgSpeaking = true; let i = 0;
-      const next = () => { if (i >= chunks.length || !kgSpeaking) { kgSpeaking = false; done && done(); return; } const u = new SpeechSynthesisUtterance(chunks[i++].trim()); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = document.getElementById('kgLang').value; u.rate = rate; u.onend = next; u.onerror = () => { kgSpeaking = false; done && done(); }; speechSynthesis.speak(u); };
-      next();
-    }
-    function kgStopSpeak() { kgSpeaking = false; if (window.speechSynthesis) speechSynthesis.cancel(); }
-    function kgListen(onText) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { kgSay('ai', '⚠️ Browser hii haiwezi kusikiliza sauti. Tumia Chrome au Edge (kwenye kompyuta au Android).'); kgLiveStop(); return; }
-      if (kgRec) { try { kgRec.abort(); } catch (e) {} }
-      const r = kgRec = new SR(); r.lang = document.getElementById('kgLang').value; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-      const mic = document.getElementById('kgMic'), bar = document.getElementById('kgLiveBar'); let finalText = '', gotAny = false;
-      r.onstart = () => { mic.textContent = '⏺️'; if (kgLive) { bar.style.display = ''; bar.textContent = '🎙️ Nakusikiliza… sema sasa (sema "acha" kumaliza)'; } };
-      r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; } gotAny = true; document.getElementById('kgIn').value = (finalText + interim).trim(); };
-      r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { kgSay('ai', '⚠️ Ruhusa ya kipaza sauti imekataliwa. Ruhusu mic kwenye browser kisha jaribu tena.'); kgLiveStop(); } else if (e.error === 'language-not-supported') { kgSay('ai', '⚠️ Lugha hii haipatikani kwenye kifaa chako. Chagua English au Kiswahili (KE) kwenye mipangilio ya sauti.'); kgLiveStop(); } };
-      r.onend = () => { mic.textContent = '🎙️'; const t = finalText.trim() || (gotAny ? document.getElementById('kgIn').value.trim() : ''); if (t) onText(t); else if (kgLive && !kgBusy && !kgSpeaking) setTimeout(() => kgListen(onText), 400); };
-      try { r.start(); } catch (e) {}
-    }
-    function kgLiveStop() { kgLive = false; kgStopSpeak(); try { kgRec && kgRec.abort(); } catch (e) {} document.getElementById('kgLive').textContent = '🔴 Ongea Live'; document.getElementById('kgLiveBar').style.display = 'none'; document.getElementById('kgMic').textContent = '🎙️'; }
-    function kgLiveLoop() { if (!kgLive) return; kgListen(t => { if (/^(acha|stop|maliza|kwaheri)\b/i.test(t.trim())) { kgLiveStop(); kgSay('ai', 'Sawa Boss, nimemaliza mazungumzo ya sauti. 👋'); return; } document.getElementById('kgIn').value = ''; kgAsk(t, true); }); }
-    // --- chat ---
-    async function kgAsk(text, viaVoice) {
-      text = (text || '').trim(); const hasImg = document.querySelectorAll('.zpu-chip').length > 0; if (!text && !hasImg || kgBusy) return;
-      document.getElementById('kgIn').value = ''; kgStopSpeak(); kgBusy = true; kgSay('me', text || '📷 (picha)');
-      const wait = kgSay('ai', '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>'); wait.innerHTML = '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>';
-      if (kgLive) { const bar = document.getElementById('kgLiveBar'); bar.style.display = ''; bar.textContent = '💭 Kelvin anafikiria…'; }
-      let reply = '';
-      try {
-        const d = await (await fetch('/api/admin/kelvin/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ message: text, ai: kgAiNow === 'kelvin' ? '' : kgAiNow }) })).json();
-        reply = d.reply || d.error || 'Hitilafu'; wait.innerHTML = ctrFmt(reply) + (d.delegated && d.delegated.length ? '<div style="color:#a78bfa;font-size:12px;margin-top:6px">🧠 Alishauriana na: ' + d.delegated.map(escAdmin).join(', ') + '</div>' : '') + '<div style="margin-top:6px"><button class="btn-secondary" type="button" data-kgdoc="1" style="font-size:12px;padding:3px 8px">📄 Word</button> <button class="btn-secondary" type="button" data-kgsay="1" style="font-size:12px;padding:3px 8px">🔊 Soma</button></div>';
-        wait.dataset.text = reply;
-        (d.actions || []).forEach(a => { const box = document.createElement('div'); box.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px dashed #7c5cff;border-radius:10px;background:#0d1740'; box.innerHTML = `<div style="margin-bottom:6px">${escAdmin(a.text)}</div><button class="btn-primary" type="button">✅ Tekeleza</button> <button class="btn-secondary" type="button">✖ Acha</button> <span class="pay-status"></span>`; const [ok, no] = box.querySelectorAll('button'), st = box.querySelector('span'); ok.onclick = async () => { ok.disabled = no.disabled = true; const r = await (await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: '{}' })).json(); st.style.color = r.success ? '#2be879' : '#ff6b8a'; st.textContent = r.success ? '✅ ' + r.message : '❌ ' + (r.error || 'Imeshindwa'); if (r.success) { loadProducts(); kgHealth(); } }; no.onclick = async () => { ok.disabled = no.disabled = true; await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: JSON.stringify({ cancel: true }) }); st.textContent = 'Imeachwa.'; }; wait.appendChild(box); });
-      } catch (e) { reply = 'Hitilafu ya mtandao. Jaribu tena.'; wait.textContent = reply; }
-      kgBusy = false; document.getElementById('kgLog').scrollTop = 1e9;
-      if (viaVoice || document.getElementById('kgSpeak').checked || kgLive) { const bar = document.getElementById('kgLiveBar'); if (kgLive) { bar.style.display = ''; bar.textContent = '🔊 Kelvin anaongea…'; } kgSpeakText(reply, () => { if (kgLive) kgLiveLoop(); }); } else if (kgLive) kgLiveLoop();
-    }
-    async function kgHealth() {
-      const box = document.getElementById('kgHealth'); box.innerHTML = '<small style="color:#8f8faa">Inakagua…</small>';
-      try {
-        const d = await (await fetch('/api/admin/kelvin/health', { headers: AH() })).json(); if (!d.success) return;
-        const n = document.getElementById('kgScoreN'); n.textContent = d.score + '%'; n.style.color = d.bad ? '#fca5a5' : d.warn ? '#fde68a' : '#86efac';
-        const ic = { ok: '✅', warn: '⚠️', bad: '❌' }, col = { ok: '#86efac', warn: '#fde68a', bad: '#fca5a5' };
-        const order = { bad: 0, warn: 1, ok: 2 };
-        box.innerHTML = d.items.slice().sort((a, b) => order[a.level] - order[b.level]).map(i => `<div style="padding:7px 0;border-bottom:1px solid #14205a"><div style="display:flex;gap:8px"><span>${ic[i.level]}</span><div style="flex:1"><b style="color:${col[i.level]}">${escAdmin(i.title)}</b><div style="font-size:12.5px;color:#c9d4f5">${escAdmin(i.detail)}</div>${i.fix ? '<div style="font-size:12px;color:#7dd3fc">→ ' + escAdmin(i.fix) + '</div>' : ''}</div></div></div>`).join('');
-      } catch (e) { box.innerHTML = '<small style="color:#ff6b8a">Imeshindwa kukagua.</small>'; }
-    }
-    async function kgAis() {
-      const d = await (await fetch('/api/admin/kelvin/ais', { headers: AH() })).json(); if (!d.success) return;
-      const sel = document.getElementById('kgAi'); sel.innerHTML = '<option value="kelvin">🤵 Kelvin Gaming Agent</option>' + d.custom.filter(a => a.enabled).map(a => `<option value="${a.id}">${escAdmin(a.icon)} ${escAdmin(a.name)}</option>`).join(''); sel.value = kgAiNow;
-      const pv = document.getElementById('kaProvider'); if (pv.options.length < 2) d.providers.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; pv.appendChild(o); });
-      document.getElementById('kgAis').innerHTML = d.builtin.map(b => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #14205a;font-size:13px"><span>${escAdmin(b.name)}</span><small style="color:#8f8faa">imeunganishwa</small></div>`).join('') +
-        d.custom.map(a => `<div style="padding:6px 0;border-bottom:1px solid #14205a;font-size:13px"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${escAdmin(a.icon)} ${escAdmin(a.name)}</b><span style="display:flex;gap:4px"><button class="btn-vote" data-kat="${a.id}" type="button">🧪</button><button class="btn-vote" data-kaon="${a.id}" data-on="${a.enabled ? 0 : 1}" type="button">${a.enabled ? '⏸' : '▶'}</button><button class="btn-remove" data-kadel="${a.id}" type="button">🗑️</button></span></div><small style="color:#8f8faa">${a.baseUrl ? 'AI ya nje: ' + escAdmin(a.model || '') : 'provider: ' + escAdmin(a.provider)}${a.enabled ? '' : ' • imezimwa'}</small><div class="pay-status" data-kares="${a.id}"></div></div>`).join('') || '';
-    }
-    async function kgLoadHistory() {
-      document.getElementById('kgLog').innerHTML = '';
-      try { const d = await (await fetch('/api/admin/kelvin/history?ai=' + (kgAiNow === 'kelvin' ? '' : kgAiNow), { headers: AH() })).json(); kgSay('ai', kgAiNow === 'kelvin' ? 'Habari Boss! 👋 Mimi ni Kelvin Gaming Agent. Naweza kukueleza hali ya website, mauzo na ripoti, kukagua kipi hakiko sawa, kutengeneza document, na kuongea nawe kwa sauti. Bonyeza 🔴 Ongea Live tuzungumze!' : 'Habari Boss! Niko tayari.'); (d.turns || []).forEach(t => { kgSay('me', t.u); kgSay('ai', t.a); }); } catch (e) {}
-    }
-    function initKelvin() {
-      kgHealth();
-      if (kgReady) return; kgReady = true;
-      kgAis(); kgLoadHistory();
-      if (window.speechSynthesis) { kgVoices(); speechSynthesis.onvoiceschanged = kgVoices; }
-      document.getElementById('kgSpeak').checked = localStorage.getItem('kgSpeak') === '1';
-      document.getElementById('kgSpeak').addEventListener('change', e => localStorage.setItem('kgSpeak', e.target.checked ? '1' : '0'));
-      const quick = ['Kagua website yote', 'Nini kinahitaji umakini wangu leo?', 'Muhtasari wa mauzo ya wiki', 'Games gani ziuzwe zaidi?', 'Nipe mpango wa kuongeza mauzo'];
-      document.getElementById('kgQuick').innerHTML = quick.map(q => `<button type="button" class="btn-secondary" data-kq="${escAdmin(q)}" style="font-size:12px">${escAdmin(q)}</button>`).join('');
-      document.getElementById('kgQuick').addEventListener('click', e => { const b = e.target.closest('[data-kq]'); if (b) kgAsk(b.dataset.kq); });
-      document.getElementById('kgSend').addEventListener('click', () => kgAsk(document.getElementById('kgIn').value));
-      document.getElementById('kgIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); kgAsk(e.target.value); } });
-      document.getElementById('kgAi').addEventListener('change', e => { kgAiNow = e.target.value; kgLoadHistory(); });
-      document.getElementById('kgClear').addEventListener('click', async () => { if (!confirm('Futa kumbukumbu ya mazungumzo haya?')) return; await fetch('/api/admin/kelvin/history?ai=' + (kgAiNow === 'kelvin' ? '' : kgAiNow), { method: 'DELETE', headers: AH() }); kgLoadHistory(); });
-      document.getElementById('kgMic').addEventListener('click', () => { if (kgRec && document.getElementById('kgMic').textContent === '⏺️') { try { kgRec.stop(); } catch (e) {} return; } kgStopSpeak(); kgListen(t => kgAsk(t, true)); });
-      document.getElementById('kgLive').addEventListener('click', () => { if (kgLive) { kgLiveStop(); return; } kgLive = true; document.getElementById('kgLive').textContent = '⏹️ Maliza Live'; kgStopSpeak(); kgLiveLoop(); });
-      document.getElementById('kgLog').addEventListener('click', e => { const m = e.target.closest('[data-kgdoc]'), s = e.target.closest('[data-kgsay]'); const msg = (m || s) && e.target.closest('div[data-text]'); if (!msg) return; if (m) kgDownload('kelvin-' + new Date().toISOString().slice(0, 10) + '.doc', kgDoc('Kelvin Gaming Agent', '<h1>Kelvin Gaming Agent</h1><p class="m">' + new Date().toLocaleString() + '</p><div class="s">' + escAdmin(msg.dataset.text) + '</div>')); if (s) kgSpeakText(msg.dataset.text); });
-      document.getElementById('kgHealthBtn').addEventListener('click', kgHealth);
-      document.getElementById('kgRepGo').addEventListener('click', async () => {
-        const out = document.getElementById('kgRepOut'), days = +document.getElementById('kgRepRange').value; out.innerHTML = '<small style="color:#9db0da">⏳ Kelvin anatengeneza ripoti…</small>';
-        const r = await (await fetch('/api/admin/kelvin/report', { method: 'POST', headers: AH(), body: JSON.stringify({ type: document.getElementById('kgRepType').value, from: ymd(new Date(Date.now() - days * 86400e3)), to: ymd(new Date()) }) })).json();
-        if (!r.success) { out.innerHTML = '<small style="color:#ff6b8a">' + escAdmin(r.error || 'Imeshindwa') + '</small>'; return; }
-        kgLastReport = r; out.innerHTML = '<div style="background:#fff;color:#111;border-radius:10px;padding:12px;max-height:340px;overflow:auto;font-size:13px">' + kgReportHtml(r).replace(/<h1>/, '<h1 style="font-size:17px;margin:0">') + '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn-primary" id="kgRW" type="button">📄 Word</button><button class="btn-secondary" id="kgRP" type="button">🖨️ PDF / Print</button><button class="btn-secondary" id="kgRC" type="button">📊 CSV</button><button class="btn-secondary" id="kgRS" type="button">🔊 Soma muhtasari</button></div>';
-        document.getElementById('kgRW').onclick = () => kgDownload('ripoti-' + r.type + '-' + r.to + '.doc', kgDoc(r.title, kgReportHtml(r)));
-        document.getElementById('kgRP').onclick = () => kgPrint(kgDoc(r.title, kgReportHtml(r)));
-        document.getElementById('kgRC').onclick = () => kgReportCsv(r);
-        document.getElementById('kgRS').onclick = () => kgSpeakText(r.summary);
-      });
-      document.getElementById('kgAis').addEventListener('click', async e => {
-        const t = e.target.closest('[data-kat]'), on = e.target.closest('[data-kaon]'), del = e.target.closest('[data-kadel]');
-        if (t) { const st = document.querySelector('[data-kares="' + t.dataset.kat + '"]'); st.textContent = '⏳ Inajaribiwa…'; const r = await (await fetch('/api/admin/kelvin/ais/' + t.dataset.kat + '/test', { method: 'POST', headers: AH(), body: '{}' })).json(); st.style.color = r.success ? '#2be879' : '#ff6b8a'; st.textContent = r.success ? '✅ Inafanya kazi (' + r.ms + ' ms)' : '❌ Haijibu — angalia key/link'; }
-        if (on) { await fetch('/api/admin/kelvin/ais/' + on.dataset.kaon, { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: on.dataset.on === '1' }) }); kgAis(); }
-        if (del && confirm('Futa AI hii?')) { await fetch('/api/admin/kelvin/ais/' + del.dataset.kadel, { method: 'DELETE', headers: AH() }); if (kgAiNow === del.dataset.kadel) kgAiNow = 'kelvin'; kgAis(); }
-      });
-      document.getElementById('kaAdd').addEventListener('click', async () => {
-        const m = document.getElementById('kaMsg'); const r = await (await fetch('/api/admin/kelvin/ais', { method: 'POST', headers: AH(), body: JSON.stringify({ name: document.getElementById('kaName').value, icon: document.getElementById('kaIcon').value, prompt: document.getElementById('kaPrompt').value, provider: document.getElementById('kaProvider').value, baseUrl: document.getElementById('kaBase').value, model: document.getElementById('kaModel').value, apiKey: document.getElementById('kaKey').value }) })).json();
-        m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ AI imeongezwa' : '❌ ' + (r.error || 'Hitilafu');
-        if (r.success) { ['kaName', 'kaIcon', 'kaPrompt', 'kaBase', 'kaModel', 'kaKey'].forEach(i => document.getElementById(i).value = ''); kgAis(); }
-      });
-    }
 
 
     // VICHUPO (TABS)
@@ -2506,8 +2244,6 @@
         if (btn.dataset.tab === 'contentposts') contentEd.load();
         if (btn.dataset.tab === 'tvchannels') loadTv();
         if (btn.dataset.tab === 'staffhome') loadStaffHome();
-        if (btn.dataset.tab === 'kelvin') initKelvin();
-        if (btn.dataset.tab !== 'kelvin' && typeof kgLiveStop === 'function') kgLiveStop();
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
         if (btn.dataset.tab === 'ads') loadAds();
