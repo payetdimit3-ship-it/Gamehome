@@ -48,16 +48,13 @@
   function norm(p){
     return {id:p.id, name:p.name||'Bidhaa', type:p.type||'Bidhaa', price:Number(p.price)||0, emoji:p.emoji||'🎮', imageUrl:p.imageUrl||'',
       trailerUrl:p.trailerUrl||'', desc:p.desc||'', kind:detectKind(p), platform:detectPlatform(p), admin:true,
-      adGated:!!p.adGated, loginRequired:!!p.loginRequired, linkCount:Number(p.linkCount)||0, origPrice:Number(p.origPrice)||0, discountPercent:Number(p.discountPercent)||0, status:p.status||'live',
+      origPrice:Number(p.origPrice)||0, discountPercent:Number(p.discountPercent)||0, status:p.status||'live',
       free:!!p.free, specs:p.specs||'', features:Array.isArray(p.features)?p.features:[], requirements:(p.requirements&&typeof p.requirements==='object')?p.requirements:{minimum:[],recommended:[]}, downloadLink:p.downloadLink||'', links:Array.isArray(p.links)?p.links:[]};
   }
 
-  ZP.authHeaders = function(){ var t=''; try{ t=localStorage.getItem('gamehubToken')||''; }catch(e){} return t?{'Authorization':t}:{}; };
-  ZP.isLoggedIn = function(){ try{ return !!localStorage.getItem('gamehubToken'); }catch(e){ return false; } };
-  ZP.loginUrl = function(page){ return 'login.html?return='+encodeURIComponent(page||(location.pathname.replace(/^\//,'')+location.search)); };
   /* Products of one admin section (e.g. 'efootball' squads). Resolves to null when the request fails. */
   ZP.loadSection = function(section){
-    return fetch('/api/products',{headers:ZP.authHeaders()}).then(function(r){ return r.json(); }).then(function(d){
+    return fetch('/api/products').then(function(r){ return r.json(); }).then(function(d){
       var list=(d&&d.success&&Array.isArray(d.products)?d.products:[]).filter(function(p){ return section==='*' || p.section===section; }).map(function(p){
         var n=norm(p); if(section==='efootball'){ n.kind='squad'; n.platform=''; if(!p.emoji) n.emoji='⚽'; } return n;
       });
@@ -73,7 +70,7 @@
     pending = new Promise(function(resolve){
       var done=false, finish=function(list){ if(done) return; done=true; ZP.products=list; resolve(list); };
       var t=setTimeout(function(){ finish([]); }, 8000);
-      fetch('/api/products',{headers:ZP.authHeaders()}).then(function(r){ return r.json(); }).then(function(d){
+      fetch('/api/products').then(function(r){ return r.json(); }).then(function(d){
         clearTimeout(t);
         var api=(d&&d.success&&Array.isArray(d.products)?d.products:[]).filter(function(p){ return !p.section || p.section==='shop'; }).map(norm);
         var ids={}; api.forEach(function(p){ ids[p.id]=1; });

@@ -7,7 +7,7 @@
 (function () {
   if (window.__zpAiUpload) return; window.__zpAiUpload = true;
 
-  var AI_PATHS = ['/api/ai/chat', '/api/ai/health', '/api/ai/game-advisor', '/api/ai/recommendations', '/api/public-chat/ai', '/api/admin/ai-chat', '/api/ai/admin', '/api/ai/boss', '/api/admin/ai-center/chat', '/api/admin/kelvin/chat'];
+  var AI_PATHS = ['/api/ai/chat', '/api/ai/health', '/api/ai/game-advisor', '/api/ai/recommendations', '/api/public-chat/ai', '/api/admin/ai-chat', '/api/ai/admin', '/api/ai/boss', '/api/admin/ai-center/chat'];
   var MAX_IMAGES = 3, MAX_SIDE = 1280;
   var pending = [];            // data URLs zinazosubiri kutumwa
   var chipsBox = null, activeAnchor = null;
@@ -101,7 +101,7 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.zpu-chip button'); if (!b) return; pending.splice(+b.dataset.i, 1); renderChips(); });
 
-  var SELECTORS = '#aiInput,#healthInput,#message,#ghChatInput,#gaIn,#acIn,#aiCommand,#ctrIn,#kgIn,[data-zp-ai-input]';
+  var SELECTORS = '#aiInput,#healthInput,#message,#ghChatInput,#gaIn,#acIn,#aiCommand,#ctrIn,[data-zp-ai-input]';
   function scan() { document.querySelectorAll(SELECTORS).forEach(attach); }
   scan();
   document.addEventListener('DOMContentLoaded', scan);

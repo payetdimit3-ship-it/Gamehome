@@ -256,7 +256,7 @@
           <div class="p2-delivery" style="display:block">
             <b style="color:#fff">⬇️ Download Links ${p.adGated ? '(' + p.linkCount + ')' : dlLinks.length ? '(' + dlLinks.length + ')' : ''}</b>
             <div style="display:grid;gap:8px;margin-top:10px">
-              ${isFree && !p.loginRequired ? '<div data-ad-slot></div>' : ''}${p.loginRequired ? '<a class="p2-buy" href="' + ZP.loginUrl() + '" style="display:block;text-align:center;text-decoration:none">🔐 Jisajili / Ingia ili kupakua</a><small style="color:#9db0da">Kujisajili ni bure na kunachukua dakika 1.</small>' : p.adGated ? ZP.unlockButton(p, 'p2-buy') : dlLinks.length ? dlLinks.map(function(l){
+              ${isFree ? '<div data-ad-slot></div>' : ''}${p.adGated ? ZP.unlockButton(p, 'p2-buy') : dlLinks.length ? dlLinks.map(function(l){
                 return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;border-radius:10px;background:#0b1a44;border:1px solid #1d3570;color:#fff;text-decoration:none;font-weight:600"><span>⬇️ ' + esc(l.label) + '</span><span>↗</span></a>';
               }).join('') : '<span style="color:var(--muted)">Link bado haijawekwa. Wasiliana nasi kupata link.</span>'}
             </div>

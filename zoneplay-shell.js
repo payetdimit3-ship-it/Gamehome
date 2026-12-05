@@ -73,7 +73,7 @@
     ['Payments','payments','wallet'], ['Public Chat','publicchat','chat'], ['Wateja','customers','users'],
     ['Bidhaa','products','gamepad'], ['Hero Studio','hero','film'], ['Requests','requests','search'],
     ['Marketplace','marketplace','shop'], ['Coupons','coupons','gift'], ['Usalama','security','shield'],
-    ['Web Content','webcontent','tv'], ['Withdraw','withdrawals','wallet'], ['Habari','news','chat'], ['Sports TV','tvchannels','tv'], ['Kelvin Gaming Agent','kelvin','bot'], ['AI Center','aicenter','bot'], ['Wageni (Live)','visitors','users'], ['Matangazo (Ads)','ads','wallet'], ['Timu / Admins','team','users'], ['Mafunzo (Video)','guides','film'], ['Media & Live','media','tv'], ['AI Builder','ai','bot']
+    ['Web Content','webcontent','tv'], ['Withdraw','withdrawals','wallet'], ['Habari','news','chat'], ['Sports TV','tvchannels','tv'], ['AI Center','aicenter','bot'], ['Wageni (Live)','visitors','users'], ['Matangazo (Ads)','ads','wallet'], ['Timu / Admins','team','users'], ['Mafunzo (Video)','guides','film'], ['Media & Live','media','tv'], ['AI Builder','ai','bot']
   ];
   var MORE = [
     ['Steam Accounts','steamaccounts.html','user'], ['Tournaments','tournaments.html','trophy'],
@@ -301,12 +301,12 @@
     /* ---- 👀 Presence: heartbeat nyepesi ili admin ajue nani yupo sasa ---- */
     (function(){
       var vid=''; try{ vid=localStorage.getItem('zpVid')||''; if(!vid){ vid='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem('zpVid',vid); } }catch(e){ vid='v'+Math.random().toString(36).slice(2,14); }
-      var lastPath='', fd=''; try{ fd=localStorage.getItem('zpFirstDay')||''; if(!fd){ fd=new Date(Date.now()+10800000).toISOString().slice(0,10); localStorage.setItem('zpFirstDay',fd); } }catch(e){}
+      var lastPath='';
       function beat(){
         if(document.hidden) return;
         var p=location.pathname, hit=(p!==lastPath); lastPath=p;
         var t=''; try{ t=localStorage.getItem('gamehubToken')||''; }catch(e){}
-        try{ fetch('/api/presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':t},body:JSON.stringify({vid:vid,path:p,title:document.title,hit:hit,fd:fd})}).catch(function(){}); }catch(e){}
+        try{ fetch('/api/presence',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':t},body:JSON.stringify({vid:vid,path:p,title:document.title,hit:hit})}).catch(function(){}); }catch(e){}
       }
       beat(); setInterval(beat,45000);
       document.addEventListener('visibilitychange',function(){ if(!document.hidden) beat(); });

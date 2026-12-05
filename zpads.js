@@ -63,7 +63,6 @@ module.exports = function init(ctx) {
     const prods = readShared('products.json', {}), p = prods[pid];
     const freeAll = !!(((readShared('settings.json', {}) || {}).store || {}).freeAll);
     if (!isFreeProduct(p, freeAll)) return res.status(404).json({ error: 'Game hii haipo kwenye Free Games' });
-    if (ctx.requireLogin && ctx.requireLogin() && !getUserByToken(req)) return res.status(401).json({ needLogin: true, error: 'Jisajili au ingia kwanza ili kupakua.' });
     const d = load();
     if (!d.settings.enabled || d.settings.mode !== 'gate') return res.json({ success: true, skip: true, links: linksOf(p) });
     if ((grants.get(ip + '|' + pid) || 0) > Date.now()) return res.json({ success: true, skip: true, links: linksOf(p) });
@@ -142,6 +141,5 @@ module.exports = function init(ctx) {
     const d = load(); d.ads = d.ads.filter(x => x.id !== req.params.id); await save(d, true); res.json({ success: true });
   });
 
-  const state = () => { const d = load(); return { enabled: !!d.settings.enabled, mode: d.settings.mode, hasAd: !!(d.settings.networkHtml || d.ads.some(x => x.active !== false)) }; };
-  return { gateOn, linksOf, state };
+  return { gateOn, linksOf };
 };
