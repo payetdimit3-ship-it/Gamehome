@@ -16,7 +16,26 @@ module.exports = function init(ctx) {
   const CF = 'ai_custom.json';
   const loadAis = () => { const d = readJson(CF, {}) || {}; return Array.isArray(d.ais) ? d.ais : []; };
   const saveAis = ais => writeJson(CF, { ais });
-  const safeAi = a => ({ id: a.id, name: a.name, icon: a.icon, prompt: a.prompt, provider: a.provider || 'auto', baseUrl: a.baseUrl || '', model: a.model || '', hasKey: !!a.key, enabled: a.enabled !== false, created: a.created });
+  const safeAi = a => ({ id: a.id, name: a.name, icon: a.icon, prompt: a.prompt, provider: a.provider || 'auto', baseUrl: a.baseUrl || '', model: a.model || '', hasKey: !!a.key, keyHint: a.key ? '••••' + String(a.key).slice(-4) : '', extra: a.extraText || '', enabled: a.enabled !== false, created: a.created });
+  // 🔧 Vigezo vya ziada: kila mstari "jina = thamani". "header.Jina = thamani" ni HTTP header; mengine ni vigezo vya ombi (temperature, top_p, max_tokens…)
+  const BODY_OK = { temperature: 'n', top_p: 'n', max_tokens: 'i', presence_penalty: 'n', frequency_penalty: 'n', seed: 'i', reasoning_effort: 's' };
+  function parseExtra(text) {
+    const headers = {}, body = {}, keep = []; let n = 0;
+    for (const raw of String(text || '').split('\n').slice(0, 12)) {
+      const line = raw.trim(); if (!line || line.startsWith('#')) continue;
+      const m = line.match(/^([A-Za-z0-9_.\-]{1,40})\s*[=:]\s*(.{1,300})$/); if (!m) throw new Error('Mstari si sahihi: "' + line.slice(0, 40) + '" (tumia jina = thamani)');
+      const key = m[1], val = m[2].trim();
+      if (/^header\./i.test(key)) {
+        const h = key.slice(7); if (!/^[A-Za-z0-9-]{2,40}$/.test(h) || /^(authorization|content-type|content-length|host|connection|cookie)$/i.test(h)) throw new Error('Header hairuhusiwi: ' + h);
+        headers[h] = val.replace(/[\r\n]/g, '').slice(0, 300);
+      } else {
+        const t = BODY_OK[key]; if (!t) throw new Error('Kigezo hakiruhusiwi: ' + key + ' (vinavyoruhusiwa: ' + Object.keys(BODY_OK).join(', ') + ')');
+        const v = t === 's' ? val : Number(val); if (t !== 's' && !Number.isFinite(v)) throw new Error(key + ' lazima iwe namba'); body[key] = t === 'i' ? Math.round(v) : v;
+      }
+      keep.push(line); if (++n > 10) break;
+    }
+    return { headers, body, text: keep.join('\n') };
+  }
   function safeBaseUrl(u) {
     u = String(u || '').trim().replace(/\/+$/, '');
     if (!u) return '';
@@ -25,7 +44,7 @@ module.exports = function init(ctx) {
     if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/i.test(host) || !host.includes('.')) throw new Error('Link hiyo hairuhusiwi');
     return u.slice(0, 300);
   }
-  const customOpts = a => (a && a.baseUrl && a.key) ? { custom: { baseUrl: a.baseUrl, key: a.key, model: a.model || 'gpt-4o-mini' } } : {};
+  const customOpts = a => (a && a.baseUrl && a.key) ? { custom: { baseUrl: a.baseUrl, key: a.key, model: a.model || 'gpt-4o-mini', headers: a.extra && a.extra.headers, body: a.extra && a.extra.body } } : {};
   const BUILTIN = () => Object.entries(AIC.PERSONAS || {}).map(([id, p]) => ({ id, name: p.label, builtin: true }));
 
   app.get('/api/admin/kelvin/ais', (req, res) => {
@@ -40,7 +59,8 @@ module.exports = function init(ctx) {
     const prompt = cleanBody(b.prompt, 3000); if (!prompt) return res.status(400).json({ error: 'Eleza kazi ya AI hii (maelekezo)' });
     let baseUrl = ''; try { baseUrl = safeBaseUrl(b.baseUrl); } catch (e) { return res.status(400).json({ error: e.message }); }
     if (baseUrl && !String(b.apiKey || '').trim()) return res.status(400).json({ error: 'Weka API key kwa AI hii ya nje' });
-    ais.push({ id: rid(), name, icon: cleanPublicText(b.icon, 4) || '🤖', prompt, provider: KNOWN.includes(b.provider) ? b.provider : 'auto', baseUrl, model: cleanPublicText(b.model, 80), key: String(b.apiKey || '').trim().slice(0, 300), enabled: true, created: new Date().toISOString() });
+    let ex = { headers: {}, body: {}, text: '' }; try { ex = parseExtra(b.extra); } catch (e) { return res.status(400).json({ error: e.message }); }
+    ais.push({ id: rid(), name, icon: cleanPublicText(b.icon, 4) || '🤖', prompt, provider: KNOWN.includes(b.provider) ? b.provider : 'auto', baseUrl, model: cleanPublicText(b.model, 80), key: String(b.apiKey || '').trim().slice(0, 300), extra: { headers: ex.headers, body: ex.body }, extraText: ex.text, enabled: true, created: new Date().toISOString() });
     await saveAis(ais); res.json({ success: true, ai: safeAi(ais[ais.length - 1]) });
   });
   app.put('/api/admin/kelvin/ais/:id', async (req, res) => {
@@ -55,15 +75,40 @@ module.exports = function init(ctx) {
     if (b.enabled !== undefined) a.enabled = !!b.enabled;
     if (b.baseUrl !== undefined) { try { a.baseUrl = safeBaseUrl(b.baseUrl); } catch (e) { return res.status(400).json({ error: e.message }); } }
     if (b.apiKey) a.key = String(b.apiKey).trim().slice(0, 300);
+    if (b.clearKey) a.key = '';
+    if (b.extra !== undefined) { try { const ex = parseExtra(b.extra); a.extra = { headers: ex.headers, body: ex.body }; a.extraText = ex.text; } catch (e) { return res.status(400).json({ error: e.message }); } }
+    if (a.baseUrl && !a.key) return res.status(400).json({ error: 'AI ya nje inahitaji API key' });
     await saveAis(ais); res.json({ success: true, ai: safeAi(a) });
   });
   app.delete('/api/admin/kelvin/ais/:id', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
     await saveAis(loadAis().filter(x => x.id !== req.params.id)); res.json({ success: true });
   });
+  async function probe(baseUrl, key, model, ex) {
+    const t0 = Date.now(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
+    try {
+      const r = await fetch(baseUrl + '/chat/completions', { method: 'POST', signal: ac.signal, headers: { ...(ex && ex.headers || {}), 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({ ...(ex && ex.body || {}), model: model || 'gpt-4o-mini', messages: [{ role: 'user', content: 'Jibu neno moja tu: tayari' }], max_tokens: 20 }) });
+      const d = await r.json().catch(() => ({})); const t = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (r.ok && t) return { success: true, ms: Date.now() - t0, reply: String(t).slice(0, 120) };
+      const err = (d && d.error && (d.error.message || (typeof d.error === 'string' ? d.error : ''))) || ('HTTP ' + r.status);
+      return { success: false, ms: Date.now() - t0, error: r.status === 401 || r.status === 403 ? 'Key si sahihi au haina ruhusa (' + r.status + ')' : r.status === 404 ? 'Link au model haipatikani (404) — angalia link na jina la model' : String(err).slice(0, 200) };
+    } catch (e) { return { success: false, ms: Date.now() - t0, error: e.name === 'AbortError' ? 'Imechelewa sana (sekunde 20)' : 'Imeshindwa kufikia link: ' + e.message }; } finally { clearTimeout(tm); }
+  }
+  // Jaribu muunganisho KABLA ya kuhifadhi (au kwa AI iliyopo kwa id, ukiacha key tupu)
+  app.post('/api/admin/kelvin/ais/probe', async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
+    const b = req.body || {}; let baseUrl = ''; try { baseUrl = safeBaseUrl(b.baseUrl); } catch (e) { return res.status(400).json({ success: false, error: e.message }); }
+    if (!baseUrl) return res.status(400).json({ success: false, error: 'Weka link ya API' });
+    const old = b.id ? loadAis().find(x => x.id === b.id) : null, key = String(b.apiKey || '').trim() || (old && old.key) || '';
+    if (!key) return res.status(400).json({ success: false, error: 'Weka API key' });
+    let ex; try { ex = parseExtra(b.extra); } catch (e) { return res.status(400).json({ success: false, error: e.message }); }
+    res.json(await probe(baseUrl, key, cleanPublicText(b.model, 80), ex));
+  });
   app.post('/api/admin/kelvin/ais/:id/test', async (req, res) => {
     if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
     const a = loadAis().find(x => x.id === req.params.id); if (!a) return res.status(404).json({ error: 'AI haipo' });
+    if (a.baseUrl && a.key) return res.json(await probe(a.baseUrl, a.key, a.model, a.extra));   // jaribio la kweli (si kuangukia AI za website)
     const t0 = Date.now();
     const r = await askAI('Jibu neno moja tu: "tayari".', a.provider !== 'auto' ? a.provider : undefined, { system: a.prompt.slice(0, 500), maxTokens: 30, ...customOpts(a) });
     const ok = !/^(AI API key haijawekwa|Samahani, AI haikupatikana)/.test(String(r));
@@ -197,9 +242,10 @@ module.exports = function init(ctx) {
     const ids = BUILTIN().map(x => x.id + ' (' + x.name + ')').concat(loadAis().filter(a => a.enabled !== false).map(a => a.id + ' (' + a.name + ')')).join(', ');
     const key = 'kelvin' + (custom ? '-' + custom.id : '') + '|u:' + String(user.email).toLowerCase();
     const mem = AIC.memPrompt(AIC.memAll()[key]);
-    const system = (custom ? custom.prompt + '\nUnazungumza na Boss wa LIFEISGAMETZ. Jibu kwa ufupi, kwa lugha anayotumia.\n' : KELVIN_SYS + ids + '\n') + '\nTAARIFA ZA SASA:\n' + digest();
+    const VOICE_SYS = b.voice ? '\nMODE YA SIMU (sauti): Boss anakusikia kwa sauti, hasomi. Jibu kwa Kiswahili cha mazungumzo cha kawaida, sentensi 2 hadi 4 fupi, bila alama za markdown, bila orodha, bila emoji, bila kusoma link. Namba zitamke kwa urahisi. Kama kuna mengi, toa muhtasari kisha uulize kama anataka kujua zaidi. Usianze kwa "Sawa Boss" kila mara.' : '';
+    const system = (custom ? custom.prompt + '\nUnazungumza na Boss wa LIFEISGAMETZ. Jibu kwa ufupi, kwa lugha anayotumia.\n' : KELVIN_SYS + ids + '\n') + '\nTAARIFA ZA SASA:\n' + digest() + VOICE_SYS;
     const prompt = mem + 'Boss: ' + (message || '(ametuma picha — ichambue)');
-    const opts = { system, maxTokens: 1100, images, ...(custom ? customOpts(custom) : {}) };
+    const opts = { system, maxTokens: b.voice ? 420 : 1100, images, ...(custom ? customOpts(custom) : {}) };
     let reply = await askAI(prompt, custom && custom.provider !== 'auto' ? custom.provider : undefined, opts);
     const failed = s => /^(AI API key haijawekwa|Samahani, AI haikupatikana|Kusoma picha kunahitaji)/.test(String(s));
     const delegated = [];

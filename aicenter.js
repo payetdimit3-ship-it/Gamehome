@@ -112,14 +112,18 @@ module.exports = function init(ctx) {
   /* ───────────────────────── 4) STORE MODE (games zote bure) + RUHUSA ───────────────────────── */
   let _fa = { t: 0, v: false };
   function isFreeAll() { const n = Date.now(); if (n - _fa.t > 3000) _fa = { t: n, v: !!(((readShared('settings.json', {}) || {}).store || {}).freeAll) }; return _fa.v; }
-  app.get('/api/store-mode', (req, res) => res.json({ success: true, freeAll: isFreeAll() }));
+  let _rl = { t: 0, v: true };
+  function requireLogin() { const n = Date.now(); if (n - _rl.t > 3000) _rl = { t: n, v: ((readShared('settings.json', {}) || {}).store || {}).requireLoginV2 === true }; return _rl.v; }
+  app.get('/api/store-mode', (req, res) => res.json({ success: true, freeAll: isFreeAll(), requireLogin: requireLogin() }));
   app.put('/api/admin/store-mode', async (req, res) => {
     const u = isAdminReq(req); if (!u) return res.status(403).json({ error: 'Wewe si admin' });
     const s = readJson('settings.json', {}) || {};
-    s.store = { ...(s.store || {}), freeAll: !!(req.body && req.body.freeAll) };
-    await writeJson('settings.json', s); _fa = { t: Date.now(), v: !!s.store.freeAll };
-    if (s.store.freeAll) notify({ type: 'promo', title: '🎁 Games zote ni BURE sasa!', body: 'Pakua games zote bila kulipa. Fungua Free Games.', url: 'free-games.html' });
-    res.json({ success: true, freeAll: s.store.freeAll });
+    s.store = { ...(s.store || {}) };
+    if (req.body && req.body.freeAll !== undefined) s.store.freeAll = !!req.body.freeAll;
+    if (req.body && req.body.requireLogin !== undefined) s.store.requireLoginV2 = !!req.body.requireLogin;
+    await writeJson('settings.json', s); _fa = { t: Date.now(), v: !!s.store.freeAll }; _rl = { t: Date.now(), v: s.store.requireLoginV2 === true };
+    if (req.body && req.body.freeAll === true) notify({ type: 'promo', title: '🎁 Games zote ni BURE sasa!', body: 'Pakua games zote bila kulipa. Fungua Free Games.', url: 'free-games.html' });
+    res.json({ success: true, freeAll: !!s.store.freeAll, requireLogin: s.store.requireLoginV2 === true });
   });
   const PERMS = ['products', 'news', 'tv', 'requests'];   // ni zile tu ambazo server inazitekeleza kweli
   function canDo(user, perm) {
@@ -445,7 +449,7 @@ module.exports = function init(ctx) {
     biz: { label: '⚙️ Automation & Biashara', sys: 'Wewe ni mshauri wa biashara na automation: orders, stock, malipo, ufuatiliaji wa wateja na jinsi ya kufanya website ifanye kazi yenyewe. Toa hatua za vitendo.' }
   };
   const pending = new Map();   // actions zinazosubiri uthibitisho wa admin
-  const ACTION_TYPES = ['add_game', 'set_discount', 'remove_discount', 'set_status', 'post_news', 'notify', 'toggle_agent'];
+  const ACTION_TYPES = ['add_game', 'set_discount', 'remove_discount', 'set_status', 'post_news', 'notify', 'toggle_agent', 'run_agent'];
   function extractActions(text) {
     const acts = []; let clean = String(text || '');
     clean = clean.replace(/<action>([\s\S]*?)<\/action>/gi, (m, j) => { try { const o = JSON.parse(j.trim()); if (o && ACTION_TYPES.includes(o.type)) acts.push(o); } catch (e) {} return ''; }).trim();
@@ -459,6 +463,7 @@ module.exports = function init(ctx) {
       case 'set_status': return '👁️ "' + a.product + '" → ' + a.status;
       case 'post_news': return '📰 Chapisha habari: "' + a.title + '"';
       case 'notify': return '🔔 Tuma notification: "' + a.title + '"';
+      case 'run_agent': return '▶️ Endesha agent sasa: ' + a.agent;
       case 'toggle_agent': return '🤖 ' + (a.enabled ? 'Washa' : 'Zima') + ' agent: ' + a.agent;
     }
     return a.type;
@@ -488,6 +493,7 @@ module.exports = function init(ctx) {
       if (r.error) throw new Error(r.error); const all = readNews(); r.item.aiPosted = true; all.push(r.item); await writeJson('news.json', all.slice(-1000)); return 'Habari imechapishwa.';
     }
     if (a.type === 'notify') { const n = notify({ type: 'admin', title: a.title, body: a.body, url: a.url }); if (!n) throw new Error('Kichwa kinakosekana'); return 'Notification imetumwa.'; }
+    if (a.type === 'run_agent') { if (!RUNNERS[a.agent]) throw new Error('Agent haipo'); const r = await runAgent(a.agent, true); return (r.ok ? '✅ ' : '❌ ') + r.msg; }
     if (a.type === 'toggle_agent') {
       if (!AGENT_DEFAULTS[a.agent]) throw new Error('Agent haipo'); const st = agState(); st.agents[a.agent].enabled = !!a.enabled; await agSave(st); return 'Agent ' + a.agent + ' ' + (a.enabled ? 'imewashwa' : 'imezimwa');
     }
@@ -541,5 +547,8 @@ module.exports = function init(ctx) {
     try { res.json({ success: true, message: await execAction(p.a, user) }); } catch (e) { res.status(400).json({ error: e.message }); }
   });
 
-  return { prep, save, cleanImages, notify, isFreeAll, canDo, discountOf, findProduct, PERMS, runAgent, providers, visionOk };
+  function queueActions(acts, user) { for (const [k, v] of pending) if (Date.now() - v.ts > 3600e3) pending.delete(k); return (acts || []).map(a => { const id = rid('ac'); pending.set(id, { a, email: user.email, ts: Date.now() }); return { id, text: describeAction(a) }; }); }
+  const memSave = (key, m, r, h) => save({ key }, m, r, h);
+  const memDelete = key => { delete memAll()[key]; memSoon(); };
+  return { PERSONAS, memPrompt, memAll, memSave, memDelete, extractActions, queueActions, prep, save, cleanImages, notify, isFreeAll, requireLogin, canDo, discountOf, findProduct, PERMS, runAgent, providers, visionOk };
 };

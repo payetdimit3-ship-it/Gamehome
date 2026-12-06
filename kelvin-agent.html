@@ -666,7 +666,9 @@
               <label>Lugha ya kusikiliza <select id="kgLang"><option value="sw-TZ">Kiswahili (TZ)</option><option value="sw-KE">Kiswahili (KE)</option><option value="en-US">English</option></select></label>
               <label>Sauti <select id="kgVoice" style="max-width:220px"></select></label>
               <label>Kasi <input type="range" id="kgRate" min="0.7" max="1.4" step="0.1" value="1" style="width:110px"></label>
+              <button class="btn-secondary" id="kgVoiceTest" type="button">🔊 Jaribu sauti</button>
             </div>
+            <div id="kgVoiceNote" style="margin-top:8px;font-size:12.5px;color:#9db0da">Inakagua sauti…</div>
             <small style="color:#8f8faa">Kusikiliza kunatumia kipaza sauti cha browser (Chrome/Edge/Android ni bora). Simu au kompyuta nyingi hazina sauti ya Kiswahili ya kusoma — kama inasikika vibaya, chagua sauti nyingine au English. Tumia earphones kwenye Live ili asijisikie mwenyewe.</small>
           </details>
         </div>
@@ -682,15 +684,38 @@
             <h3 style="margin:0 0 8px">🧠 AI Zangu (timu ya Kelvin)</h3>
             <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Kelvin anaweza kuwauliza AI hizi anapohitaji ushauri. Ongeza AI mpya hapa chini — kwa kazi yoyote (mhasibu, mtafsiri, mtaalamu wa masoko…).</p>
             <div id="kgAis"></div>
-            <details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">➕ Ongeza AI mpya</summary>
-              <div style="display:grid;gap:6px;margin-top:8px">
+            <details style="margin-top:8px" id="kaDetails"><summary style="cursor:pointer;color:#7dd3fc" id="kaSummary">➕ Ongeza AI mpya</summary>
+              <div style="display:grid;gap:8px;margin-top:8px">
                 <div style="display:flex;gap:6px"><input type="text" id="kaIcon" maxlength="4" placeholder="🤖" style="width:60px"><input type="text" id="kaName" maxlength="40" placeholder="Jina (mf. Mhasibu)" style="flex:1"></div>
                 <textarea id="kaPrompt" rows="3" maxlength="3000" placeholder="Kazi yake: Wewe ni mhasibu wa duka la games Tanzania. Unachambua mapato, gharama na faida…"></textarea>
-                <select id="kaProvider"><option value="auto">AI ya kawaida ya website (auto)</option></select>
-                <details><summary style="cursor:pointer;font-size:13px;color:#9db0da">Kutumia AI ya nje (si lazima)</summary>
-                  <input type="text" id="kaBase" placeholder="Link ya API (OpenAI-compatible), mf. https://api.openai.com/v1" style="width:100%;margin-top:6px"><input type="text" id="kaModel" placeholder="Model (mf. gpt-4o-mini)" style="width:100%;margin-top:6px"><input type="password" id="kaKey" placeholder="API key" autocomplete="new-password" style="width:100%;margin-top:6px"><small style="color:#8f8faa">Key inahifadhiwa kwenye server na haionyeshwi tena. Ikishindwa, Kelvin anatumia AI za kawaida.</small>
-                </details>
-                <button class="btn-primary" id="kaAdd" type="button">✅ Ongeza AI</button><span id="kaMsg" class="pay-status"></span>
+                <label style="font-size:13px;color:#9db0da">AI hii itatumia nini?</label>
+                <select id="kaPreset">
+                  <option value="">🏠 AI za kawaida za website (hakuna key ya ziada)</option>
+                  <option value="openai">OpenAI (ChatGPT)</option>
+                  <option value="groq">Groq</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="mistral">Mistral</option>
+                  <option value="together">Together AI</option>
+                  <option value="custom">🔧 Nyingine — niweke link mwenyewe</option>
+                </select>
+                <select id="kaProvider" style="display:none"><option value="auto">Otomatiki (AI ya kwanza inayopatikana)</option></select>
+                <div id="kaExt" style="display:none;gap:8px;grid-template-columns:1fr;border:1px solid #27378a;border-radius:12px;padding:10px;background:#0a1233">
+                  <b style="font-size:13px">🔑 Key na Thamani (values)</b>
+                  <label style="font-size:12.5px;color:#9db0da">API Key (key)</label>
+                  <div style="display:flex;gap:6px"><input type="password" id="kaKey" placeholder="Bandika API key hapa" autocomplete="new-password" style="flex:1"><button type="button" class="btn-secondary" id="kaEye" title="Onyesha/ficha" style="height:40px">👁️</button></div>
+                  <label style="font-size:12.5px;color:#9db0da">Model (value) — jina la model kutoka kwa mtoa huduma</label>
+                  <input type="text" id="kaModel" placeholder="mf. gpt-4o-mini" list="kaModels">
+                  <datalist id="kaModels"></datalist>
+                  <label style="font-size:12.5px;color:#9db0da">Link ya API (base URL)</label>
+                  <input type="text" id="kaBase" placeholder="https://api.openai.com/v1">
+                  <label style="font-size:12.5px;color:#9db0da">Vigezo vya ziada (si lazima) — kila mstari: <code>jina = thamani</code></label>
+                  <textarea id="kaExtra" rows="3" placeholder="temperature = 0.3&#10;max_tokens = 600&#10;header.HTTP-Referer = https://lifeisgametz.com"></textarea>
+                  <small style="color:#8f8faa">Vinavyoruhusiwa: temperature, top_p, max_tokens, presence_penalty, frequency_penalty, seed, reasoning_effort. Mstari wa <code>header.Jina = thamani</code> unaongeza HTTP header. Key inahifadhiwa kwenye server na haionyeshwi tena (utaona tarakimu 4 za mwisho tu).</small>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn-secondary" id="kaProbe">🧪 Jaribu muunganisho</button><span id="kaProbeMsg" style="font-size:13px"></span></div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn-primary" id="kaAdd" type="button">✅ Ongeza AI</button><button class="btn-secondary" id="kaCancel" type="button" style="display:none">✖ Acha kubadilisha</button><span id="kaMsg" class="pay-status"></span></div>
               </div>
             </details>
           </div>
@@ -2387,47 +2412,158 @@
         '<h2>Muhtasari wa Kelvin</h2><div class="s">' + escAdmin(r.summary) + '</div>' + r.sections.map(s => '<h2>' + escAdmin(s.h) + '</h2>' + (s.table ? '<table><tr>' + s.table.head.map(h => '<th>' + escAdmin(h) + '</th>').join('') + '</tr>' + s.table.rows.map(row => '<tr>' + row.map(c => '<td>' + escAdmin(String(c)) + '</td>').join('') + '</tr>').join('') + '</table>' : '')).join('');
     }
     function kgReportCsv(r) { const rows = [[r.title, r.from, r.to]]; r.sections.forEach(s => { rows.push([]); rows.push([s.h]); if (s.table) { rows.push(s.table.head); s.table.rows.forEach(x => rows.push(x)); } }); downloadCsv('ripoti-' + r.type + '-' + r.to + '.csv', rows); }
-    // --- sauti ---
-    function kgVoices() { const sel = document.getElementById('kgVoice'); const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; const prefer = vs.filter(v => /^sw/i.test(v.lang)).concat(vs.filter(v => /^en/i.test(v.lang))); sel.innerHTML = '<option value="">Chaguo-msingi ya kifaa</option>' + vs.slice().sort((a, b) => (prefer.includes(b) - prefer.includes(a)) || a.lang.localeCompare(b.lang)).map(v => `<option value="${escAdmin(v.name)}">${escAdmin(v.name)} (${v.lang})</option>`).join(''); const sw = vs.find(v => /^sw/i.test(v.lang)); if (sw && !sel.value) sel.value = sw.name; }
-    function kgSpeakText(text, done) {
-      if (!window.speechSynthesis) { done && done(); return; }
-      speechSynthesis.cancel(); const t = kgPlain(text); if (!t) { done && done(); return; }
-      const parts = t.match(/[^.!?\n]+[.!?]?/g) || [t]; const chunks = []; let cur = ''; parts.forEach(p => { if ((cur + p).length > 180) { if (cur) chunks.push(cur); cur = p; } else cur += p; }); if (cur) chunks.push(cur);
-      const name = document.getElementById('kgVoice').value, vs = speechSynthesis.getVoices(), voice = vs.find(v => v.name === name), rate = +document.getElementById('kgRate').value || 1;
-      kgSpeaking = true; let i = 0;
-      const next = () => { if (i >= chunks.length || !kgSpeaking) { kgSpeaking = false; done && done(); return; } const u = new SpeechSynthesisUtterance(chunks[i++].trim()); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = document.getElementById('kgLang').value; u.rate = rate; u.onend = next; u.onerror = () => { kgSpeaking = false; done && done(); }; speechSynthesis.speak(u); };
+    // --- sauti (V35: sauti halisi ya Kiswahili kutoka server + simu ya moja kwa moja) ---
+    let kaEditId = '', kaList = [];
+    let kgTts = { provider: '', voices: [] }, kgEl = null, kgAbort = null, kgSpeakId = 0, kgCallT0 = 0, kgCallTimer = null, kgNoSwWarned = false, kgMuted = false, kgNetRetry = 0;
+    const KG_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+    function kgNote(msg, color) { const n = document.getElementById('kgVoiceNote'); if (n) { n.style.color = color || '#fde68a'; n.textContent = msg; } }
+    function kgUnlockAudio() {   // simu/browsers zinaruhusu sauti tu baada ya mtumiaji kubonyeza — tunaifungua hapa
+      try { if (!kgEl) { kgEl = new Audio(); kgEl.preload = 'auto'; } kgEl.src = KG_SILENT; const p = kgEl.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+    }
+    function kgVoices() {
+      const sel = document.getElementById('kgVoice'), keep = sel.value || localStorage.getItem('kgVoicePick') || '';
+      const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+      const sw = vs.filter(v => /^sw/i.test(v.lang)), rest = vs.filter(v => !/^sw/i.test(v.lang)).sort((a, b) => a.lang.localeCompare(b.lang));
+      const srv = kgTts.provider ? '<optgroup label="Sauti ya server (Kiswahili halisi)">' + kgTts.voices.map(v => `<option value="srv:${escAdmin(v.id)}">${escAdmin(v.label)}</option>`).join('') + '</optgroup>' : '';
+      sel.innerHTML = '<option value="">' + (kgTts.provider ? 'Otomatiki (sauti ya server)' : 'Otomatiki (sauti ya kifaa)') + '</option>' + srv +
+        '<optgroup label="Sauti za kifaa">' + sw.concat(rest).map(v => `<option value="${escAdmin(v.name)}">${escAdmin(v.name)} (${v.lang})</option>`).join('') + '</optgroup>';
+      if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+    }
+    async function kgTtsStatus() {
+      try { const d = await (await fetch('/api/admin/tts/status', { headers: AH() })).json(); if (d.success) kgTts = d; } catch (e) {}
+      kgVoices();
+      kgNote(kgTts.provider ? '✅ Sauti ya server imewashwa (' + kgTts.provider + ') — agent ataongea Kiswahili halisi.' : '⚠️ Hakuna huduma ya sauti ya server. Agent anatumia sauti ya kifaa (mara nyingi haina Kiswahili, kwa hiyo anasikika vibaya). Weka AZURE_SPEECH_KEY + AZURE_SPEECH_REGION kwenye Render kupata sauti halisi ya Kiswahili.', kgTts.provider ? '#86efac' : '#fde68a');
+    }
+    function kgChunks(t) {
+      const parts = t.match(/[^.!?\n]+[.!?]?/g) || [t], out = []; let cur = '';
+      parts.forEach(p => { if ((cur + p).length > 220 && cur) { out.push(cur.trim()); cur = p; } else cur += p; });
+      if (cur.trim()) out.push(cur.trim()); return out.filter(Boolean);
+    }
+    async function kgFetchAudio(text, voice, signal) {
+      const r = await fetch('/api/admin/tts', { method: 'POST', headers: AH(), body: JSON.stringify({ text, voice }), signal });
+      if (!r.ok) { const e = new Error('tts ' + r.status); e.status = r.status; try { e.detail = (await r.json()).message; } catch (x) {} throw e; }
+      return URL.createObjectURL(await r.blob());
+    }
+    function kgTtsFail(e) {
+      if (e && e.status === 501) kgTts.provider = '';
+      kgNote('⚠️ Sauti ya server imeshindwa' + (e && e.detail ? ': ' + e.detail : '') + ' — natumia sauti ya kifaa.');
+    }
+    function kgPlayServer(chunks, voice, id, finish, fallback) {
+      kgAbort = new AbortController(); const sig = kgAbort.signal; let i = 0, nextP = kgFetchAudio(chunks[0], voice, sig); nextP.catch(() => {});
+      const rate = +document.getElementById('kgRate').value || 1;
+      const step = async () => {
+        if (id !== kgSpeakId) return;
+        if (i >= chunks.length) return finish();
+        let url; try { url = await nextP; } catch (e) { if (id !== kgSpeakId) return; kgTtsFail(e); return fallback(chunks.slice(i)); }
+        const idx = i++; nextP = i < chunks.length ? kgFetchAudio(chunks[i], voice, sig) : null; if (nextP) nextP.catch(() => {});
+        if (!kgEl) kgEl = new Audio();
+        kgEl.onended = () => { URL.revokeObjectURL(url); step(); };
+        kgEl.onerror = () => { URL.revokeObjectURL(url); if (id !== kgSpeakId) return; kgTtsFail(null); fallback(chunks.slice(idx)); };
+        kgEl.src = url; kgEl.playbackRate = rate;
+        const p = kgEl.play(); if (p && p.catch) p.catch(() => { if (id === kgSpeakId) { kgNote('⚠️ Browser imezuia sauti — bonyeza popote kwenye ukurasa kisha jaribu tena.'); fallback(chunks.slice(idx)); } });
+      };
+      step();
+    }
+    function kgBrowserSpeak(chunks, id, finish) {
+      if (!window.speechSynthesis) { finish(); return; }
+      speechSynthesis.cancel();
+      const name = document.getElementById('kgVoice').value, vs = speechSynthesis.getVoices();
+      const voice = vs.find(v => v.name === name) || vs.find(v => /^sw/i.test(v.lang));
+      if (!voice && !kgNoSwWarned) { kgNoSwWarned = true; kgNote('⚠️ Kifaa hiki hakina sauti ya Kiswahili — natumia sauti ya kawaida, matamshi hayatakuwa mazuri. Kwa sauti halisi weka AZURE_SPEECH_KEY + AZURE_SPEECH_REGION kwenye Render.'); }
+      const rate = +document.getElementById('kgRate').value || 1; let i = 0; window.__kgU = [];
+      const next = () => {
+        if (id !== kgSpeakId) return; if (i >= chunks.length) { finish(); return; }
+        const u = new SpeechSynthesisUtterance(chunks[i++]); window.__kgU.push(u);   // rejea inazuia Chrome kuiondoa kabla ya kumaliza
+        if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = document.getElementById('kgLang').value;
+        u.rate = rate; let fired = false, wd;
+        const go = () => { if (fired) return; fired = true; clearTimeout(wd); next(); };
+        u.onend = go; u.onerror = go; wd = setTimeout(go, Math.max(4000, u.text.length * 130 / rate + 2500));
+        speechSynthesis.speak(u);
+      };
       next();
     }
-    function kgStopSpeak() { kgSpeaking = false; if (window.speechSynthesis) speechSynthesis.cancel(); }
+    function kgSpeakText(text, done) {
+      kgStopSpeak(); const t = kgPlain(text); if (!t) { done && done(); return; }
+      const id = ++kgSpeakId; kgSpeaking = true; kgCallState('speaking');
+      const chunks = kgChunks(t), pick = document.getElementById('kgVoice').value;
+      const finish = () => { if (id !== kgSpeakId) return; kgSpeaking = false; done && done(); };
+      const browser = rest => kgBrowserSpeak(rest, id, finish);
+      if (kgTts.provider && (pick === '' || pick.startsWith('srv:'))) kgPlayServer(chunks, pick.replace('srv:', ''), id, finish, browser); else browser(chunks);
+    }
+    function kgStopSpeak() {
+      kgSpeakId++; kgSpeaking = false;
+      try { kgAbort && kgAbort.abort(); } catch (e) {}
+      if (kgEl) { kgEl.onended = null; kgEl.onerror = null; try { kgEl.pause(); } catch (e) {} }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+    }
+    // --- skrini ya simu ---
+    function kgCallEnsure() {
+      let c = document.getElementById('kgCall'); if (c) return c;
+      const st = document.createElement('style'); st.textContent = '#kgCall{position:fixed;inset:0;z-index:960;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 16px;background:radial-gradient(circle at 50% 28%,#2a1566,#070b24 70%);color:#fff;font-family:system-ui,sans-serif;text-align:center}' +
+        '#kgCall .orb{width:150px;height:150px;border-radius:50%;margin:18px auto;background:radial-gradient(circle at 35% 30%,#a78bfa,#4c1bd6 70%);box-shadow:0 0 60px rgba(124,92,255,.6);transition:.3s}' +
+        '#kgCall.listening .orb{background:radial-gradient(circle at 35% 30%,#86efac,#15803d 70%);box-shadow:0 0 70px rgba(34,197,94,.65);animation:kgPulse 1.4s ease-in-out infinite}' +
+        '#kgCall.thinking .orb{animation:kgSpin 1.2s linear infinite;border-radius:42%}' +
+        '#kgCall.speaking .orb{background:radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 70%);box-shadow:0 0 80px rgba(59,130,246,.7);animation:kgPulse .7s ease-in-out infinite}' +
+        '#kgCall.muted .orb{filter:grayscale(1) brightness(.6);animation:none}' +
+        '@keyframes kgPulse{50%{transform:scale(1.13)}}@keyframes kgSpin{to{transform:rotate(360deg)}}' +
+        '#kgCall .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}#kgCall .btns button{min-width:84px;height:62px;border-radius:18px;border:0;color:#fff;font:700 13px system-ui;cursor:pointer;background:#1b2766}#kgCall .btns .end{background:#dc2626}' +
+        '#kgCall .tx{min-height:46px;max-width:560px;color:#c9d4f5;font-size:15px;line-height:1.5}#kgCall .rp{max-width:560px;max-height:120px;overflow:auto;color:#9db0da;font-size:13px;line-height:1.5}';
+      document.head.appendChild(st);
+      c = document.createElement('div'); c.id = 'kgCall'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Simu na Kelvin');
+      c.innerHTML = '<div><div style="font-weight:800;font-size:18px">🤵 Kelvin Gaming Agent</div><div id="kgCallTime" style="color:#9db0da;font-size:13px">00:00</div></div>' +
+        '<div style="width:100%"><div class="orb"></div><div id="kgCallSt" style="font-weight:700;font-size:17px;margin-bottom:8px">Inaunganisha…</div><div class="tx" id="kgCallTx"></div><div class="rp" id="kgCallRp"></div></div>' +
+        '<div><div class="btns"><button type="button" id="kgCallMute">🎙️<br>Nyamazisha mic</button><button type="button" id="kgCallSkip">⏭️<br>Mkatishe</button><button type="button" class="end" id="kgCallEnd">📞<br>Maliza</button></div><div style="color:#6f82c0;font-size:12px;margin-top:10px">Tumia earphones ili asijisikie mwenyewe • sema "acha" kumaliza</div></div>';
+      document.body.appendChild(c);
+      document.getElementById('kgCallEnd').onclick = () => { kgLiveStop(); };
+      document.getElementById('kgCallSkip').onclick = () => { if (kgSpeaking) { kgStopSpeak(); kgLiveLoop(); } };
+      document.getElementById('kgCallMute').onclick = e => { kgMuted = !kgMuted; e.currentTarget.innerHTML = kgMuted ? '🔇<br>Mic imezimwa' : '🎙️<br>Nyamazisha mic'; if (kgMuted) { try { kgRec && kgRec.abort(); } catch (x) {} kgCallState('muted'); } else if (!kgSpeaking && !kgBusy) kgLiveLoop(); };
+      return c;
+    }
+    function kgCallState(s, txt) {
+      const c = document.getElementById('kgCall'); if (!c) return;
+      c.className = s === 'idle' ? '' : s;
+      const label = { listening: '🎙️ Nakusikiliza… sema sasa', thinking: '💭 Anafikiria…', speaking: '🔊 Anaongea…', muted: '🔇 Mic imezimwa', idle: '' }[s] || '';
+      document.getElementById('kgCallSt').textContent = txt || label;
+    }
+    function kgCallOpen() { const c = kgCallEnsure(); c.style.display = 'flex'; kgCallT0 = Date.now(); document.getElementById('kgCallTx').textContent = ''; document.getElementById('kgCallRp').textContent = ''; clearInterval(kgCallTimer); kgCallTimer = setInterval(() => { const s = Math.floor((Date.now() - kgCallT0) / 1000); document.getElementById('kgCallTime').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000); }
+    function kgCallClose() { clearInterval(kgCallTimer); const c = document.getElementById('kgCall'); if (c) c.style.display = 'none'; }
+    // --- kusikiliza ---
     function kgListen(onText) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { kgSay('ai', '⚠️ Browser hii haiwezi kusikiliza sauti. Tumia Chrome au Edge (kwenye kompyuta au Android).'); kgLiveStop(); return; }
+      if (!SR) { kgSay('ai', '⚠️ Browser hii haiwezi kusikiliza sauti. Tumia Chrome au Edge (kompyuta au Android). iPhone/Safari haisaidii vizuri.'); kgLiveStop(); return; }
+      if (kgMuted) { kgCallState('muted'); return; }
       if (kgRec) { try { kgRec.abort(); } catch (e) {} }
       const r = kgRec = new SR(); r.lang = document.getElementById('kgLang').value; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-      const mic = document.getElementById('kgMic'), bar = document.getElementById('kgLiveBar'); let finalText = '', gotAny = false;
-      r.onstart = () => { mic.textContent = '⏺️'; if (kgLive) { bar.style.display = ''; bar.textContent = '🎙️ Nakusikiliza… sema sasa (sema "acha" kumaliza)'; } };
-      r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; } gotAny = true; document.getElementById('kgIn').value = (finalText + interim).trim(); };
-      r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { kgSay('ai', '⚠️ Ruhusa ya kipaza sauti imekataliwa. Ruhusu mic kwenye browser kisha jaribu tena.'); kgLiveStop(); } else if (e.error === 'language-not-supported') { kgSay('ai', '⚠️ Lugha hii haipatikani kwenye kifaa chako. Chagua English au Kiswahili (KE) kwenye mipangilio ya sauti.'); kgLiveStop(); } };
-      r.onend = () => { mic.textContent = '🎙️'; const t = finalText.trim() || (gotAny ? document.getElementById('kgIn').value.trim() : ''); if (t) onText(t); else if (kgLive && !kgBusy && !kgSpeaking) setTimeout(() => kgListen(onText), 400); };
+      const mic = document.getElementById('kgMic'); let finalText = '', gotAny = false, restartMs = 350;
+      r.onstart = () => { mic.textContent = '⏺️'; if (kgLive) { kgCallState('listening'); kgNetRetry = 0; } };
+      r.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += t; else interim += t; } gotAny = true; const all = (finalText + interim).trim(); document.getElementById('kgIn').value = all; const tx = document.getElementById('kgCallTx'); if (tx && kgLive) tx.textContent = '🗣️ ' + all; };
+      r.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { kgSay('ai', '⚠️ Ruhusa ya kipaza sauti imekataliwa. Bonyeza kufuli 🔒 kwenye bar ya anwani, ruhusu Microphone, kisha jaribu tena.'); kgLiveStop(); }
+        else if (e.error === 'language-not-supported') { const sel = document.getElementById('kgLang'), next = ['sw-KE', 'en-US'].find(l => l !== sel.value && [...sel.options].some(o => o.value === l)); if (next) { sel.value = next; kgSay('ai', '⚠️ Lugha hiyo haipatikani kwenye kifaa chako — nimebadilisha kuwa ' + next + '.'); restartMs = 200; } else { kgLiveStop(); } }
+        else if (e.error === 'network') { kgNetRetry++; restartMs = 1500; if (kgNetRetry > 3) { kgSay('ai', '⚠️ Kusikiliza kumeshindwa (mtandao). Angalia intaneti kisha bonyeza Ongea Live tena.'); kgLiveStop(); } }
+      };
+      r.onend = () => { mic.textContent = '🎙️'; const t = finalText.trim() || (gotAny ? document.getElementById('kgIn').value.trim() : ''); if (t) onText(t); else if (kgLive && !kgBusy && !kgSpeaking && !kgMuted) setTimeout(() => { if (kgLive && !kgBusy && !kgSpeaking) kgListen(onText); }, restartMs); };
       try { r.start(); } catch (e) {}
     }
-    function kgLiveStop() { kgLive = false; kgStopSpeak(); try { kgRec && kgRec.abort(); } catch (e) {} document.getElementById('kgLive').textContent = '🔴 Ongea Live'; document.getElementById('kgLiveBar').style.display = 'none'; document.getElementById('kgMic').textContent = '🎙️'; }
-    function kgLiveLoop() { if (!kgLive) return; kgListen(t => { if (/^(acha|stop|maliza|kwaheri)\b/i.test(t.trim())) { kgLiveStop(); kgSay('ai', 'Sawa Boss, nimemaliza mazungumzo ya sauti. 👋'); return; } document.getElementById('kgIn').value = ''; kgAsk(t, true); }); }
+    function kgLiveStop() { kgLive = false; kgMuted = false; kgStopSpeak(); try { kgRec && kgRec.abort(); } catch (e) {} kgCallClose(); const b = document.getElementById('kgLive'); b.textContent = '🔴 Ongea Live'; document.getElementById('kgLiveBar').style.display = 'none'; document.getElementById('kgMic').textContent = '🎙️'; }
+    function kgLiveLoop() { if (!kgLive) return; setTimeout(() => { if (!kgLive || kgBusy || kgSpeaking) return; kgListen(t => { if (/^(acha|stop|maliza|kwaheri)\b/i.test(t.trim())) { kgSpeakText('Sawa Boss, tutaongea baadaye. Kwaheri.', () => kgLiveStop()); kgSay('ai', 'Sawa Boss, nimemaliza mazungumzo ya sauti. 👋'); return; } document.getElementById('kgIn').value = ''; kgAsk(t, true); }); }, 250); }
     // --- chat ---
     async function kgAsk(text, viaVoice) {
       text = (text || '').trim(); const hasImg = document.querySelectorAll('.zpu-chip').length > 0; if (!text && !hasImg || kgBusy) return;
       document.getElementById('kgIn').value = ''; kgStopSpeak(); kgBusy = true; kgSay('me', text || '📷 (picha)');
       const wait = kgSay('ai', '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>'); wait.innerHTML = '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>';
-      if (kgLive) { const bar = document.getElementById('kgLiveBar'); bar.style.display = ''; bar.textContent = '💭 Kelvin anafikiria…'; }
+      if (kgLive) { kgCallState('thinking'); const rp = document.getElementById('kgCallRp'); if (rp) rp.textContent = ''; }
       let reply = '';
       try {
-        const d = await (await fetch('/api/admin/kelvin/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ message: text, ai: kgAiNow === 'kelvin' ? '' : kgAiNow }) })).json();
+        const d = await (await fetch('/api/admin/kelvin/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ message: text, ai: kgAiNow === 'kelvin' ? '' : kgAiNow, voice: !!(viaVoice || kgLive) }) })).json();
         reply = d.reply || d.error || 'Hitilafu'; wait.innerHTML = ctrFmt(reply) + (d.delegated && d.delegated.length ? '<div style="color:#a78bfa;font-size:12px;margin-top:6px">🧠 Alishauriana na: ' + d.delegated.map(escAdmin).join(', ') + '</div>' : '') + '<div style="margin-top:6px"><button class="btn-secondary" type="button" data-kgdoc="1" style="font-size:12px;padding:3px 8px">📄 Word</button> <button class="btn-secondary" type="button" data-kgsay="1" style="font-size:12px;padding:3px 8px">🔊 Soma</button></div>';
         wait.dataset.text = reply;
         (d.actions || []).forEach(a => { const box = document.createElement('div'); box.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px dashed #7c5cff;border-radius:10px;background:#0d1740'; box.innerHTML = `<div style="margin-bottom:6px">${escAdmin(a.text)}</div><button class="btn-primary" type="button">✅ Tekeleza</button> <button class="btn-secondary" type="button">✖ Acha</button> <span class="pay-status"></span>`; const [ok, no] = box.querySelectorAll('button'), st = box.querySelector('span'); ok.onclick = async () => { ok.disabled = no.disabled = true; const r = await (await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: '{}' })).json(); st.style.color = r.success ? '#2be879' : '#ff6b8a'; st.textContent = r.success ? '✅ ' + r.message : '❌ ' + (r.error || 'Imeshindwa'); if (r.success) { loadProducts(); kgHealth(); } }; no.onclick = async () => { ok.disabled = no.disabled = true; await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: JSON.stringify({ cancel: true }) }); st.textContent = 'Imeachwa.'; }; wait.appendChild(box); });
       } catch (e) { reply = 'Hitilafu ya mtandao. Jaribu tena.'; wait.textContent = reply; }
       kgBusy = false; document.getElementById('kgLog').scrollTop = 1e9;
-      if (viaVoice || document.getElementById('kgSpeak').checked || kgLive) { const bar = document.getElementById('kgLiveBar'); if (kgLive) { bar.style.display = ''; bar.textContent = '🔊 Kelvin anaongea…'; } kgSpeakText(reply, () => { if (kgLive) kgLiveLoop(); }); } else if (kgLive) kgLiveLoop();
+      if (kgLive) { const rp = document.getElementById('kgCallRp'); if (rp) rp.textContent = kgPlain(reply).slice(0, 400); }
+      if (viaVoice || document.getElementById('kgSpeak').checked || kgLive) { kgSpeakText(reply, () => { if (kgLive) kgLiveLoop(); }); } else if (kgLive) kgLiveLoop();
     }
     async function kgHealth() {
       const box = document.getElementById('kgHealth'); box.innerHTML = '<small style="color:#8f8faa">Inakagua…</small>';
@@ -2441,10 +2577,10 @@
     }
     async function kgAis() {
       const d = await (await fetch('/api/admin/kelvin/ais', { headers: AH() })).json(); if (!d.success) return;
-      const sel = document.getElementById('kgAi'); sel.innerHTML = '<option value="kelvin">🤵 Kelvin Gaming Agent</option>' + d.custom.filter(a => a.enabled).map(a => `<option value="${a.id}">${escAdmin(a.icon)} ${escAdmin(a.name)}</option>`).join(''); sel.value = kgAiNow;
+      kaList = d.custom; const sel = document.getElementById('kgAi'); sel.innerHTML = '<option value="kelvin">🤵 Kelvin Gaming Agent</option>' + d.custom.filter(a => a.enabled).map(a => `<option value="${a.id}">${escAdmin(a.icon)} ${escAdmin(a.name)}</option>`).join(''); sel.value = kgAiNow;
       const pv = document.getElementById('kaProvider'); if (pv.options.length < 2) d.providers.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; pv.appendChild(o); });
       document.getElementById('kgAis').innerHTML = d.builtin.map(b => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #14205a;font-size:13px"><span>${escAdmin(b.name)}</span><small style="color:#8f8faa">imeunganishwa</small></div>`).join('') +
-        d.custom.map(a => `<div style="padding:6px 0;border-bottom:1px solid #14205a;font-size:13px"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${escAdmin(a.icon)} ${escAdmin(a.name)}</b><span style="display:flex;gap:4px"><button class="btn-vote" data-kat="${a.id}" type="button">🧪</button><button class="btn-vote" data-kaon="${a.id}" data-on="${a.enabled ? 0 : 1}" type="button">${a.enabled ? '⏸' : '▶'}</button><button class="btn-remove" data-kadel="${a.id}" type="button">🗑️</button></span></div><small style="color:#8f8faa">${a.baseUrl ? 'AI ya nje: ' + escAdmin(a.model || '') : 'provider: ' + escAdmin(a.provider)}${a.enabled ? '' : ' • imezimwa'}</small><div class="pay-status" data-kares="${a.id}"></div></div>`).join('') || '';
+        d.custom.map(a => `<div style="padding:6px 0;border-bottom:1px solid #14205a;font-size:13px"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${escAdmin(a.icon)} ${escAdmin(a.name)}</b><span style="display:flex;gap:4px"><button class="btn-vote" data-kaedit="${a.id}" type="button" title="Badilisha key/model">✏️</button><button class="btn-vote" data-kat="${a.id}" type="button" title="Jaribu">🧪</button><button class="btn-vote" data-kaon="${a.id}" data-on="${a.enabled ? 0 : 1}" type="button">${a.enabled ? '⏸' : '▶'}</button><button class="btn-remove" data-kadel="${a.id}" type="button">🗑️</button></span></div><small style="color:#8f8faa">${a.baseUrl ? 'AI ya nje: ' + escAdmin(a.model || '') + ' • key ' + escAdmin(a.keyHint || '') : 'provider: ' + escAdmin(a.provider)}${a.enabled ? '' : ' • imezimwa'}</small><div class="pay-status" data-kares="${a.id}"></div></div>`).join('') || '';
     }
     async function kgLoadHistory() {
       document.getElementById('kgLog').innerHTML = '';
@@ -2455,6 +2591,9 @@
       if (kgReady) return; kgReady = true;
       kgAis(); kgLoadHistory();
       if (window.speechSynthesis) { kgVoices(); speechSynthesis.onvoiceschanged = kgVoices; }
+      kgTtsStatus();
+      document.getElementById('kgVoice').addEventListener('change', e => localStorage.setItem('kgVoicePick', e.target.value));
+      document.getElementById('kgVoiceTest').addEventListener('click', () => { kgUnlockAudio(); kgSpeakText('Habari Boss! Hii ndiyo sauti yangu. Je, inasikika vizuri?'); });
       document.getElementById('kgSpeak').checked = localStorage.getItem('kgSpeak') === '1';
       document.getElementById('kgSpeak').addEventListener('change', e => localStorage.setItem('kgSpeak', e.target.checked ? '1' : '0'));
       const quick = ['Kagua website yote', 'Nini kinahitaji umakini wangu leo?', 'Muhtasari wa mauzo ya wiki', 'Games gani ziuzwe zaidi?', 'Nipe mpango wa kuongeza mauzo'];
@@ -2465,7 +2604,7 @@
       document.getElementById('kgAi').addEventListener('change', e => { kgAiNow = e.target.value; kgLoadHistory(); });
       document.getElementById('kgClear').addEventListener('click', async () => { if (!confirm('Futa kumbukumbu ya mazungumzo haya?')) return; await fetch('/api/admin/kelvin/history?ai=' + (kgAiNow === 'kelvin' ? '' : kgAiNow), { method: 'DELETE', headers: AH() }); kgLoadHistory(); });
       document.getElementById('kgMic').addEventListener('click', () => { if (kgRec && document.getElementById('kgMic').textContent === '⏺️') { try { kgRec.stop(); } catch (e) {} return; } kgStopSpeak(); kgListen(t => kgAsk(t, true)); });
-      document.getElementById('kgLive').addEventListener('click', () => { if (kgLive) { kgLiveStop(); return; } kgLive = true; document.getElementById('kgLive').textContent = '⏹️ Maliza Live'; kgStopSpeak(); kgLiveLoop(); });
+      document.getElementById('kgLive').addEventListener('click', () => { if (kgLive) { kgLiveStop(); return; } kgUnlockAudio(); kgLive = true; kgMuted = false; document.getElementById('kgLive').textContent = '⏹️ Maliza Live'; kgStopSpeak(); kgCallOpen(); kgCallState('speaking', '📞 Inaunganisha…'); kgSpeakText('Habari Boss, nakusikia. Niambie.', () => kgLiveLoop()); });
       document.getElementById('kgLog').addEventListener('click', e => { const m = e.target.closest('[data-kgdoc]'), s = e.target.closest('[data-kgsay]'); const msg = (m || s) && e.target.closest('div[data-text]'); if (!msg) return; if (m) kgDownload('kelvin-' + new Date().toISOString().slice(0, 10) + '.doc', kgDoc('Kelvin Gaming Agent', '<h1>Kelvin Gaming Agent</h1><p class="m">' + new Date().toLocaleString() + '</p><div class="s">' + escAdmin(msg.dataset.text) + '</div>')); if (s) kgSpeakText(msg.dataset.text); });
       document.getElementById('kgHealthBtn').addEventListener('click', kgHealth);
       document.getElementById('kgRepGo').addEventListener('click', async () => {
@@ -2484,11 +2623,40 @@
         if (on) { await fetch('/api/admin/kelvin/ais/' + on.dataset.kaon, { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: on.dataset.on === '1' }) }); kgAis(); }
         if (del && confirm('Futa AI hii?')) { await fetch('/api/admin/kelvin/ais/' + del.dataset.kadel, { method: 'DELETE', headers: AH() }); if (kgAiNow === del.dataset.kadel) kgAiNow = 'kelvin'; kgAis(); }
       });
-      document.getElementById('kaAdd').addEventListener('click', async () => {
-        const m = document.getElementById('kaMsg'); const r = await (await fetch('/api/admin/kelvin/ais', { method: 'POST', headers: AH(), body: JSON.stringify({ name: document.getElementById('kaName').value, icon: document.getElementById('kaIcon').value, prompt: document.getElementById('kaPrompt').value, provider: document.getElementById('kaProvider').value, baseUrl: document.getElementById('kaBase').value, model: document.getElementById('kaModel').value, apiKey: document.getElementById('kaKey').value }) })).json();
-        m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ AI imeongezwa' : '❌ ' + (r.error || 'Hitilafu');
-        if (r.success) { ['kaName', 'kaIcon', 'kaPrompt', 'kaBase', 'kaModel', 'kaKey'].forEach(i => document.getElementById(i).value = ''); kgAis(); }
+      // ---- Fomu ya AI: presets, key, model, vigezo, jaribio, kubadilisha ----
+      const KA_PRESETS = { openai: ['https://api.openai.com/v1', ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini']], groq: ['https://api.groq.com/openai/v1', ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']], gemini: ['https://generativelanguage.googleapis.com/v1beta/openai', ['gemini-2.0-flash', 'gemini-1.5-flash']], openrouter: ['https://openrouter.ai/api/v1', ['meta-llama/llama-3.3-70b-instruct', 'openai/gpt-4o-mini']], deepseek: ['https://api.deepseek.com/v1', ['deepseek-chat']], mistral: ['https://api.mistral.ai/v1', ['mistral-small-latest', 'mistral-large-latest']], together: ['https://api.together.xyz/v1', ['meta-llama/Llama-3.3-70B-Instruct-Turbo']] };
+      const kaPresetOf = base => Object.keys(KA_PRESETS).find(k => KA_PRESETS[k][0] === base) || (base ? 'custom' : '');
+      function kaShowPreset() {
+        const p = document.getElementById('kaPreset').value, ext = document.getElementById('kaExt'), pv = document.getElementById('kaProvider');
+        ext.style.display = p ? 'grid' : 'none'; pv.style.display = p ? 'none' : '';
+        if (KA_PRESETS[p]) { if (!document.getElementById('kaBase').value || Object.values(KA_PRESETS).some(x => x[0] === document.getElementById('kaBase').value)) document.getElementById('kaBase').value = KA_PRESETS[p][0]; document.getElementById('kaModels').innerHTML = KA_PRESETS[p][1].map(m => `<option value="${m}">`).join(''); if (!document.getElementById('kaModel').value) document.getElementById('kaModel').value = KA_PRESETS[p][1][0]; }
+      }
+      function kaReset() { kaEditId = ''; ['kaName', 'kaIcon', 'kaPrompt', 'kaBase', 'kaModel', 'kaKey', 'kaExtra'].forEach(i => document.getElementById(i).value = ''); document.getElementById('kaPreset').value = ''; document.getElementById('kaKey').placeholder = 'Bandika API key hapa'; document.getElementById('kaAdd').textContent = '✅ Ongeza AI'; document.getElementById('kaCancel').style.display = 'none'; document.getElementById('kaSummary').textContent = '➕ Ongeza AI mpya'; document.getElementById('kaProbeMsg').textContent = ''; kaShowPreset(); }
+      document.getElementById('kaPreset').addEventListener('change', () => { document.getElementById('kaBase').value = ''; document.getElementById('kaModel').value = ''; kaShowPreset(); });
+      document.getElementById('kaEye').addEventListener('click', () => { const k = document.getElementById('kaKey'); k.type = k.type === 'password' ? 'text' : 'password'; });
+      document.getElementById('kaCancel').addEventListener('click', kaReset);
+      document.getElementById('kaProbe').addEventListener('click', async e => {
+        const m = document.getElementById('kaProbeMsg'); e.target.disabled = true; m.style.color = '#9db0da'; m.textContent = '⏳ Inajaribu…';
+        try { const r = await (await fetch('/api/admin/kelvin/ais/probe', { method: 'POST', headers: AH(), body: JSON.stringify({ id: kaEditId, baseUrl: document.getElementById('kaBase').value, model: document.getElementById('kaModel').value, apiKey: document.getElementById('kaKey').value, extra: document.getElementById('kaExtra').value }) })).json(); m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Inafanya kazi (' + r.ms + ' ms) — jibu: "' + (r.reply || '') + '"' : '❌ ' + (r.error || 'Imeshindwa'); } catch (x) { m.style.color = '#ff6b8a'; m.textContent = '❌ Hitilafu ya mtandao'; }
+        e.target.disabled = false;
       });
+      document.getElementById('kgAis').addEventListener('click', e => {
+        const ed = e.target.closest('[data-kaedit]'); if (!ed) return; const a = kaList.find(x => x.id === ed.dataset.kaedit); if (!a) return;
+        kaEditId = a.id; document.getElementById('kaDetails').open = true; document.getElementById('kaSummary').textContent = '✏️ Unabadilisha: ' + a.name;
+        document.getElementById('kaIcon').value = a.icon || ''; document.getElementById('kaName').value = a.name; document.getElementById('kaPrompt').value = a.prompt;
+        document.getElementById('kaPreset').value = kaPresetOf(a.baseUrl); document.getElementById('kaProvider').value = a.provider || 'auto';
+        document.getElementById('kaBase').value = a.baseUrl || ''; document.getElementById('kaModel').value = a.model || ''; document.getElementById('kaKey').value = '';
+        document.getElementById('kaKey').placeholder = a.hasKey ? 'Key imehifadhiwa (' + a.keyHint + ') — acha tupu kuiacha vilevile' : 'Bandika API key hapa'; document.getElementById('kaExtra').value = a.extra || '';
+        document.getElementById('kaAdd').textContent = '💾 Hifadhi mabadiliko'; document.getElementById('kaCancel').style.display = ''; kaShowPreset(); document.getElementById('kaDetails').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      document.getElementById('kaAdd').addEventListener('click', async () => {
+        const m = document.getElementById('kaMsg'), ext = !!document.getElementById('kaPreset').value;
+        const body = { name: document.getElementById('kaName').value, icon: document.getElementById('kaIcon').value, prompt: document.getElementById('kaPrompt').value, provider: ext ? 'auto' : document.getElementById('kaProvider').value, baseUrl: ext ? document.getElementById('kaBase').value : '', model: ext ? document.getElementById('kaModel').value : '', apiKey: ext ? document.getElementById('kaKey').value : '', extra: ext ? document.getElementById('kaExtra').value : '' };
+        const r = await (await fetch('/api/admin/kelvin/ais' + (kaEditId ? '/' + kaEditId : ''), { method: kaEditId ? 'PUT' : 'POST', headers: AH(), body: JSON.stringify(body) })).json();
+        m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? (kaEditId ? '✅ Imehifadhiwa' : '✅ AI imeongezwa') : '❌ ' + (r.error || 'Hitilafu');
+        if (r.success) { kaReset(); kgAis(); }
+      });
+      kaShowPreset();
     }
 
 

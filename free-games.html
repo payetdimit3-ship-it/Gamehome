@@ -84,7 +84,9 @@
     var pl=ZP.platformOf(p.platform), links=ZP.linksOf(p);
     var img=p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':'';
     var linkHtml='';
-    if (p.adGated){
+    if (p.loginRequired){
+      linkHtml='<a class="fg-dl" href="'+ZP.loginUrl('free-games.html')+'">🔐 Jisajili / Ingia ili kupakua'+(p.linkCount>1?' ('+p.linkCount+' links)':'')+'</a><small style="display:block;text-align:center;color:#9db0da;margin-top:6px">Kujisajili ni bure na kunachukua dakika 1.</small>';
+    } else if (p.adGated){
       linkHtml=ZP.unlockButton(p);
     } else if (links.length){
       var rest=links.slice(1);
