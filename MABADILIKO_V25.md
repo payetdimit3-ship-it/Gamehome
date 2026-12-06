@@ -37,3 +37,30 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 
 ## V31 — Wageni (Live)
 - Admin → 👀 Wageni (Live): nani yupo sasa (jina kwa waliojiandikisha, "Mgeni #XXXX" kwa wengine), ukurasa anaotazama, kifaa, nchi, muda, kurasa; waliokuwepo dakika 30 zilizopita; historia ya vipindi; grafu ya saa; kurasa maarufu; siku 7. Inajisasisha kila sekunde 10. Wewe na staff hamhesabiwi; bots wanachujwa.
+
+## V32 — Kupakua kunahitaji kujisajili
+- Links za games za bure hazitolewi tena kwa wageni: server inazificha hadi mtu aingie. Mgeni anaona "🔐 Jisajili / Ingia ili kupakua" (anarudi kwenye game baada ya kuingia). Pia `/api/ads/start` inakataa wasioingia.
+- Admin → Products: swichi ya "Lazima ajisajili ili kupakua" (imewashwa chaguo-msingi).
+- Marekebisho: `zp-catalog.js` sasa inatuma token ya mteja kwenye `/api/products` na inapitisha `adGated/loginRequired`.
+
+## V33 — Historia ya Wageni (muda mrefu)
+- Admin → Wageni (Live) → "📚 Historia / Ripoti": chagua kipindi (Leo, Jana, Siku 7/30/90, Mwaka, Zote au tarehe zako) uone wageni, kurasa, wapya vs wanaorudi, walioingia akaunti, siku bora, saa yenye shughuli, kurasa maarufu, vifaa, nchi na wateja wanaorudi mara nyingi. Tafuta vipindi vya zamani (jina/email/ukurasa/nchi) na upakue CSV.
+- Takwimu za siku zinahifadhiwa hadi siku 800; vipindi 4,000 vya karibuni. Siku zinahesabiwa kwa saa za Tanzania. Faili: `visitors_history.json` (huandikwa kila dakika 15).
+
+## V34 — Kelvin Gaming Agent
+- Admin → 🤵 Kelvin Gaming Agent: msimamizi mkuu. Anajua mauzo (leo/7/30 siku, bidhaa, wateja, njia za malipo), wageni, bidhaa, matangazo, AI, malipo yaliyokwama, usalama na hitilafu za server; anaeleza kipi SAWA na kipi HAKIKO SAWA (alama ya afya + hatua ya kurekebisha).
+- Sauti: bonyeza 🎙️ kuongea, au 🔴 Ongea Live (mazungumzo ya sauti yanayoendelea; sema "acha" kumaliza); majibu yanasomwa kwa sauti. Picha: 📎.
+- Ripoti: Kamili/Mauzo/Afya/Bidhaa kwa kipindi chochote → pakua Word (.doc), PDF (print), CSV. Kila jibu la Kelvin pia linaweza kupakuliwa kama Word.
+- AI Zangu: AI zote za AI Center zinatumika; ongeza AI mpya (jina, kazi, provider au AI ya nje ya OpenAI-compatible yenye key). Kelvin anaweza kuwauliza AI hizi na kutumia majibu yao.
+- Vitendo (kuongeza game, punguzo, habari, notification, kuendesha agent) vinasubiri idhini yako.
+
+## V35 — Sauti ya Kelvin + Upakuaji bila kujisajili
+- Kelvin anaongea kwa sauti halisi: server inatengeneza sauti (Azure Speech sw-TZ Daudi/Rehema, au Google Gemini-TTS sw-KE, au OpenAI) — weka `AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` kwenye Render. Bila key, anatumia sauti ya browser (mara nyingi haina Kiswahili) na ukurasa unakuonya.
+- "Ongea Live" sasa ni skrini ya simu: orb yenye hali (inasikiliza / anafikiria / anaongea), muda wa simu, 🔇 zima mic, ⏭️ mkatishe, 📞 maliza; sema "acha" kumaliza. Majibu ya sauti ni mafupi na ya mazungumzo.
+- Marekebisho: sauti ya simu inafunguliwa kwa kubonyeza (simu zinazuia vinginevyo), vipande vya sauti vinapakuliwa mbele, kinga dhidi ya Chrome kukata sauti, kurudia kusikiliza mtandao ukikatika, na kubadili lugha ya kusikiliza isipopatikana.
+- Upakuaji wa games za bure **hauhitaji tena kujisajili** (kama mwanzo). Swichi bado ipo: Admin → Products → "Lazima ajisajili…" (imezimwa).
+
+## V36 — Fomu ya "Ongeza AI" (key na value)
+- Kelvin Gaming Agent → AI Zangu → Ongeza AI: chagua mtoa huduma (OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Mistral, Together au nyingine) — link na model vinajazwa; weka **API key** (kitufe cha 👁️), **model**, na **vigezo vya ziada** `jina = thamani` (temperature, max_tokens, header.Jina…).
+- 🧪 **Jaribu muunganisho** kabla ya kuhifadhi; kitufe cha ✏️ kubadilisha key/model baadaye (key haionyeshwi, tarakimu 4 za mwisho tu).
+- Marekebisho: jaribio la AI ya nje sasa ni la kweli (zamani lilionekana kufanya kazi hata key ikiwa mbaya, kwa kuwa lilirudi kwenye AI za website).
