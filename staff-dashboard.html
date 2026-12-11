@@ -106,6 +106,7 @@
       <button class="tab-btn" data-tab="kelvin">🤵 Kelvin Gaming Agent</button>
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
       <button class="tab-btn" data-tab="visitors">👀 Wageni (Live)</button>
+      <button class="tab-btn" data-tab="storage">📁 Faili</button>
       <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
       <button class="tab-btn" data-tab="team">👥 Timu</button>
       <button class="tab-btn" data-tab="guides">🎓 Mafunzo</button>
@@ -681,6 +682,26 @@
             <div id="kgRepOut"></div>
           </div>
           <div class="admin-form" style="margin:0">
+            <h3 style="margin:0 0 6px">🧩 Skills za Agent</h3>
+            <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Skill ni kifurushi cha maelekezo ambacho agent anakitumia <b>kiotomatiki</b> swali likilingana (mfano swali la "tangazo" linaamsha skill ya Matangazo). Washa/zima, ongeza yako, au <b>leta skill</b> kwa kubandika maandishi ya SKILL.md.</p>
+            <div id="kgSkills" style="display:grid;gap:6px"></div>
+            <details style="margin-top:10px"><summary style="cursor:pointer;color:#7dd3fc">➕ Ongeza skill yako</summary>
+              <div style="display:grid;gap:8px;margin-top:8px">
+                <div style="display:flex;gap:6px"><input type="text" id="skIcon" maxlength="4" placeholder="🧩" style="width:60px"><input type="text" id="skName" maxlength="60" placeholder="Jina la skill" style="flex:1"></div>
+                <input type="text" id="skDesc" maxlength="200" placeholder="Maelezo mafupi (inafanya nini)">
+                <input type="text" id="skTrig" placeholder="Maneno yanayoiamsha, yatenganishe kwa koma: tangazo, instagram, caption">
+                <textarea id="skIns" rows="5" maxlength="6000" placeholder="Maelekezo kwa agent: afanye nini, kwa mpangilio gani, aepuke nini…"></textarea>
+                <div style="display:flex;gap:8px;align-items:center"><button class="btn-primary" id="skAdd" type="button">✅ Ongeza skill</button><span id="skMsg" class="pay-status"></span></div>
+              </div>
+            </details>
+            <details style="margin-top:8px"><summary style="cursor:pointer;color:#7dd3fc">📥 Leta skill (bandika SKILL.md)</summary>
+              <div style="display:grid;gap:8px;margin-top:8px">
+                <textarea id="skImp" rows="6" placeholder="Bandika maandishi yote ya SKILL.md hapa (yenye --- name: ... description: ... ---). Skills zilizoandikwa kwa mazingira mengine hutumika kwa maandishi tu — hazipati zana zake."></textarea>
+                <div style="display:flex;gap:8px;align-items:center"><button class="btn-secondary" id="skImpGo" type="button">📥 Leta</button><span id="skImpMsg" class="pay-status"></span></div>
+              </div>
+            </details>
+          </div>
+          <div class="admin-form" style="margin:0">
             <h3 style="margin:0 0 8px">🧠 AI Zangu (timu ya Kelvin)</h3>
             <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Kelvin anaweza kuwauliza AI hizi anapohitaji ushauri. Ongeza AI mpya hapa chini — kwa kazi yoyote (mhasibu, mtafsiri, mtaalamu wa masoko…).</p>
             <div id="kgAis"></div>
@@ -721,6 +742,19 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- ═════════ 📁 FAILI (SUPABASE STORAGE) ═════════ -->
+    <div class="tab-content" id="tab-storage" style="display:none;">
+      <h2>📁 Faili — Upload kwenda Supabase</h2>
+      <p style="color:#8f8faa">Pakia games (zip/apk/iso), picha, video au faili yoyote. Faili zinaenda <b>moja kwa moja Supabase</b> (si kupitia server), kisha unapata link ya kuweka kwenye bidhaa, habari au tangazo.</p>
+      <div id="stStatus" class="admin-form" style="margin-bottom:12px"></div>
+      <div class="admin-form" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><label>Folda <select id="stFolder" style="width:auto"></select></label><button class="btn-primary" id="stPick" type="button">📤 Chagua faili</button><input type="file" id="stFile" multiple style="display:none"></div>
+        <div id="stDrop" style="border:2px dashed #4a37c2;border-radius:18px;padding:26px;text-align:center;color:#a59fd0;transition:.2s">Buruta faili hapa au bonyeza "Chagua faili"</div>
+        <div id="stQueue" style="display:grid;gap:8px;margin-top:10px"></div>
+      </div>
+      <div class="admin-form"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Faili zilizopo</h3><input type="search" id="stFilter" placeholder="Tafuta jina…" style="max-width:240px"></div><div id="stList" class="admin-list" style="margin-top:10px"><p style="color:#8f8faa">Inapakia…</p></div></div>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -862,7 +896,7 @@
     let staffPerms = ['products', 'requests'];
     function applyStaffRestrictions() {
       const TABMAP = { products: 'products', requests: 'requests', news: 'news', tv: 'tvchannels' };
-      const allowed = staffPerms.map(p => TABMAP[p]).filter(Boolean).concat(['staffhome']);
+      const allowed = staffPerms.map(p => TABMAP[p]).filter(Boolean).concat(['staffhome']).concat(staffPerms.includes('products') ? ['storage'] : []);
       document.getElementById('staffHomeBtn').style.display = '';
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (!allowed.includes(btn.dataset.tab)) btn.style.display = 'none';
@@ -2557,7 +2591,7 @@
       let reply = '';
       try {
         const d = await (await fetch('/api/admin/kelvin/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ message: text, ai: kgAiNow === 'kelvin' ? '' : kgAiNow, voice: !!(viaVoice || kgLive) }) })).json();
-        reply = d.reply || d.error || 'Hitilafu'; wait.innerHTML = ctrFmt(reply) + (d.delegated && d.delegated.length ? '<div style="color:#a78bfa;font-size:12px;margin-top:6px">🧠 Alishauriana na: ' + d.delegated.map(escAdmin).join(', ') + '</div>' : '') + '<div style="margin-top:6px"><button class="btn-secondary" type="button" data-kgdoc="1" style="font-size:12px;padding:3px 8px">📄 Word</button> <button class="btn-secondary" type="button" data-kgsay="1" style="font-size:12px;padding:3px 8px">🔊 Soma</button></div>';
+        reply = d.reply || d.error || 'Hitilafu'; wait.innerHTML = ctrFmt(reply) + (d.delegated && d.delegated.length ? '<div style="color:#a78bfa;font-size:12px;margin-top:6px">🧠 Alishauriana na: ' + d.delegated.map(escAdmin).join(', ') + '</div>' : '') + (d.skills && d.skills.length ? '<div style="color:#5eead4;font-size:12px;margin-top:4px">🧩 Skill zilizotumika: ' + d.skills.map(escAdmin).join(', ') + '</div>' : '') + '<div style="margin-top:6px"><button class="btn-secondary" type="button" data-kgdoc="1" style="font-size:12px;padding:3px 8px">📄 Word</button> <button class="btn-secondary" type="button" data-kgsay="1" style="font-size:12px;padding:3px 8px">🔊 Soma</button></div>';
         wait.dataset.text = reply;
         (d.actions || []).forEach(a => { const box = document.createElement('div'); box.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px dashed #7c5cff;border-radius:10px;background:#0d1740'; box.innerHTML = `<div style="margin-bottom:6px">${escAdmin(a.text)}</div><button class="btn-primary" type="button">✅ Tekeleza</button> <button class="btn-secondary" type="button">✖ Acha</button> <span class="pay-status"></span>`; const [ok, no] = box.querySelectorAll('button'), st = box.querySelector('span'); ok.onclick = async () => { ok.disabled = no.disabled = true; const r = await (await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: '{}' })).json(); st.style.color = r.success ? '#2be879' : '#ff6b8a'; st.textContent = r.success ? '✅ ' + r.message : '❌ ' + (r.error || 'Imeshindwa'); if (r.success) { loadProducts(); kgHealth(); } }; no.onclick = async () => { ok.disabled = no.disabled = true; await fetch('/api/admin/ai-center/action/' + a.id, { method: 'POST', headers: AH(), body: JSON.stringify({ cancel: true }) }); st.textContent = 'Imeachwa.'; }; wait.appendChild(box); });
       } catch (e) { reply = 'Hitilafu ya mtandao. Jaribu tena.'; wait.textContent = reply; }
@@ -2656,7 +2690,82 @@
         m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? (kaEditId ? '✅ Imehifadhiwa' : '✅ AI imeongezwa') : '❌ ' + (r.error || 'Hitilafu');
         if (r.success) { kaReset(); kgAis(); }
       });
+      // ---- Skills ----
+      async function kgSkillsLoad() {
+        const box = document.getElementById('kgSkills'); if (!box) return;
+        const d = await (await fetch('/api/admin/kelvin/skills', { headers: AH() })).json(); if (!d.success) return;
+        box.innerHTML = d.skills.map(s => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #2a1f6b;border-radius:12px;background:rgba(255,255,255,.03)"><div style="min-width:0"><b>${escAdmin(s.icon)} ${escAdmin(s.name)}</b>${s.imported ? ' <small style="color:#a78bfa">(imeletwa)</small>' : ''}<br><small style="color:#9db0da">${escAdmin(s.desc || '')}</small>${s.triggers && s.triggers.length ? '<br><small style="color:#6f82c0">⚡ ' + s.triggers.slice(0, 6).map(escAdmin).join(', ') + '</small>' : ''}</div><div style="display:flex;gap:8px;align-items:center;flex:none"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-skon="${s.id}" ${s.enabled ? 'checked' : ''} style="width:auto"><span style="color:${s.enabled ? '#2be879' : '#ff9fb4'}">${s.enabled ? 'ON' : 'OFF'}</span></label>${s.builtin ? '' : `<button class="btn-remove" data-skdel="${s.id}" type="button">🗑️</button>`}</div></div>`).join('');
+      }
+      document.getElementById('kgSkills').addEventListener('change', async e => { const c = e.target.closest('[data-skon]'); if (!c) return; await fetch('/api/admin/kelvin/skills/' + c.dataset.skon, { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: c.checked }) }); kgSkillsLoad(); });
+      document.getElementById('kgSkills').addEventListener('click', async e => { const d = e.target.closest('[data-skdel]'); if (!d || !confirm('Futa skill hii?')) return; await fetch('/api/admin/kelvin/skills/' + d.dataset.skdel, { method: 'DELETE', headers: AH() }); kgSkillsLoad(); });
+      document.getElementById('skAdd').addEventListener('click', async () => { const m = document.getElementById('skMsg'); const r = await (await fetch('/api/admin/kelvin/skills', { method: 'POST', headers: AH(), body: JSON.stringify({ icon: document.getElementById('skIcon').value, name: document.getElementById('skName').value, desc: document.getElementById('skDesc').value, triggers: document.getElementById('skTrig').value, instructions: document.getElementById('skIns').value }) })).json(); m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imeongezwa' : '❌ ' + (r.error || 'Hitilafu'); if (r.success) { ['skIcon', 'skName', 'skDesc', 'skTrig', 'skIns'].forEach(i => document.getElementById(i).value = ''); kgSkillsLoad(); } });
+      document.getElementById('skImpGo').addEventListener('click', async () => { const m = document.getElementById('skImpMsg'); const r = await (await fetch('/api/admin/kelvin/skills/import', { method: 'POST', headers: AH(), body: JSON.stringify({ text: document.getElementById('skImp').value }) })).json(); m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imeletwa: ' + r.skill.name + ' (maneno ya kuiamsha: ' + r.skill.triggers.slice(0, 5).join(', ') + ')' : '❌ ' + (r.error || 'Hitilafu'); if (r.success) { document.getElementById('skImp').value = ''; kgSkillsLoad(); } });
+      kgSkillsLoad();
       kaShowPreset();
+    }
+
+
+    // ===== 📁 FAILI (Supabase Storage) =====
+    let stReady = false, stItems = [], stInfo = null;
+    const stSize = n => n >= 1073741824 ? (n / 1073741824).toFixed(2) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : (n || 0) + ' B';
+    const stIcon = (n, t) => /image/.test(t) || /\.(png|jpe?g|webp|gif|svg)$/i.test(n) ? '🖼️' : /video/.test(t) || /\.(mp4|webm|mov|mkv)$/i.test(n) ? '🎬' : /\.(zip|rar|7z|iso|apk|obb|xapk)$/i.test(n) ? '📦' : /pdf/.test(t) ? '📄' : '📎';
+    async function stLoadList() {
+      const folder = document.getElementById('stFolder').value || 'files', box = document.getElementById('stList');
+      if (currentRole !== 'admin') { box.innerHTML = '<p style="color:#8f8faa">Orodha ya faili ni ya Boss pekee. Unaweza kupakia hapo juu.</p>'; return; }
+      try { const d = await (await fetch('/api/admin/storage/list?folder=' + folder, { headers: AH() })).json(); if (d.error) { box.innerHTML = '<p style="color:#ff8a8a">' + escAdmin(d.error) + '</p>'; return; } stItems = d.items || []; stRender(); } catch (e) { box.innerHTML = '<p style="color:#ff8a8a">Hitilafu ya mtandao</p>'; }
+    }
+    function stRender() {
+      const q = (document.getElementById('stFilter').value || '').toLowerCase(), list = stItems.filter(x => !q || x.name.toLowerCase().includes(q)), box = document.getElementById('stList');
+      box.innerHTML = list.length ? list.map((x, i) => `<div class="admin-row"><div style="display:flex;gap:10px;align-items:center;min-width:0">${/\.(png|jpe?g|webp|gif)$/i.test(x.name) ? `<img src="${escAdmin(x.url)}" alt="" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:10px">` : `<span style="font-size:30px">${stIcon(x.name, x.type)}</span>`}<div style="min-width:0"><strong style="word-break:break-all">${escAdmin(x.name)}</strong><br><small style="color:#8f8faa">${stSize(x.size)} • ${x.updated ? new Date(x.updated).toLocaleString() : ''}</small></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn-vote" data-cp="${i}" type="button">🔗 Nakili link</button><a class="btn-vote" href="${escAdmin(x.url)}" target="_blank" rel="noopener" style="text-decoration:none">↗ Fungua</a><button class="btn-remove" data-rm="${i}" type="button">🗑️</button></div></div>`).join('') : '<p style="color:#8f8faa">Hakuna faili kwenye folda hii.</p>';
+    }
+    function stUpload(file, folder, row) {
+      const bar = row.querySelector('i'), msg = row.querySelector('small');
+      const fail = t => { msg.style.color = '#ff6b8a'; msg.textContent = '❌ ' + t; };
+      return fetch('/api/admin/storage/sign', { method: 'POST', headers: AH(), body: JSON.stringify({ name: file.name, size: file.size, type: file.type, folder }) }).then(r => r.json()).then(sg => {
+        if (!sg.success) return fail(sg.error || 'Imekataliwa');
+        const send = mode => new Promise(resolve => {
+          const x = new XMLHttpRequest(); x.open('PUT', sg.uploadUrl); x.upload.onprogress = e => { if (e.lengthComputable) { bar.style.width = (e.loaded / e.total * 100) + '%'; msg.textContent = Math.round(e.loaded / e.total * 100) + '% • ' + stSize(e.loaded) + ' / ' + stSize(e.total); } };
+          x.onload = () => resolve({ ok: x.status >= 200 && x.status < 300, status: x.status, text: x.responseText }); x.onerror = () => resolve({ ok: false, status: 0, text: 'mtandao' });
+          if (mode === 'form') { const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', file); x.setRequestHeader('x-upsert', 'false'); x.send(fd); } else { x.setRequestHeader('Content-Type', file.type || 'application/octet-stream'); x.setRequestHeader('x-upsert', 'false'); x.send(file); }
+        });
+        return send('form').then(r => r.ok ? r : (r.status >= 400 && r.status < 500 ? send('raw') : r)).then(r => {
+          if (!r.ok) return fail('Supabase ilikataa (' + r.status + '). ' + (/exceeded|too large|413/i.test(r.text) ? 'File ni kubwa kuliko kikomo cha mpango wako wa Supabase.' : String(r.text).slice(0, 120)));
+          bar.style.width = '100%'; bar.style.background = '#2be879'; msg.style.color = '#2be879'; msg.innerHTML = '✅ Imepakiwa — <a href="' + escAdmin(sg.publicUrl) + '" target="_blank" rel="noopener" style="color:#7dd3fc">fungua</a> • <button type="button" class="btn-vote" data-cpu="' + escAdmin(sg.publicUrl) + '" style="padding:2px 8px">🔗 Nakili link</button>';
+        });
+      }).catch(() => fail('Hitilafu ya mtandao'));
+    }
+    async function stHandle(files) {
+      const folder = document.getElementById('stFolder').value || 'files', q = document.getElementById('stQueue');
+      for (const f of files) {
+        const row = document.createElement('div'); row.style.cssText = 'padding:10px 12px;border:1px solid #2a1f6b;border-radius:12px;background:rgba(255,255,255,.03)';
+        row.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><b style="word-break:break-all">${stIcon(f.name, f.type)} ${escAdmin(f.name)}</b><span style="color:#8f8faa">${stSize(f.size)}</span></div><div style="height:7px;border-radius:5px;background:#16226a;margin:8px 0 5px;overflow:hidden"><i style="display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#22d3ee);transition:width .2s"></i></div><small style="color:#9db0da">Inaanza…</small>`;
+        q.prepend(row); await stUpload(f, folder, row);
+      }
+      stLoadList();
+    }
+    async function initStorage() {
+      if (!stReady) {
+        stReady = true;
+        document.getElementById('stPick').addEventListener('click', () => document.getElementById('stFile').click());
+        document.getElementById('stFile').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) stHandle(fs); });
+        const dz = document.getElementById('stDrop');
+        ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = '#22d3ee'; dz.style.background = 'rgba(34,211,238,.06)'; }));
+        ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = '#4a37c2'; dz.style.background = ''; }));
+        dz.addEventListener('drop', e => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) stHandle(fs); });
+        dz.addEventListener('click', () => document.getElementById('stFile').click());
+        document.getElementById('stFolder').addEventListener('change', stLoadList);
+        document.getElementById('stFilter').addEventListener('input', stRender);
+        document.getElementById('tab-storage').addEventListener('click', async e => {
+          const cp = e.target.closest('[data-cp]'), cpu = e.target.closest('[data-cpu]'), rm = e.target.closest('[data-rm]');
+          const copy = async (u, b) => { try { await navigator.clipboard.writeText(u); const o = b.textContent; b.textContent = '✅ Imenakiliwa'; setTimeout(() => b.textContent = o, 1500); } catch (x) { prompt('Nakili link:', u); } };
+          if (cp) copy(stItems[+cp.dataset.cp].url, cp); if (cpu) copy(cpu.dataset.cpu, cpu);
+          if (rm) { const it = stItems[+rm.dataset.rm]; if (!confirm('Futa "' + it.name + '"? Link yake itaacha kufanya kazi.')) return; const r = await (await fetch('/api/admin/storage?path=' + encodeURIComponent(it.path), { method: 'DELETE', headers: AH() })).json(); if (r.success) stLoadList(); else alert(r.error || 'Imeshindwa'); }
+        });
+      }
+      try { stInfo = await (await fetch('/api/admin/storage/status', { headers: AH() })).json(); } catch (e) { stInfo = null; }
+      const sel = document.getElementById('stFolder'); if (stInfo && stInfo.folders && !sel.options.length) sel.innerHTML = stInfo.folders.map(f => `<option value="${f}">${f}</option>`).join('');
+      document.getElementById('stStatus').innerHTML = stInfo && stInfo.connected ? `✅ Supabase imeunganishwa • bucket <b>${escAdmin(stInfo.bucket)}</b> • kikomo cha file moja: <b>${stInfo.maxMB} MB</b> <small style="color:#8f8faa">(Supabase ya bure = 50MB kwa file. Games kubwa zaidi: boresha mpango wa Supabase kisha weka SUPABASE_MAX_UPLOAD_MB kwenye Render, au tumia S3/R2.)</small>` : '❌ Supabase haijaunganishwa. Weka <b>SUPABASE_URL</b> na <b>SUPABASE_SERVICE_ROLE_KEY</b> kwenye Render, kisha tengeneza bucket (public) iitwayo <b>gamehub-media</b> kwenye Supabase → Storage.';
+      stLoadList();
     }
 
 
@@ -2683,6 +2792,7 @@
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
         if (btn.dataset.tab === 'ads') loadAds();
+        if (btn.dataset.tab === 'storage') initStorage();
         if (btn.dataset.tab === 'visitors') startVisitors();
         if (btn.dataset.tab === 'products') loadStoreMode();
         if (btn.dataset.tab === 'security') { loadSecurityStats(); loadSecurityEvents(); }

@@ -1,3 +1,6 @@
+/* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
+(function(){ try{ var h=document.head; if(!document.querySelector('link[href="zp-3d.css"]')){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='zp-3d.css'; h.appendChild(l); }
+  ['zp-art.js','zp-3d.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
   var ZP = window.ZP = window.ZP || {};
@@ -73,7 +76,7 @@
     ['Payments','payments','wallet'], ['Public Chat','publicchat','chat'], ['Wateja','customers','users'],
     ['Bidhaa','products','gamepad'], ['Hero Studio','hero','film'], ['Requests','requests','search'],
     ['Marketplace','marketplace','shop'], ['Coupons','coupons','gift'], ['Usalama','security','shield'],
-    ['Web Content','webcontent','tv'], ['Withdraw','withdrawals','wallet'], ['Habari','news','chat'], ['Sports TV','tvchannels','tv'], ['Kelvin Gaming Agent','kelvin','bot'], ['AI Center','aicenter','bot'], ['Wageni (Live)','visitors','users'], ['Matangazo (Ads)','ads','wallet'], ['Timu / Admins','team','users'], ['Mafunzo (Video)','guides','film'], ['Media & Live','media','tv'], ['AI Builder','ai','bot']
+    ['Web Content','webcontent','tv'], ['Withdraw','withdrawals','wallet'], ['Habari','news','chat'], ['Sports TV','tvchannels','tv'], ['Kelvin Gaming Agent','kelvin','bot'], ['AI Center','aicenter','bot'], ['Wageni (Live)','visitors','users'], ['Faili (Storage)','storage','download'], ['Matangazo (Ads)','ads','wallet'], ['Timu / Admins','team','users'], ['Mafunzo (Video)','guides','film'], ['Media & Live','media','tv'], ['AI Builder','ai','bot']
   ];
   var MORE = [
     ['Steam Accounts','steamaccounts.html','user'], ['Tournaments','tournaments.html','trophy'],

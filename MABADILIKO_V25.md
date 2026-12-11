@@ -64,3 +64,8 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 - Kelvin Gaming Agent → AI Zangu → Ongeza AI: chagua mtoa huduma (OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Mistral, Together au nyingine) — link na model vinajazwa; weka **API key** (kitufe cha 👁️), **model**, na **vigezo vya ziada** `jina = thamani` (temperature, max_tokens, header.Jina…).
 - 🧪 **Jaribu muunganisho** kabla ya kuhifadhi; kitufe cha ✏️ kubadilisha key/model baadaye (key haionyeshwi, tarakimu 4 za mwisho tu).
 - Marekebisho: jaribio la AI ya nje sasa ni la kweli (zamani lilionekana kufanya kazi hata key ikiwa mbaya, kwa kuwa lilirudi kwenye AI za website).
+
+## V37 — Muundo mpya wa 3D, Faili za Supabase, Skills za Agent
+- **Muundo wa 3D ("Neon Depth")** kwa website nzima: `zp-3d.css` + `zp-3d.js` + `zp-art.js` (zinapakiwa na shell kwenye kila ukurasa, admin ikiwemo). Kadi za kioo zenye kina na tilt ya 3D kwa kipanya, vitufe vya 3D vinavyobonyezeka, mandhari ya sakafu ya neon inayosogea, hero mpya ya 3D ya Home (kidhibiti cha michezo kinachoelea, posters za games zako, sarafu/nyota/umeme), michoro mpya ya SVG kwenye sehemu tupu. Inajizima/kupunguzwa kwenye simu dhaifu na "reduce motion".
+- **📁 Admin → Faili:** upload ya faili yoyote moja kwa moja kwenda Supabase Storage (signed URL, progress bar, buruta-uachie), orodha, nakili link, futa. Kikomo cha file kinategemea mpango wa Supabase (bure = 50MB).
+- **🧩 Skills za Agent:** skills 11 zilizotengenezwa kwa duka la games (matangazo, maudhui, maoni, majibu kwa wateja, pesa, stock, SEO, wateja wapya, muhtasari, bei, maelezo ya game) zinaamshwa kiotomatiki swali likilingana; ongeza yako au **leta skill kwa kubandika SKILL.md**; skills zinaweza kuambatishwa kwa AI maalum.
