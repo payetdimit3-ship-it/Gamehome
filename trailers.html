@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Trailers za Games — LIFEISGAMETZ</title>
+  <meta name="description" content="Tazama trailers za games zote: PC, PSP, PS2, Android na zaidi — bofya, tazama, kisha nunua au pakua.">
+  <link rel="stylesheet" href="zoneplay-full.css">
+</head>
+<body>
+<div class="main">
+  <header class="zp-page-head">
+    <div class="zp-ph-ic" data-ic="film"></div>
+    <div><h1>Trailers za Games</h1><p>Chagua game, tazama trailer, kisha nunua au pakua. Tumia ← → kubadilisha, F kwa skrini nzima.</p></div>
+    <div class="zp-ph-side opt"><a class="zp-btn ghost" href="shop.html">Nenda Dukani</a></div>
+  </header>
+  <div id="trailersRoot"></div>
+</div>
+<script src="zoneplay-shell.js"></script>
+<script src="zp-catalog.js"></script>
+<script src="zp-trailers.js"></script>
+<script src="app.js"></script>
+<script src="chat.js"></script>
+<script>document.querySelectorAll('[data-ic]').forEach(function(el){ el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic)); });
+ZPTrailers.mount(document.getElementById('trailersRoot'), { search: true });</script>
+</body>
+</html>

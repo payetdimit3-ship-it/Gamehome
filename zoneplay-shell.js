@@ -1,6 +1,6 @@
 /* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
 (function(){ try{ var h=document.head; if(!document.querySelector('link[href="zp-3d.css"]')){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='zp-3d.css'; h.appendChild(l); }
-  ['zp-art.js','zp-3d.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
+  ['zp-art.js','zp-3d.js','zp-trailers.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
   var ZP = window.ZP = window.ZP || {};
@@ -64,7 +64,7 @@
     ['Home','index.html','home'], ['Store','shop.html','bag'], ['Games','categories.html','grid'],
     ['PSP Gaming','shop.html?cat=psp','gamepad'], ['PS2 Gaming','shop.html?cat=ps2','gamepad'], ['PS3 Gaming','shop.html?cat=ps3','gamepad'],
     ['Nintendo Switch','shop.html?cat=switch','gamepad'], ['Android Gaming','shop.html?cat=android','phone'], ['PC Gaming','shop.html?cat=pc','monitor'],
-    ['Winlator & GameHub','winlator-gamehub.html','phone'], ['Free Games','free-games.html','download'], ['Sports News','sports-news.html','chat'], ['Sports TV','sports-tv.html','tv'],
+    ['Winlator & GameHub','winlator-gamehub.html','phone'], ['Free Games','free-games.html','download'], ['Sports News','sports-news.html','chat'], ['Sports TV','sports-tv.html','tv'], ['Trailers','trailers.html','film'],
     ['Movies','movies.html','film'], ['Live Scores','livescores.html','trophy'],
     ['Academy / Courses','academy.html','cap'], ['Cloud Gaming','cloudgaming.html','cloud'],
     ['Community / Chat','chat.html','chat'], ['Health Assistant','health.html','pulse'],

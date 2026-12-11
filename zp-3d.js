@@ -40,7 +40,7 @@
   }
 
   /* ---------- 2) Tilt ya 3D kwa kadi (kompyuta tu) ---------- */
-  var TILT = '.zp-poster,.zp-promo,.zp-strip,.zp-cat,.zp-trl-card';
+  var TILT = '.p2-main,.zp-poster,.zp-promo,.zp-strip,.zp-cat,.zp-trl-card';
   function tilt() {
     if (!fine || reduce) return;
     var cur = null;
