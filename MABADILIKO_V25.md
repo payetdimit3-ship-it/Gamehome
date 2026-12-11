@@ -69,3 +69,11 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 - **Muundo wa 3D ("Neon Depth")** kwa website nzima: `zp-3d.css` + `zp-3d.js` + `zp-art.js` (zinapakiwa na shell kwenye kila ukurasa, admin ikiwemo). Kadi za kioo zenye kina na tilt ya 3D kwa kipanya, vitufe vya 3D vinavyobonyezeka, mandhari ya sakafu ya neon inayosogea, hero mpya ya 3D ya Home (kidhibiti cha michezo kinachoelea, posters za games zako, sarafu/nyota/umeme), michoro mpya ya SVG kwenye sehemu tupu. Inajizima/kupunguzwa kwenye simu dhaifu na "reduce motion".
 - **📁 Admin → Faili:** upload ya faili yoyote moja kwa moja kwenda Supabase Storage (signed URL, progress bar, buruta-uachie), orodha, nakili link, futa. Kikomo cha file kinategemea mpango wa Supabase (bure = 50MB).
 - **🧩 Skills za Agent:** skills 11 zilizotengenezwa kwa duka la games (matangazo, maudhui, maoni, majibu kwa wateja, pesa, stock, SEO, wateja wapya, muhtasari, bei, maelezo ya game) zinaamshwa kiotomatiki swali likilingana; ongeza yako au **leta skill kwa kubandika SKILL.md**; skills zinaweza kuambatishwa kwa AI maalum.
+
+## V38 — Marekebisho ya muundo
+- Ukurasa wa bidhaa umepewa muundo wa 3D (picha kuu inainama, bei haivunjiki mstari, vitufe vya Nunua/Ongeza kwenye kikapu vya 3D, tabs za neon, bidhaa zinazohusiana).
+- Beji ya punguzo kwenye kadi sasa inaonekana wazi (haifichwi na gradient).
+
+## V39 — Trailers (muundo wa sinema)
+- Sehemu ya Trailers kwenye Home imebadilishwa kuwa kicheza kikubwa cha sinema + orodha ya kucheza upande (`zp-trailers.js`), vichujio vya platform, "Cheza inayofuata", hover-preview ya trailers za mp4, kibodi (← → na F), kitufe cha Shiriki, na Nunua/Pakua pamoja na bei na punguzo.
+- Ukurasa mpya `trailers.html` (kwenye menyu: Trailers) wenye tafuta, na link ya kushiriki trailer moja (`trailers.html?id=…`).
