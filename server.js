@@ -1033,6 +1033,7 @@ app.put('/api/products/:id', async (req, res) => {
     specs: specs !== undefined ? String(specs).slice(0, 600) : (existing.specs || '')
   };
   const np = products[req.params.id];
+  if (np.free) { np.price = 0; np.origPrice = 0; }   // game ya BURE haina bei wala punguzo
   if (origPrice !== undefined) np.origPrice = (!np.free && Number(origPrice) > Number(np.price)) ? Number(origPrice) : 0;
   else if (np.origPrice && Number(np.price) >= Number(np.origPrice)) np.origPrice = 0;   // bei ilipandishwa — punguzo limeisha
   if (['live', 'soon', 'draft'].includes(status)) np.status = status;

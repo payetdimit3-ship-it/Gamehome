@@ -1,6 +1,6 @@
 /* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
 (function(){ try{ var h=document.head; if(!document.querySelector('link[href="zp-3d.css"]')){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='zp-3d.css'; h.appendChild(l); }
-  ['zp-art.js','zp-3d.js','zp-trailers.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
+  ['zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
   var ZP = window.ZP = window.ZP || {};

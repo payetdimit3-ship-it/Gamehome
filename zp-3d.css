@@ -185,3 +185,11 @@ input,select,textarea{transition:border-color .15s,box-shadow .15s}
 .tc-item .th em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;background:rgba(5,3,15,.35);opacity:.85}.tc-item.on .th em{background:rgba(34,211,238,.25)}
 .tc-item .tx{min-width:0;display:grid;gap:3px}.tc-item b{font:700 14px/1.2 var(--font-b);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tc-item small{color:var(--muted);font-size:12px}
 @media(max-width:1000px){.tc-grid{grid-template-columns:1fr}.tc-list{grid-auto-flow:column;grid-auto-columns:230px;max-height:none;overflow-x:auto;padding-bottom:10px}.tc-item{grid-template-columns:1fr}.tc-item:hover{transform:translateY(-3px)}.tc-search{width:100%}.tc-tools{width:100%}}
+/* Home: slider imeondolewa — promos zinakaa mstari mpana */
+.zp-hero{display:block!important}
+.zp-hero .zp-promos{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important;gap:14px!important;grid-template-rows:none!important}
+.zp-hero .zp-promo{min-height:150px;position:relative;overflow:hidden}
+.acc-opt{padding:10px 16px;font-weight:700;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.acc-opt.active{background:linear-gradient(180deg,#34f5a0,#10b981 60%,#059669)!important;color:#02241a!important;border-color:transparent!important;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 5px 0 #0f6b4a,0 12px 20px -8px rgba(16,185,129,.6)!important}
+.acc-opt[data-acc="paid"].active{background:linear-gradient(180deg,#a78bfa,#7c3aed 60%,#6d28d9)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 5px 0 #3b1d9b,0 12px 20px -8px rgba(124,58,255,.6)!important}
+#tab-kelvin h2{text-align:left!important;margin-bottom:4px}
