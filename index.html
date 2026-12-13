@@ -13,12 +13,6 @@
   <!-- HERO -->
   <div id="h3dRoot"></div>
   <section class="zp-hero" aria-label="Matangazo makuu">
-    <div class="zp-slider" id="zpSlider" role="region" aria-roledescription="carousel" aria-label="Featured">
-      <div id="zpSlides"></div>
-      <button class="zp-arrow prev" id="zpPrev" aria-label="Iliyotangulia"></button>
-      <button class="zp-arrow next" id="zpNext" aria-label="Inayofuata"></button>
-      <div class="zp-dots" id="zpDots"></div>
-    </div>
     <div class="zp-promos">
       <a class="zp-promo" href="cloudgaming.html" style="--art:linear-gradient(140deg,#0e7490,#1e1b4b)">
         <span class="zp-pi" data-ic="cloud"></span>
@@ -122,87 +116,17 @@
     grid.innerHTML = list.slice(0,10).map(ZP.card).join('') || '<div class="zp-empty"><h3>Bado hakuna bidhaa</h3><p>Admin akiongeza bidhaa zitaonekana hapa.</p></div>';
   });
 
-  /* ---------- Hero ---------- */
-  function ytId(u){ var m=(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/); return m?m[1]:null; }
+  /* ---------- Matangazo ya admin (Hero Studio) kama kadi ---------- */
   function safeUrl(u){ u=String(u||''); return /^(https?:\/\/|\/|[\w-]+\.html)/i.test(u) ? u : 'shop.html'; }
-  var DEFAULT_SLIDES = [
-    {tag:'LIFEISGAMETZ', title:'CHEZA. JIFUNZE. SHINDA.', desc:'Duka la gaming la Tanzania lenye games, digital products, tournaments, live football, Academy na AI assistants — yote sehemu moja.', emoji:'🎮', art:'linear-gradient(120deg,#1a0a56,#0a1f6b 60%,#062a5c)', cta:['Explore Games','shop.html'], cta2:['Gaming Academy','academy.html']},
-    {tag:'DUKA', title:'GAMES ZA KUDOWNLOAD', desc:'Games za kudownload moja kwa moja na Steam accounts. Lipa kwa M-Pesa, Tigo Pesa, Airtel Money au Halotel.', emoji:'🎁', art:'linear-gradient(120deg,#3b0a5c,#141a6b 60%,#0a2a5c)', cta:['Nunua Sasa','shop.html'], cta2:['Gift Cards','giftcards.html']},
-    {tag:'LIVE', title:'TAZAMA LIVE FOOTBALL', desc:'Mechi live, matokeo ya papo hapo, filamu na video — kila kitu ndani ya LIFEISGAMETZ.', emoji:'⚽', art:'linear-gradient(120deg,#0a3a5c,#0a1a6b 60%,#2a0a5c)', cta:['Watch Live','live.html'], cta2:['Live Scores','livescores.html']}
-  ];
-  var slidesEl=document.getElementById('zpSlides'), dotsEl=document.getElementById('zpDots'), slider=document.getElementById('zpSlider');
-  var slides=[], cur=0, timer=null, paused=false;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function slideHtml(s,i){
-    var media='';
-    if (s.yt) media='<iframe data-yt="'+s.yt+'" title="'+esc(s.title)+'" allow="autoplay; encrypted-media" tabindex="-1"></iframe>';
-    else if (s.video) media='<video muted loop playsinline preload="metadata"'+(s.poster?' poster="'+esc(s.poster)+'"':'')+'><source src="'+esc(s.video)+'"></video>';
-    else if (s.image) media='<img src="'+esc(s.image)+'" alt="" onerror="this.remove()">';
-    var big = (!media && s.emoji) ? '<span class="zp-bigemoji" aria-hidden="true">'+esc(s.emoji)+'</span>' : '';
-    var price = s.price ? '<span class="zp-price">'+ZP.money(s.price)+'<small>TZS</small></span>' : '';
-    return '<div class="zp-slide'+(i===0?' on':'')+'" role="group" aria-roledescription="slide" aria-label="'+(i+1)+'">'+
-      '<div class="zp-slide-bg" style="--art:'+(s.art||ZP.art(s.title))+'">'+media+big+'</div>'+
-      '<div class="zp-slide-body"><span class="zp-slide-tag">'+esc(s.tag||'FEATURED')+'</span><h2>'+esc(s.title)+'</h2>'+(s.desc?'<p>'+esc(s.desc)+'</p>':'')+
-      '<div class="zp-slide-cta">'+price+'<a class="zp-btn" href="'+esc(s.cta[1])+'">'+esc(s.cta[0])+'</a>'+(s.cta2?'<a class="zp-btn ghost" href="'+esc(s.cta2[1])+'">'+esc(s.cta2[0])+'</a>':'')+'</div></div></div>';
-  }
-  var startedSlides={};
-  function playOverlay(el,i){
-    if (el.querySelector('.zp-ds-play')) return;
-    var b=document.createElement('button'); b.type='button'; b.className='zp-ds-play';
-    b.innerHTML=ZP.icon('play')+'<span>Data Saver iko wazi — bonyeza kucheza</span>';
-    b.addEventListener('click',function(e){ e.stopPropagation(); startedSlides[i]=true; b.remove(); media(i,true); });
-    el.appendChild(b);
-  }
-  function media(i,on){
-    var el=slidesEl.children[i]; if(!el) return;
-    var hasEmbed=el.querySelector('iframe,video');
-    if (on && ZP.dataSaver() && hasEmbed && !startedSlides[i]){ playOverlay(el,i); return; }
-    var f=el.querySelector('iframe'); if(f){ if(on){ var id=f.dataset.yt; f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&controls=0&loop=1&playlist='+id+'&rel=0&modestbranding=1&playsinline=1'; } else f.removeAttribute('src'); }
-    var v=el.querySelector('video'); if(v){ if(on && !reduce){ v.muted=true; var p=v.play(); p&&p.catch&&p.catch(function(){}); } else v.pause(); }
-  }
-  function show(i){
-    if(!slides.length) return;
-    media(cur,false); cur=(i+slides.length)%slides.length;
-    Array.prototype.forEach.call(slidesEl.children,function(el,n){ el.classList.toggle('on',n===cur); });
-    Array.prototype.forEach.call(dotsEl.children,function(el,n){ el.classList.toggle('on',n===cur); el.setAttribute('aria-current',n===cur?'true':'false'); });
-    media(cur,true);
-  }
-  function tick(){ clearInterval(timer); if(slides.length>1 && !reduce) timer=setInterval(function(){ if(!paused && !document.hidden) show(cur+1); },8000); }
-  function build(list){
-    slides=list;
-    slidesEl.innerHTML=slides.map(slideHtml).join('');
-    dotsEl.innerHTML=slides.map(function(s,i){ return '<button type="button" aria-label="Slide '+(i+1)+'" class="'+(i===0?'on':'')+'"></button>'; }).join('');
-    dotsEl.querySelectorAll('button').forEach(function(b,i){ b.addEventListener('click',function(){ show(i); tick(); }); });
-    var multi=slides.length>1; document.getElementById('zpPrev').style.display=multi?'':'none'; document.getElementById('zpNext').style.display=multi?'':'none'; dotsEl.style.display=multi?'':'none';
-    cur=0; media(0,true); tick();
-  }
-  build(DEFAULT_SLIDES);
-  document.getElementById('zpPrev').addEventListener('click',function(){ show(cur-1); tick(); });
-  document.getElementById('zpNext').addEventListener('click',function(){ show(cur+1); tick(); });
-  slider.addEventListener('mouseenter',function(){ paused=true; });
-  slider.addEventListener('mouseleave',function(){ paused=false; });
-  slider.addEventListener('focusin',function(){ paused=true; });
-  slider.addEventListener('focusout',function(){ paused=false; });
-  var x0=null;
-  slider.addEventListener('touchstart',function(e){ x0=e.touches[0].clientX; },{passive:true});
-  slider.addEventListener('touchend',function(e){ if(x0==null) return; var dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>45){ show(cur+(dx<0?1:-1)); tick(); } });
-
-  // Admin-fed slides: product trailers + banners, then the defaults
-  Promise.all([
-    ZP.loadProducts(),
-    fetch('/api/banners').then(function(r){ return r.json(); }).catch(function(){ return {}; })
-  ]).then(function(res){
-    var prods=res[0]||[], banners=(res[1]&&res[1].banners)||[];
-    var fromProducts=prods.filter(function(p){ return p.admin && p.status!=='draft' && (p.trailerUrl||p.imageUrl); }).map(function(p){
-      var id=ytId(p.trailerUrl);
-      return {tag:(p.type||'GAME').toUpperCase(), title:p.name, desc:p.desc, price:p.price, yt:id, video:(!id&&p.trailerUrl)?p.trailerUrl:'', image:(!p.trailerUrl)?p.imageUrl:'', poster:p.imageUrl, emoji:p.emoji, art:ZP.art(p.name), cta:['Nunua Sasa',ZP.href(p)]};
+  fetch('/api/banners').then(function(r){ return r.json(); }).catch(function(){ return {}; }).then(function(d){
+    var box=document.querySelector('.zp-promos'); if(!box) return;
+    ((d&&d.banners)||[]).slice(0,4).forEach(function(b){
+      var a=document.createElement('a'); a.className='zp-promo'; a.href=safeUrl(b.buttonUrl);
+      a.style.cssText='--art:'+(b.imageUrl?'#0b0a2a':'linear-gradient(140deg,#3b0a5c,#0a2a6b)');
+      a.innerHTML=(b.imageUrl?'<img src="'+esc(b.imageUrl)+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;border-radius:inherit">':'')+'<small style="position:relative">TANGAZO</small><h3 style="position:relative">'+esc(b.title||'Habari mpya')+'</h3><span style="position:relative">'+esc(b.description||'')+'</span>';
+      box.appendChild(a);
     });
-    var fromBanners=banners.map(function(b){ return {tag:'GAMEHUB UPDATE', title:b.title||'Habari mpya', desc:b.description, image:b.imageUrl||'', poster:b.imageUrl||'', emoji:'📢', art:'linear-gradient(120deg,#3b0a5c,#0a2a6b)', cta:[b.buttonText||'Angalia',safeUrl(b.buttonUrl)]}; });
-    var all=fromProducts.concat(fromBanners);
-    if (all.length) build(all.concat(DEFAULT_SLIDES.slice(0, Math.max(0,3-all.length))));
   });
-
 
   /* ---------- Trailers (sinema) ---------- */
   (function mountTrl(n){ if(window.ZPTrailers){ ZPTrailers.mount(document.getElementById('zpTrailers'),{ onCount:function(c){ var e=document.getElementById('trlCount'); if(e) e.innerHTML=c+' trailers • <a href="trailers.html" style="color:#7dd3fc">Zote &rarr;</a>'; } }); } else if(n<60){ setTimeout(function(){ mountTrl(n+1); },100); } })(0);

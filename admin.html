@@ -249,9 +249,16 @@
             <div class="up-status" id="storageInfo" style="margin-top:8px"></div>
           </div>
 
-          <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#2be879;font-weight:600">
-            <input type="checkbox" id="pFree" style="width:auto"> 🎁 BURE kwa wateja wote (bila malipo, bei 0) — usipoweka tiki, wateja wananunua
-          </label>
+          <div id="accessBox" style="margin:10px 0;padding:12px;border:1px solid #2b43a8;border-radius:14px;background:rgba(255,255,255,.03)">
+            <div style="font-weight:700;margin-bottom:8px">Wateja wapataje game hii?</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-secondary acc-opt" data-acc="paid">💰 Wanunue (wanalipa)</button>
+              <button type="button" class="btn-secondary acc-opt" data-acc="free">🎁 BURE (wapakue bila kulipa)</button>
+            </div>
+            <input type="checkbox" id="pFree" style="display:none">
+            <p id="accNote" style="margin:8px 0 0;font-size:12.5px;color:#9db0da"></p>
+            <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#9db0da;cursor:pointer"><input type="checkbox" id="pDefFree" style="width:auto"> Games mpya ziwe <b>BURE</b> kwa chaguo-msingi</label>
+          </div>
           <div class="admin-form" style="margin:10px 0;border-color:#2b43a8">
             <h3 style="margin:0 0 8px">🏷️ Punguzo na Hali ya Game</h3>
             <input type="number" id="pOrigPrice" placeholder="Bei ya AWALI kabla ya punguzo (hiari) — mfano 50000, kisha bei ya juu iwe 35000" oninput="updDiscPreview()">
@@ -641,8 +648,8 @@
     <!-- ═════════ 🤵 KELVIN GAMING AGENT ═════════ -->
     <div class="tab-content" id="tab-kelvin" style="display:none;">
       <div style="background:linear-gradient(120deg,#1b1a63,#7c1d9c 60%,#0e7490);border-radius:18px;padding:18px;margin-bottom:14px;color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        <div style="font-size:44px;line-height:1">🤵</div>
-        <div style="flex:1;min-width:220px"><h2 style="margin:0">Kelvin Gaming Agent</h2><p style="margin:2px 0 0;color:#dbe6ff;font-size:13.5px">Msimamizi wako wa website: anajua mauzo, ripoti na afya ya kila kitu; anaongea kwa sauti, anasoma picha, na anatengeneza ripoti za documents.</p></div>
+        <div id="kgRobotHdr" style="flex:none"></div>
+        <div style="flex:1;min-width:220px"><h2 style="margin:0">KELVIN-BOT <small style="font-size:13px;color:#a5f3fc;font-weight:600">• Kelvin Gaming Agent</small></h2><p style="margin:2px 0 0;color:#dbe6ff;font-size:13.5px">Msimamizi wako wa website: anajua mauzo, ripoti na afya ya kila kitu; anaongea kwa sauti, anasoma picha, na anatengeneza ripoti za documents.</p></div>
         <div id="kgScore" style="text-align:center;min-width:110px"><div style="font-size:12px;color:#cfe0ff">Afya ya website</div><b style="font-size:28px" id="kgScoreN">…</b></div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start">
@@ -1183,6 +1190,7 @@
             <div><strong>${p.name}</strong><br><small>${p.type || ''} — ${Number(p.price).toLocaleString()} TZS</small>${p.free ? '<br><small style="color:#2be879;">🎁 FREE</small>' : ''}${p.discountPercent > 0 ? '<br><small style="color:#ff8a8a;">🏷️ Punguzo ' + p.discountPercent + '% (zamani ' + Number(p.origPrice).toLocaleString() + ')</small>' : ''}${p.status === 'draft' ? '<br><small style="color:#ffd166;">📝 Rasimu — haionekani kwa wateja</small>' : ''}${p.status === 'soon' ? '<br><small style="color:#fb923c;">🔥 Inakuja (haiuzwi bado)</small>' : ''}${p.aiSource ? '<br><small style="color:#a78bfa;">🤖 Imeongezwa na AI (trending)</small>' : ''}${(p.downloadLink || (p.links && p.links.length)) ? '<br><small style="color:#00e5ff;">⬇️ Links: ' + ((p.links ? p.links.length : 0) + (p.downloadLink ? 1 : 0)) + '</small>' : ''}${p.accountUser ? '<br><small style="color:#00e5ff;">🔑 Ina account credentials</small>' : ''}${p.section && p.section !== 'shop' ? '<br><small style="color:#ffb020;">📍 ' + p.section + '</small>' : ''}</div>
           </div>
           <div style="display:flex; gap:6px;">
+            ${(!p.section || p.section === 'shop') ? `<button class="btn-vote" onclick="toggleFree('${p.id}', ${p.free ? 'false' : 'true'})">${p.free ? '💰 Weka bei' : '🎁 Fanya BURE'}</button>` : ''}
             ${(p.status === 'draft' || p.status === 'soon') ? `<button class="btn-vote" onclick="publishProduct('${p.id}')">🚀 Chapisha</button>` : ''}
             <button class="btn-vote" onclick="editProduct('${p.id}')">✏️ Hariri</button>
             <button class="btn-remove" onclick="deleteProduct('${p.id}')">🗑️</button>
@@ -1243,7 +1251,7 @@
       document.getElementById('pSection').value = p.section || 'shop';
       document.getElementById('pDownload').value = p.downloadLink || '';
       document.getElementById('pDownloadLabel').value = p.downloadLabel || '';
-      document.getElementById('pFree').checked = !!p.free;
+      document.getElementById('pFree').checked = !!p.free; setAccess(!!p.free);
       document.getElementById('pOrigPrice').value = p.origPrice || '';
       document.getElementById('pStatus').value = p.status || 'live'; updDiscPreview();
       document.getElementById('pPlatform').value = p.platform || '';
@@ -1264,6 +1272,23 @@
       document.querySelector('.admin-form').scrollIntoView({ behavior: 'smooth' });
     }
 
+    function setAccess(free) {
+      document.getElementById('pFree').checked = !!free;
+      document.querySelectorAll('.acc-opt').forEach(b => b.classList.toggle('active', (b.dataset.acc === 'free') === !!free));
+      const pr = document.getElementById('pPrice'), og = document.getElementById('pOrigPrice');
+      pr.disabled = !!free; og.disabled = !!free; if (free) { pr.value = ''; og.value = ''; }
+      pr.placeholder = free ? 'Bei haihitajiki — game ni BURE' : 'Bei kwa TZS (mfano: 45000)';
+      document.getElementById('accNote').innerHTML = free ? '✅ Game hii itaonekana kwenye <b>Free Games</b> na wateja wataipakua bila kulipa. Usisahau kuweka link/faili ya download.' : 'Wateja watalipa kwa bei uliyoweka.';
+      if (typeof updDiscPreview === 'function') updDiscPreview();
+    }
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.acc-opt'); if (b) setAccess(b.dataset.acc === 'free'); });
+    document.addEventListener('change', e => { if (e.target && e.target.id === 'pDefFree') localStorage.setItem('zpDefFree', e.target.checked ? '1' : ''); });
+    async function toggleFree(id, makeFree) {
+      let body = { free: makeFree };
+      if (!makeFree) { const v = prompt('Weka bei mpya ya game hii (TZS):'); if (!v) return; if (!(Number(v) > 0)) { alert('Bei si sahihi'); return; } body.price = Number(v); }
+      const r = await fetch('/api/products/' + id, { method: 'PUT', headers: { 'Authorization': token, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json(); if (d.success) { loadProducts(); } else alert('❌ ' + (d.error || 'Imeshindwa'));
+    }
     function updDiscPreview() {
       const o = Number(document.getElementById('pOrigPrice').value) || 0, n = Number(document.getElementById('pPrice').value) || 0, el = document.getElementById('pDiscPreview');
       if (!el) return; el.textContent = (o > n && n > 0) ? '🏷️ Wateja wataona: Umepunguzwa ' + Math.round((o - n) / o * 100) + '% (' + o.toLocaleString() + ' → ' + n.toLocaleString() + ' TZS)' : '';
@@ -1275,7 +1300,8 @@
       ['pName','pType','pPrice','pEmoji','pDesc','pImage','pTrailer','pDownload','pAccUserSteam','pAccPassSteam','pAccUserEf','pAccPassEf'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('pCategory').value = 'Zote';
       document.getElementById('pSection').value = 'shop';
-      document.getElementById('pFree').checked = false;
+      setAccess(localStorage.getItem('zpDefFree') === '1');
+      document.getElementById('pDefFree').checked = localStorage.getItem('zpDefFree') === '1';
       document.getElementById('pOrigPrice').value = ''; document.getElementById('pStatus').value = 'live'; updDiscPreview();
       document.getElementById('pDownloadLabel').value = '';
       document.getElementById('pPlatform').value = '';
@@ -1290,6 +1316,7 @@
     }
 
     document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
+    setAccess(localStorage.getItem('zpDefFree') === '1'); document.getElementById('pDefFree').checked = localStorage.getItem('zpDefFree') === '1';
 
     async function deleteProduct(id) {
       if (!confirm('Futa bidhaa hii?')) return;
@@ -1332,6 +1359,7 @@
         links: section === 'shop' ? readLinkRows() : [],
         accountUser, accountPassword
       };
+      if (body.free && !body.downloadLink && !(body.links || []).length && !confirm('Game hii ni BURE lakini hujaweka link/faili ya kupakua. Wateja hawataweza kupakua. Endelea kuhifadhi?')) return;
       const res = await fetch(editId ? '/api/products/' + editId : '/api/products', {
         method: editId ? 'PUT' : 'POST',
         headers: { 'Authorization': token, 'Content-Type': 'application/json' },
@@ -1340,7 +1368,7 @@
       const data = await res.json();
       const msg = document.getElementById('productMsg');
       if (data.success) {
-        msg.textContent = editId ? '✅ Bidhaa imesasishwa!' : '✅ Bidhaa imeongezwa!';
+        msg.textContent = (editId ? '✅ Bidhaa imesasishwa!' : '✅ Bidhaa imeongezwa!') + (body.free ? ' 🎁 Ni BURE — inaonekana kwenye Free Games.' : '');
         resetProductForm();
         loadProducts(); loadStats();
       } else {
@@ -2517,7 +2545,7 @@
       kgStopSpeak(); const t = kgPlain(text); if (!t) { done && done(); return; }
       const id = ++kgSpeakId; kgSpeaking = true; kgCallState('speaking');
       const chunks = kgChunks(t), pick = document.getElementById('kgVoice').value;
-      const finish = () => { if (id !== kgSpeakId) return; kgSpeaking = false; done && done(); };
+      const finish = () => { if (id !== kgSpeakId) return; kgSpeaking = false; if (!kgLive) kgCallState('idle'); done && done(); };
       const browser = rest => kgBrowserSpeak(rest, id, finish);
       if (kgTts.provider && (pick === '' || pick.startsWith('srv:'))) kgPlayServer(chunks, pick.replace('srv:', ''), id, finish, browser); else browser(chunks);
     }
@@ -2531,7 +2559,7 @@
     function kgCallEnsure() {
       let c = document.getElementById('kgCall'); if (c) return c;
       const st = document.createElement('style'); st.textContent = '#kgCall{position:fixed;inset:0;z-index:960;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:28px 16px;background:radial-gradient(circle at 50% 28%,#2a1566,#070b24 70%);color:#fff;font-family:system-ui,sans-serif;text-align:center}' +
-        '#kgCall .orb{width:150px;height:150px;border-radius:50%;margin:18px auto;background:radial-gradient(circle at 35% 30%,#a78bfa,#4c1bd6 70%);box-shadow:0 0 60px rgba(124,92,255,.6);transition:.3s}' +
+        '#kgCall .orb{margin:6px auto 14px;display:grid;place-items:center;min-height:230px}#kgCall .orb .zr{animation-duration:4s}' +
         '#kgCall.listening .orb{background:radial-gradient(circle at 35% 30%,#86efac,#15803d 70%);box-shadow:0 0 70px rgba(34,197,94,.65);animation:kgPulse 1.4s ease-in-out infinite}' +
         '#kgCall.thinking .orb{animation:kgSpin 1.2s linear infinite;border-radius:42%}' +
         '#kgCall.speaking .orb{background:radial-gradient(circle at 35% 30%,#7dd3fc,#1d4ed8 70%);box-shadow:0 0 80px rgba(59,130,246,.7);animation:kgPulse .7s ease-in-out infinite}' +
@@ -2542,7 +2570,7 @@
       document.head.appendChild(st);
       c = document.createElement('div'); c.id = 'kgCall'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Simu na Kelvin');
       c.innerHTML = '<div><div style="font-weight:800;font-size:18px">🤵 Kelvin Gaming Agent</div><div id="kgCallTime" style="color:#9db0da;font-size:13px">00:00</div></div>' +
-        '<div style="width:100%"><div class="orb"></div><div id="kgCallSt" style="font-weight:700;font-size:17px;margin-bottom:8px">Inaunganisha…</div><div class="tx" id="kgCallTx"></div><div class="rp" id="kgCallRp"></div></div>' +
+        '<div style="width:100%"><div class="orb" id="kgCallRobot"></div><div id="kgCallSt" style="font-weight:700;font-size:17px;margin-bottom:8px">Inaunganisha…</div><div class="tx" id="kgCallTx"></div><div class="rp" id="kgCallRp"></div></div>' +
         '<div><div class="btns"><button type="button" id="kgCallMute">🎙️<br>Nyamazisha mic</button><button type="button" id="kgCallSkip">⏭️<br>Mkatishe</button><button type="button" class="end" id="kgCallEnd">📞<br>Maliza</button></div><div style="color:#6f82c0;font-size:12px;margin-top:10px">Tumia earphones ili asijisikie mwenyewe • sema "acha" kumaliza</div></div>';
       document.body.appendChild(c);
       document.getElementById('kgCallEnd').onclick = () => { kgLiveStop(); };
@@ -2551,12 +2579,13 @@
       return c;
     }
     function kgCallState(s, txt) {
+      if (window.ZPRobot) ZPRobot.setAll(s);
       const c = document.getElementById('kgCall'); if (!c) return;
       c.className = s === 'idle' ? '' : s;
       const label = { listening: '🎙️ Nakusikiliza… sema sasa', thinking: '💭 Anafikiria…', speaking: '🔊 Anaongea…', muted: '🔇 Mic imezimwa', idle: '' }[s] || '';
       document.getElementById('kgCallSt').textContent = txt || label;
     }
-    function kgCallOpen() { const c = kgCallEnsure(); c.style.display = 'flex'; kgCallT0 = Date.now(); document.getElementById('kgCallTx').textContent = ''; document.getElementById('kgCallRp').textContent = ''; clearInterval(kgCallTimer); kgCallTimer = setInterval(() => { const s = Math.floor((Date.now() - kgCallT0) / 1000); document.getElementById('kgCallTime').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000); }
+    function kgCallOpen() { const c = kgCallEnsure(); c.style.display = 'flex'; const rb = document.getElementById('kgCallRobot'); if (rb && !rb.firstChild && window.ZPRobot) rb.innerHTML = ZPRobot.html(190); kgCallT0 = Date.now(); document.getElementById('kgCallTx').textContent = ''; document.getElementById('kgCallRp').textContent = ''; clearInterval(kgCallTimer); kgCallTimer = setInterval(() => { const s = Math.floor((Date.now() - kgCallT0) / 1000); document.getElementById('kgCallTime').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 1000); }
     function kgCallClose() { clearInterval(kgCallTimer); const c = document.getElementById('kgCall'); if (c) c.style.display = 'none'; }
     // --- kusikiliza ---
     function kgListen(onText) {
@@ -2583,7 +2612,7 @@
       text = (text || '').trim(); const hasImg = document.querySelectorAll('.zpu-chip').length > 0; if (!text && !hasImg || kgBusy) return;
       document.getElementById('kgIn').value = ''; kgStopSpeak(); kgBusy = true; kgSay('me', text || '📷 (picha)');
       const wait = kgSay('ai', '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>'); wait.innerHTML = '<span style="color:#9db0da">⏳ Kelvin anafikiria…</span>';
-      if (kgLive) { kgCallState('thinking'); const rp = document.getElementById('kgCallRp'); if (rp) rp.textContent = ''; }
+      kgCallState('thinking'); if (kgLive) { const rp = document.getElementById('kgCallRp'); if (rp) rp.textContent = ''; }
       let reply = '';
       try {
         const d = await (await fetch('/api/admin/kelvin/chat', { method: 'POST', headers: AH(), body: JSON.stringify({ message: text, ai: kgAiNow === 'kelvin' ? '' : kgAiNow, voice: !!(viaVoice || kgLive) }) })).json();
@@ -2593,7 +2622,7 @@
       } catch (e) { reply = 'Hitilafu ya mtandao. Jaribu tena.'; wait.textContent = reply; }
       kgBusy = false; document.getElementById('kgLog').scrollTop = 1e9;
       if (kgLive) { const rp = document.getElementById('kgCallRp'); if (rp) rp.textContent = kgPlain(reply).slice(0, 400); }
-      if (viaVoice || document.getElementById('kgSpeak').checked || kgLive) { kgSpeakText(reply, () => { if (kgLive) kgLiveLoop(); }); } else if (kgLive) kgLiveLoop();
+      if (viaVoice || document.getElementById('kgSpeak').checked || kgLive) { kgSpeakText(reply, () => { if (kgLive) kgLiveLoop(); }); } else { if (!kgLive) kgCallState('idle'); if (kgLive) kgLiveLoop(); }
     }
     async function kgHealth() {
       const box = document.getElementById('kgHealth'); box.innerHTML = '<small style="color:#8f8faa">Inakagua…</small>';
@@ -2622,6 +2651,7 @@
       kgAis(); kgLoadHistory();
       if (window.speechSynthesis) { kgVoices(); speechSynthesis.onvoiceschanged = kgVoices; }
       kgTtsStatus();
+      (function rb(n) { const h = document.getElementById('kgRobotHdr'); if (!h) return; if (window.ZPRobot) { if (!h.firstChild) h.innerHTML = ZPRobot.html(104); } else if (n < 50) setTimeout(() => rb(n + 1), 100); })(0);
       document.getElementById('kgVoice').addEventListener('change', e => localStorage.setItem('kgVoicePick', e.target.value));
       document.getElementById('kgVoiceTest').addEventListener('click', () => { kgUnlockAudio(); kgSpeakText('Habari Boss! Hii ndiyo sauti yangu. Je, inasikika vizuri?'); });
       document.getElementById('kgSpeak').checked = localStorage.getItem('kgSpeak') === '1';

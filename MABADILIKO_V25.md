@@ -77,3 +77,8 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 ## V39 — Trailers (muundo wa sinema)
 - Sehemu ya Trailers kwenye Home imebadilishwa kuwa kicheza kikubwa cha sinema + orodha ya kucheza upande (`zp-trailers.js`), vichujio vya platform, "Cheza inayofuata", hover-preview ya trailers za mp4, kibodi (← → na F), kitufe cha Shiriki, na Nunua/Pakua pamoja na bei na punguzo.
 - Ukurasa mpya `trailers.html` (kwenye menyu: Trailers) wenye tafuta, na link ya kushiriki trailer moja (`trailers.html?id=…`).
+
+## V40 — Slider ya zamani imeondolewa, Roboti wa agent, BURE bila shida
+- **Home:** slider ya zamani (yenye dots nyingi) imeondolewa. Hero ya 3D, kicheza cha Trailers na promos (Cloud/Free Games) vimebaki; matangazo ya Hero Studio yanaonekana kama kadi.
+- **Agent ni roboti (KELVIN-BOT):** `zp-robot.js` — macho yanapepesa, mdomo unaongea akisoma jibu, masikio ya kijani akisikiliza, antena ya njano akifikiria. Yupo kwenye kichwa cha ukurasa wa agent na kwenye skrini ya simu ya "Ongea Live".
+- **Games za BURE:** chaguo kubwa "💰 Wanunue | 🎁 BURE" kwenye fomu ya bidhaa (bei inazimwa), onyo ukiweka BURE bila link ya download, kitufe cha haraka cha "🎁 Fanya BURE / 💰 Weka bei" kwenye orodha ya bidhaa, na swichi ya "Games mpya ziwe BURE kwa chaguo-msingi". Server: game ya BURE sasa inafuta bei na punguzo la zamani.
