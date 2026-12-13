@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Kifurushi Kikuu cha Zana v2 — Zana Zote Zikifanya Kazi</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root { --bg:#070c1a; --panel:#0f172e; --panel-2:#162140; --panel-3:#1d2b52; --text:#f1f5ff; --muted:#9eb0d8; --line:rgba(158,176,216,.16); --primary:#6366f1; --cyan:#22d3ee; --ok:#10b981; --warn:#f59e0b; --err:#ef4444; --radius:14px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; background:radial-gradient(circle at top left,#1b2854 0%,var(--bg) 55%); color:var(--text); min-height:100vh; }
+    .layout { display:grid; grid-template-columns:275px 1fr; min-height:100vh; }
+    aside { background:rgba(9,15,33,.95); border-right:1px solid var(--line); padding:18px 14px; display:flex; flex-direction:column; gap:14px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+    .logo-box { display:flex; align-items:center; gap:11px; padding:10px; border-radius:12px; background:linear-gradient(135deg,rgba(99,102,241,.24),rgba(34,211,238,.12)); border:1px solid rgba(99,102,241,.35); }
+    .logo-mark { width:38px; height:38px; border-radius:10px; display:grid; place-items:center; font-weight:800; background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#051024; }
+    .logo-box h1 { margin:0; font-size:15px; } .logo-box p { margin:2px 0 0; font-size:11.5px; color:var(--muted); }
+    .nav-btn { width:100%; border:1px solid transparent; background:transparent; color:var(--muted); padding:10px 12px; border-radius:10px; font-size:13px; font-weight:500; text-align:left; cursor:pointer; display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .nav-btn:hover { background:var(--panel); color:var(--text); }
+    .nav-btn.active { background:rgba(99,102,241,.25); border-color:rgba(99,102,241,.55); color:#fff; font-weight:600; }
+    .content { padding:22px 26px 56px; max-width:1380px; width:100%; margin:0 auto; }
+    .header-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--line); }
+    .header-bar h2 { margin:0; font-size:21px; } .header-bar p { margin:3px 0 0; font-size:13px; color:var(--muted); }
+    .mobile-nav { display:none; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:14px; }
+    .m-chip { border:1px solid var(--line); background:var(--panel); color:var(--muted); padding:7px 12px; border-radius:999px; font-size:12px; white-space:nowrap; cursor:pointer; }
+    .m-chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .view-panel { display:none; } .view-panel.active { display:block; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:16px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 12px; font-size:16px; font-weight:700; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .kpi-title { font-size:12px; color:var(--muted); } .kpi-num { font-size:23px; font-weight:800; margin-top:4px; } .kpi-note { font-size:12px; color:var(--ok); margin-top:4px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+    input[type="text"],input[type="number"],input[type="date"],select,textarea { width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:9px 12px; font-size:13px; font-family:inherit; }
+    .field { margin-bottom:12px; } .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .btn { border:1px solid transparent; background:var(--panel-3); color:#fff; padding:9px 14px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+    .btn:hover { filter:brightness(1.12); } .btn[disabled] { opacity:.55; cursor:wait; }
+    .btn-primary { background:linear-gradient(135deg,var(--primary),#4338ca); } .btn-cyan { background:linear-gradient(135deg,#0891b2,#0284c7); }
+    .btn-ok { background:rgba(16,185,129,.22); border-color:rgba(16,185,129,.45); color:#6ee7b7; } .btn-err { background:rgba(239,68,68,.2); border-color:rgba(239,68,68,.45); color:#fca5a5; }
+    .btn-sm { padding:6px 10px; font-size:12px; border-radius:8px; }
+    .table-box { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; } th,td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; }
+    th { background:var(--panel-2); color:var(--muted); font-size:12px; } tr:last-child td { border-bottom:none; }
+    .pill { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; display:inline-block; }
+    .p-new { background:rgba(56,189,248,.2); color:#7dd3fc; } .p-neg { background:rgba(245,158,11,.2); color:#fcd34d; } .p-won { background:rgba(16,185,129,.22); color:#6ee7b7; }
+    .item-box { background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .drop-area { border:2px dashed rgba(99,102,241,.5); background:rgba(99,102,241,.07); border-radius:12px; padding:18px; text-align:center; cursor:pointer; margin-bottom:12px; }
+    .inv-sheet { background:#fff; color:#0f172a; border-radius:10px; padding:22px; }
+    .inv-sheet th { background:#f1f5f9; color:#334155; border-bottom:1px solid #cbd5e1; } .inv-sheet td { color:#0f172a; border-bottom:1px solid #e2e8f0; }
+    .script-pre { background:#060a14; border:1px solid var(--line); border-radius:10px; padding:12px; font-family:Consolas,Monaco,monospace; font-size:12px; color:#a5f3fc; white-space:pre-wrap; max-height:240px; overflow-y:auto; }
+    .toast { position:fixed; right:18px; bottom:18px; background:var(--ok); color:#052e16; font-weight:700; padding:10px 15px; border-radius:10px; opacity:0; transform:translateY(8px); transition:all .2s ease; pointer-events:none; z-index:9999; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .ai-badge { font-size:11.5px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+    .ai-badge.on { color:#6ee7b7; border-color:rgba(16,185,129,.5); background:rgba(16,185,129,.12); }
+    .ai-note { font-size:12px; color:var(--muted); margin:0 0 10px; }
+    .ai-out { white-space:pre-wrap; font-size:13px; line-height:1.6; }
+    @media print { aside,.header-bar,.mobile-nav,.no-print { display:none !important; } body { background:#fff; color:#000; } .content { padding:0; } .card { border:none; padding:0; background:#fff; } }
+    @media (max-width:980px) { .layout { grid-template-columns:1fr; } aside { display:none; } .mobile-nav { display:flex; } .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; } .content { padding:14px 12px 48px; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="logo-box"><div class="logo-mark">v2</div><div><h1>Kifurushi Kikuu</h1><p>Zana Zote Zikifanya Kazi</p></div></div>
+      <nav id="sideNav">
+        <button class="nav-btn active" data-view="csv">1. Takwimu IG &amp; YT (CSV)</button>
+        <button class="nav-btn" data-view="crm">2. Mfumo wa CRM</button>
+        <button class="nav-btn" data-view="research">3. Utafiti YT &amp; Reddit</button>
+        <button class="nav-btn" data-view="invoice">4. Risiti ya PDF</button>
+        <button class="nav-btn" data-view="meeting">5. Mnakili Kikao</button>
+        <button class="nav-btn" data-view="images">6. Picha 1080x1350 WEBP</button>
+        <button class="nav-btn" data-view="reels">7. Reels &amp; Mawazo 20</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <div class="header-bar">
+        <div><h2 id="viewTitle">1. Dashibodi ya Takwimu za Instagram &amp; YouTube (CSV)</h2><p id="viewSub">Pakia faili la CSV au tumia data ya mfano kuona grafu na machapisho bora.</p></div>
+        <div class="row"><span class="ai-badge" id="aiBadge">🤖 AI: inakagua…</span><button class="btn btn-sm no-print" id="resetAllBtn">Rejesha Data ya Mfano</button></div>
+      </div>
+
+      <div class="mobile-nav no-print" id="mobileNav">
+        <button class="m-chip active" data-view="csv">1. CSV</button><button class="m-chip" data-view="crm">2. CRM</button><button class="m-chip" data-view="research">3. YT &amp; Reddit</button>
+        <button class="m-chip" data-view="invoice">4. Risiti PDF</button><button class="m-chip" data-view="meeting">5. Kikao</button><button class="m-chip" data-view="images">6. Picha WEBP</button><button class="m-chip" data-view="reels">7. Reels 20</button>
+      </div>
+
+      <!-- 1. CSV ANALYTICS -->
+      <section class="view-panel active" id="view-csv">
+        <div class="card">
+          <div class="card-head"><span>Faili la CSV (Instagram &amp; YouTube)</span>
+            <div class="row"><button class="btn btn-sm btn-cyan" id="dlCsvSampleBtn">Pakua Mfano CSV</button>
+              <label class="btn btn-sm btn-primary" style="margin:0;">Pakia CSV<input type="file" id="csvUpload" accept=".csv,text/csv" hidden /></label></div></div>
+          <div style="font-size:12px;color:var(--muted);">Safu: <code>platform,title,date,views,subscribers_gained,likes</code></div>
+        </div>
+        <div class="grid-4">
+          <div class="card"><div class="kpi-title">Jumla ya Views</div><div class="kpi-num" id="mViews">0</div><div class="kpi-note">IG + YT</div></div>
+          <div class="card"><div class="kpi-title">Subscribers / Wafuasi</div><div class="kpi-num" id="mSubs">0</div><div class="kpi-note">Wapya</div></div>
+          <div class="card"><div class="kpi-title">Jumla ya Likes</div><div class="kpi-num" id="mLikes">0</div><div class="kpi-note">Mwitikio</div></div>
+          <div class="card"><div class="kpi-title">Bora Zaidi</div><div class="kpi-num" id="mTopVal" style="font-size:18px;">-</div><div class="kpi-note" id="mTopName">-</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head">Grafu ya Views</div><canvas id="cViews" height="195"></canvas></div>
+          <div class="card"><div class="card-head">Grafu ya Subscribers</div><canvas id="cSubs" height="195"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>🤖 Ushauri wa AI kutoka kwenye data hii</span><button class="btn btn-sm btn-primary" id="csvAiBtn">Chambua kwa AI</button></div>
+          <div class="ai-out" id="csvAiOut" style="color:var(--muted);">Bonyeza "Chambua kwa AI" upate chapisho bora, mwenendo na hatua 3 za wiki ijayo.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Machapisho Yaliyopangwa kwa Views</span>
+            <select id="csvPlatFilter" style="width:auto;"><option value="ALL">Yote</option><option value="Instagram">Instagram</option><option value="YouTube">YouTube</option></select></div>
+          <div class="table-box"><table><thead><tr><th>#</th><th>Jukwaa</th><th>Kichwa</th><th>Tarehe</th><th>Views</th><th>Subscribers</th><th>Likes</th></tr></thead><tbody id="csvTbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- 2. CRM -->
+      <section class="view-panel" id="view-crm">
+        <div class="grid-4">
+          <div class="card"><div class="kpi-title">Wateja Wote</div><div class="kpi-num" id="crmTotal">0</div></div>
+          <div class="card"><div class="kpi-title">Mpya / Mazungumzo</div><div class="kpi-num" id="crmOpen">0</div></div>
+          <div class="card"><div class="kpi-title">Imeuzwa</div><div class="kpi-num" id="crmWon">0</div></div>
+          <div class="card"><div class="kpi-title">Mauzo ya Mwezi</div><div class="kpi-num" id="crmRev" style="color:#6ee7b7;">TZS 0</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head">Ongeza Mteja</div>
+            <form id="crmAddForm">
+              <div class="grid-2"><div class="field"><label>Jina</label><input type="text" id="cName" required placeholder="Jina la mteja" /></div><div class="field"><label>Simu</label><input type="text" id="cPhone" required placeholder="+255 7..." /></div></div>
+              <div class="grid-3"><div class="field"><label>Hatua</label><select id="cStage"><option>Mpya</option><option>Mazungumzo</option><option>Imeuzwa</option></select></div>
+                <div class="field"><label>Thamani (TZS)</label><input type="number" id="cVal" value="200000" min="0" required /></div><div class="field"><label>Simu Inayofuata</label><input type="date" id="cDate" required /></div></div>
+              <div class="field"><label>Maelezo</label><input type="text" id="cNote" placeholder="Dokezo fupi" /></div>
+              <button class="btn btn-primary" type="submit">Hifadhi Mteja</button>
+            </form></div>
+          <div class="card"><div class="card-head"><span>Vikumbusho vya Simu</span><button class="btn btn-sm btn-primary" id="crmAiBtn">🤖 Andika ujumbe wa follow-up</button></div><div id="crmReminders"></div><div class="ai-out" id="crmAiOut" style="margin-top:10px;"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Orodha ya Wateja</span>
+            <select id="crmFilter" style="width:auto;"><option value="ALL">Hatua Zote</option><option value="Mpya">Mpya</option><option value="Mazungumzo">Mazungumzo</option><option value="Imeuzwa">Imeuzwa</option></select></div>
+          <div class="table-box"><table><thead><tr><th>Mteja</th><th>Simu</th><th>Hatua</th><th>Thamani</th><th>Simu</th><th>Maelezo</th><th>Badili</th></tr></thead><tbody id="crmTbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- 3. RESEARCH + 10 IDEAS -->
+      <section class="view-panel" id="view-research">
+        <div class="card">
+          <div class="card-head">Utafiti wa Mada + Mawazo 10</div>
+          <p class="ai-note">Mawazo yanatengenezwa na AI ya Kelvin kwa ujuzi wake wa jumla — <b>si takwimu za moja kwa moja za YouTube au Reddit</b>. Yatumie kama mwanzo, kisha thibitisha kwenye jukwaa lenyewe.</p>
+          <div class="row"><input type="text" id="resTopic" style="flex:1;min-width:220px;" placeholder="Ingiza mada (mfano: Michezo ya Simu, AI, Biashara)..." /><button class="btn btn-primary" id="resRunBtn">Chambua &amp; Toa Mawazo 10</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head">Mitindo Inayofanya Kazi &amp; Kwanini</div><div id="resTrendBox"></div></div>
+          <div class="card"><div class="card-head"><span>Mawazo 10 Mapya</span><button class="btn btn-sm btn-cyan" id="resCopyBtn">Nakili Yote 10</button></div><div id="resIdeasBox"></div></div>
+        </div>
+      </section>
+
+      <!-- 4. PDF INVOICE -->
+      <section class="view-panel" id="view-invoice">
+        <div class="grid-2">
+          <div class="card no-print">
+            <div class="card-head">Taarifa za Risiti (PDF)</div>
+            <div class="grid-2"><div class="field"><label>Namba (Kiotomatiki)</label><input type="text" id="iNum" readonly /></div><div class="field"><label>Tarehe</label><input type="date" id="iDate" /></div></div>
+            <div class="field"><label>Wateja Waliohifadhiwa</label><select id="iClientPick"><option value="">-- Chagua mteja --</option></select></div>
+            <div class="grid-2"><div class="field"><label>Jina la Mteja</label><input type="text" id="iClientName" placeholder="Jina la mteja" /></div><div class="field"><label>Mawasiliano</label><input type="text" id="iClientContact" placeholder="Simu / Email" /></div></div>
+            <div class="grid-3"><div class="field" style="grid-column:span 2;"><label>Huduma / Bidhaa</label><input type="text" id="iDesc" placeholder="Mfano: Tovuti" /></div><div class="field"><label>Bei (TZS)</label><input type="number" id="iPrice" value="150000" min="0" /></div></div>
+            <div class="row" style="margin-bottom:12px;"><button class="btn btn-sm btn-ok" id="iAddBtn" type="button">+ Ongeza Huduma</button><button class="btn btn-sm" id="iSaveClientBtn" type="button">Hifadhi Mteja</button></div>
+            <div class="row"><button class="btn btn-primary" id="iPrintBtn" type="button">Pakua / Chapisha PDF</button><button class="btn btn-cyan" id="iNextBtn" type="button">Risiti Mpya (+1)</button></div>
+          </div>
+          <div class="card">
+            <div class="inv-sheet">
+              <div style="display:flex;justify-content:space-between;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:14px;">
+                <div><h3 style="margin:0;color:#0f172a;">RISITI YA MALIPO</h3><div style="font-size:12px;color:#475569;">Na: <strong id="pInvNum">INV-001</strong></div></div>
+                <div style="text-align:right;font-size:12px;color:#334155;"><div>Tarehe: <span id="pInvDate">-</span></div><div>Biashara: Kelvin Pela</div></div>
+              </div>
+              <div style="margin-bottom:12px;font-size:13px;"><div><strong>Mteja:</strong> <span id="pInvClient">Mteja</span></div><div style="color:#475569;" id="pInvContact">-</div></div>
+              <table><thead><tr><th>#</th><th>Huduma</th><th style="text-align:right;">Bei</th><th class="no-print">Futa</th></tr></thead><tbody id="pInvRows"></tbody></table>
+              <div style="margin-top:14px;text-align:right;font-size:15px;font-weight:800;">JUMLA: <span id="pInvTotal">TZS 0</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MEETING -->
+      <section class="view-panel" id="view-meeting">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">Sauti &amp; Nakala ya Kikao</div>
+            <p class="ai-note">Ukurasa huu <b>hauigeuzi sauti kuwa maandishi</b>. Cheza sauti, andika au bandika nakala (unaweza kutumia kuandika-kwa-sauti ya simu), kisha AI itatoa muhtasari na majukumu.</p>
+            <div class="field"><label>Pakia Sauti (MP3/WAV/M4A) kwa kusikiliza tu</label><input type="file" id="mAudioFile" accept="audio/*" /></div>
+            <audio id="mAudioEl" controls style="width:100%;margin-bottom:12px;"></audio>
+            <div class="field"><label>Nakala ya Kikao</label><textarea id="mText" rows="6" placeholder="Andika au bandika yaliyozungumzwa..."></textarea></div>
+            <div class="row"><button class="btn btn-primary" id="mAnalyzeBtn">Chambua Muhtasari &amp; Majukumu</button><button class="btn btn-sm" id="mSampleBtn">Mfano</button></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>Muhtasari &amp; Majukumu</span><button class="btn btn-sm btn-cyan" id="mDlBtn">Pakua .TXT</button></div>
+            <div class="field"><label>Muhtasari Mfupi</label><div id="mSumOut" class="item-box" style="display:block;">Bofya "Chambua Muhtasari &amp; Majukumu".</div></div>
+            <div class="field"><label>Nani Afanye Nini</label><div id="mActOut"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. IMAGES -->
+      <section class="view-panel" id="view-images">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">Picha Nyingi → 1080x1350, 85%, WEBP + Watermark</div>
+            <div class="drop-area" id="imgDrop"><strong>Bofya au buruta picha hapa</strong><div style="font-size:12px;color:var(--muted);">1080x1350 • Ubora 0.85 • .webp • Watermark</div><input type="file" id="imgFiles" accept="image/*" multiple hidden /></div>
+            <div class="grid-3"><div class="field"><label>Upana</label><input type="number" id="imgW" value="1080" /></div><div class="field"><label>Urefu</label><input type="number" id="imgH" value="1350" /></div><div class="field"><label>Ubora</label><input type="number" id="imgQ" step="0.05" min="0.1" max="1" value="0.85" /></div></div>
+            <div class="grid-2"><div class="field"><label>Watermark</label><input type="text" id="imgWm" value="@KelvinPela" /></div>
+              <div class="field"><label>Kona</label><select id="imgCorner"><option value="bottom-right">Chini Kulia</option><option value="bottom-left">Chini Kushoto</option><option value="top-right">Juu Kulia</option><option value="top-left">Juu Kushoto</option></select></div></div>
+            <div class="row"><button class="btn btn-primary" id="imgRunBtn">Chakata Picha (WEBP)</button><button class="btn btn-ok" id="imgZipBtn" disabled>Pakua Zote (.ZIP)</button></div>
+          </div>
+          <div class="card"><div class="card-head">Picha Zilizotoka (<span id="imgOutCount">0</span>)</div><div id="imgOutGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;"></div></div>
+        </div>
+      </section>
+
+      <!-- 7. REELS -->
+      <section class="view-panel" id="view-reels">
+        <div class="card">
+          <div class="card-head">Instagram Reels (Hook, Format, Length) + Mawazo 20</div>
+          <p class="ai-note">Mawazo 20 yanatengenezwa na AI ya Kelvin. Hizi si takwimu za Reels zilizofanikiwa kweli — ni mawazo ya kuanzia.</p>
+          <div class="row"><input type="text" id="rNiche" style="flex:1;min-width:220px;" placeholder="Ingiza niche ya Instagram..." /><button class="btn btn-primary" id="rRunBtn">Tunga Mawazo 20</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head">Mawazo Bora 2 (Hook, Format, Length)</div><div id="rTopBox"></div></div>
+          <div class="card"><div class="card-head"><span>Mawazo 20 ya Reels</span><button class="btn btn-sm btn-cyan" id="rCopy20Btn">Nakili 20</button></div><div id="r20Box" style="max-height:420px;overflow-y:auto;"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Hati ya Python (FFmpeg + Whisper: Pauza, Manukuu, Mipito Laini, 9:16)</span><button class="btn btn-sm btn-ok" id="pyCopyBtn">Nakili Hati</button></div>
+          <div class="script-pre" id="pyBox"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Imekamilika!</div>
+
+  <script>
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2400); }
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    /* ---------- AI ya Kelvin (inahitaji kuingia kama admin) ---------- */
+    const TOKEN = (function () { try { return localStorage.getItem("gamehubToken") || ""; } catch (e) { return ""; } })();
+    let AI_OK = false;
+    async function askAgent(msg) {
+      if (!TOKEN) throw new Error("Ingia kama admin kwanza ili kutumia AI.");
+      const r = await fetch("/api/admin/kelvin/chat", { method: "POST", headers: { "Authorization": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify({ message: msg }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 403 || r.status === 401) throw new Error("Huna ruhusa ya AI (ingia kama admin).");
+      if (!d.reply || d.success === false) throw new Error(d.error || d.reply || "AI imeshindwa. Angalia AI Center → Hali ya AI.");
+      return String(d.reply).replace(/<action>[\s\S]*?<\/action>/g, "").trim();
+    }
+    const listFrom = (txt, n) => String(txt).split(/\n+/).map(s => s.replace(/^\s*(?:\d+\s*[.)]|[-*•])\s*/, "").replace(/\*\*/g, "").trim()).filter(s => s.length > 12).slice(0, n);
+    function busy(btn, on, label) { btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = "⏳ AI inafikiria…"; } else btn.textContent = label || btn.dataset.l || btn.textContent; }
+    (async function checkAi() {
+      const b = document.getElementById("aiBadge");
+      if (!TOKEN) { b.textContent = "🤖 AI: ingia kama admin"; return; }
+      try { const r = await fetch("/api/auth/me", { headers: { Authorization: TOKEN } }); const d = await r.json(); AI_OK = !!(d.success && d.user && d.user.isAdmin); } catch (e) {}
+      b.textContent = AI_OK ? "🤖 AI ya Kelvin: ON" : "🤖 AI: admin pekee"; b.classList.toggle("on", AI_OK);
+    })();
+
+    const titles = {
+      csv: ["1. Dashibodi ya Takwimu za Instagram & YouTube (CSV)", "Pakia faili la CSV au tumia data ya mfano kuona grafu na machapisho bora."],
+      crm: ["2. Mfumo Rahisi wa Kusimamia Wateja (CRM)", "Fuatilia wateja, hatua, vikumbusho vya simu, na mauzo ya mwezi."],
+      research: ["3. Utafiti wa Mada + Mawazo 10", "Pata mitindo na mawazo 10 mapya ya maudhui kwa mada yako."],
+      invoice: ["4. Kitengeneza Risiti ya Malipo (PDF Invoice)", "Namba ya kiotomatiki, hifadhi ya wateja, na upakuaji/uchapishaji wa PDF."],
+      meeting: ["5. Mchambuzi wa Vikao", "Nakala ya kikao → muhtasari mfupi, na orodha ya nani afanye nini."],
+      images: ["6. Kichakata Picha za Wingi (1080x1350, 85%, WEBP)", "Geuza picha nyingi kuwa 1080x1350, ubora 85%, WEBP, na watermark."],
+      reels: ["7. Instagram Reels (Hook, Format, Length) + Mawazo 20 & FFmpeg", "Pata mawazo 20 na nakili hati ya Python ya FFmpeg + Whisper."]
+    };
+    function setView(v) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      document.querySelectorAll(".m-chip").forEach(c => c.classList.toggle("active", c.dataset.view === v));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.toggle("active", p.id === "view-" + v));
+      document.getElementById("viewTitle").textContent = titles[v][0]; document.getElementById("viewSub").textContent = titles[v][1];
+    }
+    document.getElementById("sideNav").addEventListener("click", e => { const b = e.target.closest(".nav-btn"); if (b) setView(b.dataset.view); });
+    document.getElementById("mobileNav").addEventListener("click", e => { const c = e.target.closest(".m-chip"); if (c) setView(c.dataset.view); });
+
+    // 1. CSV
+    const sampleCsv = [
+      { platform: "Instagram", title: "Siri 3 za Reels", date: "2026-12-01", views: 26500, subscribers_gained: 390, likes: 1980 },
+      { platform: "YouTube", title: "Kuanza na Zana Mpya", date: "2026-12-04", views: 41200, subscribers_gained: 640, likes: 3150 },
+      { platform: "Instagram", title: "Makosa 4 ya Maudhui", date: "2026-12-07", views: 18400, subscribers_gained: 210, likes: 1420 },
+      { platform: "YouTube", title: "Uchambuzi wa Wiki", date: "2026-12-10", views: 33900, subscribers_gained: 480, likes: 2640 }
+    ];
+    let csvData = JSON.parse(localStorage.getItem("v2_csv") || "null") || [...sampleCsv];
+    let chViews = null, chSubs = null;
+    function parseCsv(str) {
+      const lines = str.trim().split(/\r?\n/).filter(Boolean); if (lines.length < 2) return [];
+      const hdrs = lines[0].split(",").map(x => x.trim().toLowerCase());
+      return lines.slice(1).map(l => { const parts = l.split(",").map(x => x.trim()); const o = {}; hdrs.forEach((h, i) => o[h] = parts[i] ?? "");
+        return { platform: o.platform || "Instagram", title: o.title || "Chapisho", date: o.date || "2026-12-12", views: Number(o.views) || 0, subscribers_gained: Number(o.subscribers_gained || o.subscribers) || 0, likes: Number(o.likes) || 0 }; });
+    }
+    function drawCsv() {
+      const f = document.getElementById("csvPlatFilter").value;
+      const rows = (f === "ALL" ? csvData : csvData.filter(r => r.platform.toLowerCase() === f.toLowerCase())).slice().sort((a, b) => b.views - a.views);
+      document.getElementById("mViews").textContent = rows.reduce((s, r) => s + r.views, 0).toLocaleString();
+      document.getElementById("mSubs").textContent = rows.reduce((s, r) => s + r.subscribers_gained, 0).toLocaleString();
+      document.getElementById("mLikes").textContent = rows.reduce((s, r) => s + r.likes, 0).toLocaleString();
+      if (rows.length) { document.getElementById("mTopVal").textContent = rows[0].views.toLocaleString() + " views"; document.getElementById("mTopName").textContent = rows[0].title; }
+      document.getElementById("csvTbody").innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.platform)}</td><td>${esc(r.title)}</td><td>${esc(r.date)}</td><td>${r.views.toLocaleString()}</td><td>${r.subscribers_gained.toLocaleString()}</td><td>${r.likes.toLocaleString()}</td></tr>`).join("");
+      const lbls = rows.map(r => r.title.slice(0, 16));
+      if (chViews) chViews.destroy(); if (chSubs) chSubs.destroy();
+      if (window.Chart) {
+        chViews = new Chart(document.getElementById("cViews"), { type: "bar", data: { labels: lbls, datasets: [{ label: "Views", data: rows.map(r => r.views), backgroundColor: "rgba(99,102,241,0.75)", borderRadius: 6 }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+        chSubs = new Chart(document.getElementById("cSubs"), { type: "line", data: { labels: lbls, datasets: [{ label: "Subscribers", data: rows.map(r => r.subscribers_gained), borderColor: "#22d3ee", tension: 0.35 }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+      }
+      localStorage.setItem("v2_csv", JSON.stringify(csvData));
+    }
+    document.getElementById("csvUpload").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = ev => { const p = parseCsv(ev.target.result); if (p.length) { csvData = p; drawCsv(); toast("CSV imepakiwa!"); } }; rd.readAsText(f); });
+    document.getElementById("dlCsvSampleBtn").addEventListener("click", () => {
+      const out = ["platform,title,date,views,subscribers_gained,likes", ...sampleCsv.map(r => `${r.platform},${r.title},${r.date},${r.views},${r.subscribers_gained},${r.likes}`)].join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "text/csv" })); a.download = "mfano_ig_yt.csv"; a.click();
+    });
+    document.getElementById("csvPlatFilter").addEventListener("change", drawCsv);
+    document.getElementById("csvAiBtn").addEventListener("click", async e => {
+      const out = document.getElementById("csvAiOut"), btn = e.currentTarget; busy(btn, true);
+      try {
+        const rows = csvData.slice().sort((a, b) => b.views - a.views).slice(0, 40).map(r => `${r.platform} | ${r.title} | ${r.date} | views ${r.views} | subs ${r.subscribers_gained} | likes ${r.likes}`).join("\n");
+        out.style.color = ""; out.textContent = await askAgent("Chambua takwimu hizi za maudhui ya Instagram/YouTube. Taja chapisho bora na sababu, uwiano wa likes kwa views, mwelekeo, na hatua 3 za wiki ijayo. Tumia namba hizi tu:\n" + rows);
+      } catch (err) { out.style.color = "#fca5a5"; out.textContent = "❌ " + err.message; }
+      busy(btn, false);
+    });
+
+    // 2. CRM
+    const sampleCrm = [
+      { id: 1, name: "Salim Omary", phone: "+255 714 500 101", stage: "Imeuzwa", val: 350000, date: "2026-12-14", note: "Amelipa kikamilifu" },
+      { id: 2, name: "Zainab Musa", phone: "+255 752 600 202", stage: "Mazungumzo", val: 220000, date: "2026-12-13", note: "Anahitaji maelezo ya ziada" },
+      { id: 3, name: "Peter Paul", phone: "+255 688 700 303", stage: "Mpya", val: 150000, date: "2026-12-12", note: "Mteja mpya" }
+    ];
+    let crmList = JSON.parse(localStorage.getItem("v2_crm") || "null") || [...sampleCrm];
+    function drawCrm() {
+      const f = document.getElementById("crmFilter").value;
+      const rows = f === "ALL" ? crmList : crmList.filter(c => c.stage === f);
+      const won = crmList.filter(c => c.stage === "Imeuzwa");
+      document.getElementById("crmTotal").textContent = crmList.length;
+      document.getElementById("crmOpen").textContent = crmList.filter(c => c.stage !== "Imeuzwa").length;
+      document.getElementById("crmWon").textContent = won.length;
+      document.getElementById("crmRev").textContent = "TZS " + won.reduce((s, c) => s + Number(c.val || 0), 0).toLocaleString();
+      const cls = s => s === "Imeuzwa" ? "p-won" : (s === "Mazungumzo" ? "p-neg" : "p-new");
+      document.getElementById("crmTbody").innerHTML = rows.map(c => `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone)}</td><td><span class="pill ${cls(c.stage)}">${esc(c.stage)}</span></td><td>TZS ${Number(c.val).toLocaleString()}</td><td>${esc(c.date)}</td><td>${esc(c.note || "-")}</td>
+        <td><select onchange="setCrmStage(${c.id}, this.value)" style="width:auto;padding:4px 7px;font-size:12px;"><option ${c.stage === "Mpya" ? "selected" : ""}>Mpya</option><option ${c.stage === "Mazungumzo" ? "selected" : ""}>Mazungumzo</option><option ${c.stage === "Imeuzwa" ? "selected" : ""}>Imeuzwa</option></select>
+        <button class="btn btn-sm btn-err" onclick="delCrm(${c.id})">x</button></td></tr>`).join("");
+      document.getElementById("crmReminders").innerHTML = crmList.filter(c => c.stage !== "Imeuzwa").map(c => `<div class="item-box"><div><strong>${esc(c.name)}</strong> (${esc(c.phone)})<br/><span style="font-size:12px;color:var(--muted);">${esc(c.note || "Piga simu")}</span></div><span class="pill p-neg">${esc(c.date)}</span></div>`).join("") || `<div style="font-size:13px;color:var(--muted);">Hakuna vikumbusho.</div>`;
+      localStorage.setItem("v2_crm", JSON.stringify(crmList));
+    }
+    window.setCrmStage = function (id, st) { const x = crmList.find(c => c.id === id); if (x) { x.stage = st; drawCrm(); toast("Hatua imebadilishwa!"); } };
+    window.delCrm = function (id) { crmList = crmList.filter(c => c.id !== id); drawCrm(); };
+    document.getElementById("crmAddForm").addEventListener("submit", e => {
+      e.preventDefault();
+      crmList.push({ id: Date.now(), name: document.getElementById("cName").value.trim(), phone: document.getElementById("cPhone").value.trim(), stage: document.getElementById("cStage").value, val: Number(document.getElementById("cVal").value) || 0, date: document.getElementById("cDate").value || "2026-12-15", note: document.getElementById("cNote").value.trim() });
+      e.target.reset(); document.getElementById("cDate").value = "2026-12-15"; drawCrm(); toast("Mteja ameongezwa!");
+    });
+    document.getElementById("crmFilter").addEventListener("change", drawCrm);
+    document.getElementById("crmAiBtn").addEventListener("click", async e => {
+      const out = document.getElementById("crmAiOut"), btn = e.currentTarget, open = crmList.filter(c => c.stage !== "Imeuzwa");
+      if (!open.length) return toast("Hakuna wateja wa kufuatilia.");
+      busy(btn, true);
+      try { out.style.color = ""; out.textContent = await askAgent("Kwa kila mteja hapa chini andika ujumbe mfupi wa WhatsApp wa follow-up kwa Kiswahili cha heshima, na useme nani apigiwe simu kwanza kwa nini:\n" + open.map(c => `${c.name} | ${c.stage} | thamani TZS ${c.val} | simu inayofuata ${c.date} | ${c.note || ""}`).join("\n")); }
+      catch (err) { out.style.color = "#fca5a5"; out.textContent = "❌ " + err.message; }
+      busy(btn, false);
+    });
+
+    // 3. RESEARCH + 10 IDEAS
+    let ideas10 = [];
+    function drawIdeas() {
+      document.getElementById("resIdeasBox").innerHTML = ideas10.map((txt, i) => `<div class="item-box"><span style="font-size:13px;">${i + 1}. ${esc(txt)}</span><button class="btn btn-sm" onclick="cp(ideas10[${i}])">Nakili</button></div>`).join("") || `<div style="font-size:13px;color:var(--muted);">Bonyeza "Chambua &amp; Toa Mawazo 10".</div>`;
+    }
+    async function runRes(tRaw) {
+      const t = (tRaw || "").trim(); if (!t) return toast("Ingiza mada kwanza.");
+      const btn = document.getElementById("resRunBtn"); busy(btn, true);
+      try {
+        const txt = await askAgent(`Mada: "${t}". Toa sehemu mbili. Sehemu A, andika neno "MITINDO:" kisha mitindo 3 ya maudhui inayofanya kazi kwenye mada hii na kwa nini (mstari mmoja kila mmoja). Sehemu B, andika neno "MAWAZO:" kisha mawazo 10 ya kipekee yenye namba 1-10, kila moja na kichwa cha kuvutia na hook ya sekunde 3 za kwanza. Usiseme una data ya moja kwa moja ya YouTube/Reddit.`);
+        const parts = txt.split(/MAWAZO\s*:/i), trendTxt = (parts[0] || "").replace(/MITINDO\s*:/i, "");
+        document.getElementById("resTrendBox").innerHTML = listFrom(trendTxt, 3).map(x => `<div class="item-box"><div><span class="pill p-new">Mtindo</span><div style="margin-top:5px;font-size:13px;">${esc(x)}</div></div></div>`).join("");
+        ideas10 = listFrom(parts[1] || txt, 10); drawIdeas(); toast("Mawazo yametolewa!");
+      } catch (err) { document.getElementById("resTrendBox").innerHTML = `<div class="item-box" style="color:#fca5a5;">❌ ${esc(err.message)}</div>`; }
+      busy(btn, false);
+    }
+    document.getElementById("resRunBtn").addEventListener("click", () => runRes(document.getElementById("resTopic").value));
+    document.getElementById("resCopyBtn").addEventListener("click", () => cp(ideas10.join("\n")));
+
+    // 4. INVOICE
+    let invSeq = Number(localStorage.getItem("v2_inv_seq") || "1");
+    let invClients = JSON.parse(localStorage.getItem("v2_inv_clients") || "null") || [{ name: "Amina Juma", contact: "+255 712 111 000" }];
+    let invLineItems = [{ desc: "Huduma Kuu", price: 150000 }];
+    function drawInv() {
+      const num = "INV-" + String(invSeq).padStart(3, "0");
+      document.getElementById("iNum").value = num; document.getElementById("pInvNum").textContent = num;
+      document.getElementById("pInvDate").textContent = document.getElementById("iDate").value || "2026-12-12";
+      document.getElementById("pInvClient").textContent = document.getElementById("iClientName").value.trim() || "Mteja";
+      document.getElementById("pInvContact").textContent = document.getElementById("iClientContact").value.trim() || "-";
+      document.getElementById("pInvRows").innerHTML = invLineItems.map((it, idx) => `<tr><td>${idx + 1}</td><td>${esc(it.desc)}</td><td style="text-align:right;">TZS ${Number(it.price).toLocaleString()}</td><td class="no-print"><button class="btn btn-sm btn-err" onclick="delInvRow(${idx})">x</button></td></tr>`).join("");
+      document.getElementById("pInvTotal").textContent = "TZS " + invLineItems.reduce((s, x) => s + Number(x.price || 0), 0).toLocaleString();
+      const sel = document.getElementById("iClientPick"), prev = sel.value;
+      sel.innerHTML = `<option value="">-- Chagua mteja --</option>` + invClients.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join(""); sel.value = prev;
+      localStorage.setItem("v2_inv_seq", String(invSeq)); localStorage.setItem("v2_inv_clients", JSON.stringify(invClients));
+    }
+    window.delInvRow = function (i) { invLineItems.splice(i, 1); drawInv(); };
+    document.getElementById("iAddBtn").addEventListener("click", () => { const desc = document.getElementById("iDesc").value.trim(), price = Number(document.getElementById("iPrice").value) || 0; if (!desc) return toast("Weka huduma."); invLineItems.push({ desc, price }); document.getElementById("iDesc").value = ""; drawInv(); });
+    document.getElementById("iSaveClientBtn").addEventListener("click", () => { const name = document.getElementById("iClientName").value.trim(); if (!name) return toast("Weka jina la mteja."); invClients.push({ name, contact: document.getElementById("iClientContact").value.trim() || "-" }); drawInv(); toast("Mteja amehifadhiwa!"); });
+    document.getElementById("iClientPick").addEventListener("change", e => { const c = invClients[e.target.value]; if (c) { document.getElementById("iClientName").value = c.name; document.getElementById("iClientContact").value = c.contact; drawInv(); } });
+    document.getElementById("iNextBtn").addEventListener("click", () => { invSeq += 1; invLineItems = []; drawInv(); toast("Risiti mpya!"); });
+    document.getElementById("iPrintBtn").addEventListener("click", () => { setView("invoice"); drawInv(); window.print(); });
+    ["iDate", "iClientName", "iClientContact"].forEach(id => document.getElementById(id).addEventListener("input", drawInv));
+
+    // 5. MEETING
+    document.getElementById("mAudioFile").addEventListener("change", e => { if (e.target.files[0]) document.getElementById("mAudioEl").src = URL.createObjectURL(e.target.files[0]); });
+    document.getElementById("mSampleBtn").addEventListener("click", () => { document.getElementById("mText").value = "Kelvin atahakiki mfumo leo jioni. Amina atawapigia wateja kesho asubuhi."; });
+    document.getElementById("mAnalyzeBtn").addEventListener("click", async e => {
+      const txt = document.getElementById("mText").value.trim(); if (!txt) return toast("Weka nakala ya kikao.");
+      const btn = e.currentTarget, sum = document.getElementById("mSumOut"), act = document.getElementById("mActOut");
+      busy(btn, true);
+      try {
+        const r = await askAgent("Kutoka nakala hii ya kikao toa: neno \"MUHTASARI:\" kisha sentensi 2-4; kisha neno \"MAJUKUMU:\" kisha orodha ya mistari, kila mstari ukiwa 'Nani — afanye nini — lini (au tarehe haijatajwa)'. Tumia maneno ya nakala tu, usibuni.\n\nNAKALA:\n" + txt);
+        const m = r.split(/MAJUKUMU\s*:/i); sum.textContent = (m[0] || "").replace(/\*\*/g, "").replace(/MUHTASARI\s*:/i, "").trim() || r;
+        act.innerHTML = listFrom(m[1] || "", 20).map(s => `<div class="item-box"><span style="font-size:13px;">${esc(s)}</span></div>`).join("") || `<div class="item-box">Hakuna majukumu yaliyotajwa.</div>`;
+      } catch (err) {   // mbadala bila AI: sentensi za nakala
+        const sents = txt.split(/(?<=[.!?])\s+/).filter(Boolean); sum.textContent = sents.slice(0, 2).join(" ");
+        act.innerHTML = `<div class="item-box" style="color:#fcd34d;">⚠️ ${esc(err.message)} Nimeonyesha sentensi za nakala tu.</div>` + sents.map(s => `<div class="item-box"><span style="font-size:13px;">${esc(s)}</span></div>`).join("");
+      }
+      busy(btn, false);
+    });
+    document.getElementById("mDlBtn").addEventListener("click", () => {
+      const blob = new Blob([document.getElementById("mSumOut").textContent + "\n\n" + document.getElementById("mActOut").innerText], { type: "text/plain" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "kikao.txt"; a.click();
+    });
+
+    // 6. BATCH IMAGES
+    let rawImgs = [], outImgs = [];
+    const dArea = document.getElementById("imgDrop"), fInp = document.getElementById("imgFiles");
+    dArea.addEventListener("click", () => fInp.click()); dArea.addEventListener("dragover", e => e.preventDefault());
+    dArea.addEventListener("drop", e => { e.preventDefault(); rawImgs = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/")); toast(rawImgs.length + " picha zimechaguliwa."); });
+    fInp.addEventListener("change", e => { rawImgs = [...e.target.files].filter(f => f.type.startsWith("image/")); toast(rawImgs.length + " picha zimechaguliwa."); });
+    document.getElementById("imgRunBtn").addEventListener("click", async () => {
+      if (!rawImgs.length) return toast("Chagua picha kwanza.");
+      const w = Number(document.getElementById("imgW").value) || 1080, h = Number(document.getElementById("imgH").value) || 1350;
+      const q = Math.min(1, Math.max(0.1, Number(document.getElementById("imgQ").value) || 0.85));
+      const wm = document.getElementById("imgWm").value.trim(), cr = document.getElementById("imgCorner").value;
+      outImgs = [];
+      for (const f of rawImgs) {
+        const img = await new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; });
+        const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const ctx = cv.getContext("2d");
+        const sc = Math.max(w / img.width, h / img.height), dw = img.width * sc, dh = img.height * sc;
+        ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        if (wm) { ctx.font = "bold 32px sans-serif"; ctx.textBaseline = "middle"; const pad = 34, mw = ctx.measureText(wm).width; let x = cr.includes("right") ? w - mw - pad : pad, y = cr.includes("top") ? pad + 18 : h - pad - 18;
+          ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(x - 12, y - 22, mw + 24, 44); ctx.fillStyle = "#fff"; ctx.fillText(wm, x, y); }
+        const blob = await new Promise(r => cv.toBlob(r, "image/webp", q));
+        const name = f.name.replace(/\.[^.]+$/, "") + `_${w}x${h}.webp`;
+        outImgs.push({ name, blob, url: URL.createObjectURL(blob), kb: Math.round(blob.size / 1024) });
+      }
+      document.getElementById("imgOutCount").textContent = outImgs.length; document.getElementById("imgZipBtn").disabled = !outImgs.length;
+      document.getElementById("imgOutGrid").innerHTML = outImgs.map(x => `<div class="item-box" style="display:block;text-align:center;"><img src="${x.url}" style="width:100%;height:140px;object-fit:cover;border-radius:6px;" /><div style="font-size:11px;margin-top:5px;word-break:break-all;">${esc(x.name)}</div><div style="font-size:11px;color:var(--muted);">${x.kb} KB</div><a class="btn btn-sm btn-primary" style="margin-top:5px;width:100%;justify-content:center;" href="${x.url}" download="${esc(x.name)}">Pakua</a></div>`).join("");
+      toast("Picha zimekamilika!");
+    });
+    document.getElementById("imgZipBtn").addEventListener("click", async () => {
+      const z = new JSZip(); outImgs.forEach(x => z.file(x.name, x.blob)); const b = await z.generateAsync({ type: "blob" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "picha_1080x1350_webp.zip"; a.click();
+    });
+
+    // 7. REELS + 20 IDEAS + PYTHON SCRIPT
+    let reels20 = [];
+    function drawReels() {
+      document.getElementById("rTopBox").innerHTML = reels20.slice(0, 2).map((x, i) => `<div class="item-box"><div><strong>Wazo #${i + 1}</strong><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${esc(x)}</div></div></div>`).join("") || `<div style="font-size:13px;color:var(--muted);">Bonyeza "Tunga Mawazo 20".</div>`;
+      document.getElementById("r20Box").innerHTML = reels20.map((txt, i) => `<div class="item-box"><span style="font-size:12.5px;">${i + 1}. ${esc(txt)}</span><button class="btn btn-sm" onclick="cp(reels20[${i}])">Nakili</button></div>`).join("");
+    }
+    document.getElementById("rRunBtn").addEventListener("click", async e => {
+      const n = document.getElementById("rNiche").value.trim(); if (!n) return toast("Ingiza niche kwanza.");
+      const btn = e.currentTarget; busy(btn, true);
+      try { const txt = await askAgent(`Niche: "${n}". Toa mawazo 20 ya Reels za sekunde 15-45, yenye namba 1-20. Kila mstari uwe: HOOK (sekunde 0-2) | FORMAT (Quick Demo, Kabla/Baada, Orodha, POV au Hadithi) | MUDA | CTA. Changanya aina.`); reels20 = listFrom(txt, 20); drawReels(); toast("Mawazo 20 yametengenezwa!"); }
+      catch (err) { document.getElementById("rTopBox").innerHTML = `<div class="item-box" style="color:#fca5a5;">❌ ${esc(err.message)}</div>`; }
+      busy(btn, false, "Tunga Mawazo 20");
+    });
+    const pyCode = `import re, subprocess, whisper
+from pathlib import Path
+
+def process_video(inp: str, out: str = "out_9x16.mp4", model_name: str = "base"):
+    work = Path(".tmp_vid"); work.mkdir(exist_ok=True)
+    det = subprocess.run(["ffmpeg", "-i", inp, "-af", "silencedetect=noise=-35dB:d=0.6", "-f", "null", "-"], capture_output=True, text=True)
+    sil, st = [], None
+    for ln in det.stderr.splitlines():
+        a = re.search(r"silence_start:\\s*([0-9.]+)", ln)
+        b = re.search(r"silence_end:\\s*([0-9.]+)", ln)
+        if a: st = float(a.group(1))
+        elif b and st is not None: sil.append((st, float(b.group(1)))); st = None
+
+    clips, cur = [], 0.0
+    for idx, (s0, s1) in enumerate(sil + [(1e9, 1e9)]):
+        if s0 > cur + 0.25:
+            c = work / f"c_{idx:03d}.mp4"
+            vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:5,setsar=1[bg];[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,setsar=1[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=30,fade=t=in:st=0:d=0.08,format=yuv420p[v]"
+            subprocess.run(["ffmpeg", "-y", "-ss", f"{cur:.3f}", "-t", f"{s0-cur:.3f}", "-i", inp, "-filter_complex", vf, "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-c:a", "aac", str(c)], check=True)
+            clips.append(c)
+        cur = max(cur, s1)
+
+    lst = work / "list.txt"
+    lst.write_text("\\n".join(f"file '{c.resolve().as_posix()}'" for c in clips))
+    merged = work / "merged.mp4"
+    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(merged)], check=True)
+
+    m = whisper.load_model(model_name)
+    res = m.transcribe(str(merged), fp16=False)
+    def ts(t):
+        h, rem = divmod(int(t * 1000), 3600000); m, rem = divmod(rem, 60000); sec, ms = divmod(rem, 1000)
+        return f"{h:02d}:{m:02d}:{sec:02d},{ms:03d}"
+    srt = work / "sub.srt"
+    srt.write_text("\\n".join(f"{i}\\n{ts(seg['start'])} --> {ts(seg['end'])}\\n{seg['text'].strip()}\\n" for i, seg in enumerate(res.get("segments", []), 1)), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-i", str(merged), "-vf", f"subtitles='{srt.as_posix()}'", "-c:v", "libx264", "-c:a", "aac", out], check=True)
+`;
+    document.getElementById("pyBox").textContent = pyCode.trim();
+    document.getElementById("rCopy20Btn").addEventListener("click", () => cp(reels20.join("\n")));
+    document.getElementById("pyCopyBtn").addEventListener("click", () => cp(pyCode.trim()));
+    function cp(t) { navigator.clipboard.writeText(t).then(() => toast("Imenakiliwa!")); }
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => { csvData = [...sampleCsv]; crmList = [...sampleCrm]; localStorage.removeItem("v2_csv"); localStorage.removeItem("v2_crm"); drawCsv(); drawCrm(); toast("Data ya mfano imerejeshwa!"); });
+
+    document.getElementById("iDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("cDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    drawCsv(); drawCrm(); drawIdeas(); drawInv(); drawReels();
+  </script>
+</body>
+</html>
