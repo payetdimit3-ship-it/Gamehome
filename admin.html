@@ -103,6 +103,7 @@
       <button class="tab-btn" data-tab="aicenter">🤖 AI Center</button>
       <button class="tab-btn" data-tab="visitors">👀 Wageni (Live)</button>
       <button class="tab-btn" data-tab="storage">📁 Faili</button>
+      <button class="tab-btn" data-tab="zana">🧰 Zana</button>
       <button class="tab-btn" data-tab="ads">💰 Matangazo</button>
       <button class="tab-btn" data-tab="team">👥 Timu</button>
       <button class="tab-btn" data-tab="guides">🎓 Mafunzo</button>
@@ -758,6 +759,13 @@
         <div id="stQueue" style="display:grid;gap:8px;margin-top:10px"></div>
       </div>
       <div class="admin-form"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Faili zilizopo</h3><input type="search" id="stFilter" placeholder="Tafuta jina…" style="max-width:240px"></div><div id="stList" class="admin-list" style="margin-top:10px"><p style="color:#8f8faa">Inapakia…</p></div></div>
+    </div>
+
+    <!-- ═════════ 🧰 ZANA (Kifurushi Kikuu) ═════════ -->
+    <div class="tab-content" id="tab-zana" style="display:none;">
+      <h2>🧰 Zana — Kifurushi Kikuu</h2>
+      <p style="color:#8f8faa;margin:0 0 10px">Takwimu za CSV, CRM, utafiti wa mada, risiti ya PDF, kikao, picha za WEBP na Reels. Vitufe vya 🤖 vinatumia agent wako (Kelvin) pamoja na skills zake. <a href="zana.html" target="_blank" rel="noopener" style="color:#7dd3fc">Fungua kwenye dirisha lake ↗</a></p>
+      <iframe id="zanaFrame" data-src="zana.html" title="Zana" style="width:100%;height:calc(100vh - 190px);min-height:640px;border:1px solid #2a1f6b;border-radius:18px;background:#070c1a" loading="lazy"></iframe>
     </div>
 
     <div class="tab-content" id="tab-security" style="display:none;">
@@ -2818,6 +2826,7 @@
         if (btn.dataset.tab === 'aicenter') initAiCenter();
         if (btn.dataset.tab === 'team') loadTeam();
         if (btn.dataset.tab === 'ads') loadAds();
+        if (btn.dataset.tab === 'zana') { const f = document.getElementById('zanaFrame'); if (f && !f.src) f.src = f.dataset.src; }
         if (btn.dataset.tab === 'storage') initStorage();
         if (btn.dataset.tab === 'visitors') startVisitors();
         if (btn.dataset.tab === 'products') loadStoreMode();

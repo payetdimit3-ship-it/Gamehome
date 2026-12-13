@@ -82,3 +82,8 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 - **Home:** slider ya zamani (yenye dots nyingi) imeondolewa. Hero ya 3D, kicheza cha Trailers na promos (Cloud/Free Games) vimebaki; matangazo ya Hero Studio yanaonekana kama kadi.
 - **Agent ni roboti (KELVIN-BOT):** `zp-robot.js` — macho yanapepesa, mdomo unaongea akisoma jibu, masikio ya kijani akisikiliza, antena ya njano akifikiria. Yupo kwenye kichwa cha ukurasa wa agent na kwenye skrini ya simu ya "Ongea Live".
 - **Games za BURE:** chaguo kubwa "💰 Wanunue | 🎁 BURE" kwenye fomu ya bidhaa (bei inazimwa), onyo ukiweka BURE bila link ya download, kitufe cha haraka cha "🎁 Fanya BURE / 💰 Weka bei" kwenye orodha ya bidhaa, na swichi ya "Games mpya ziwe BURE kwa chaguo-msingi". Server: game ya BURE sasa inafuta bei na punguzo la zamani.
+
+## V41 — Zana (Kifurushi Kikuu) + skills 7 mpya za agent
+- **Admin → 🧰 Zana** (`zana.html`): takwimu za CSV, CRM, utafiti wa mada, risiti ya PDF, kikao, picha WEBP, Reels. Vitufe vya 🤖 vinaita agent (Kelvin) kwa mawazo 10/20 halisi, muhtasari wa kikao, ushauri wa CSV na ujumbe wa follow-up.
+- **Skills 7 mpya** kwenye maktaba ya agent: Takwimu za maudhui, CRM, Utafiti na mawazo 10, Risiti, Kikao, Picha kwa mitandao, Reels (jumla 18).
+- Marekebisho kwenye zana: hati ya Python ilikuwa na hitilafu mbili (backslash zilipotea ndani ya template ya JS; manukuu yote yalipewa sekunde 0–5) — zimerekebishwa; data ya CSV/CRM sasa inasafishwa dhidi ya HTML; maandishi ya kujaza nafasi yameondolewa.
