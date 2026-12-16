@@ -96,3 +96,57 @@
   }
   window.ZPTrailers = { mount: mount };
 })();
+
+/* ---- Trailers kando kwa kando (kama mwanzo) + kicheza cha dirisha ---- */
+(function () {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ytId = function (u) { var m = String(u || '').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ''; };
+  var thumb = function (p) { var id = ytId(p.trailerUrl); return p.imageUrl || (id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ''); };
+  var money = function (n) { return (window.ZP && ZP.money) ? ZP.money(n) : Number(n || 0).toLocaleString(); };
+  var priceText = function (p) { return p.status === 'soon' ? 'Inakuja' : p.free ? 'BURE' : money(p.price) + ' TZS'; };
+
+  function openPlayer(list, start) {
+    var i = start, auto = true, bound = false, m = document.createElement('div');
+    m.className = 'tcm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="tcm-box"><div class="tcm-stage" id="tcmStage"></div><div class="tcm-info" id="tcmInfo"></div>' +
+      '<button type="button" class="tcm-x" id="tcmX" aria-label="Funga">×</button><button type="button" class="tcm-nav l" id="tcmP" aria-label="Iliyotangulia">‹</button><button type="button" class="tcm-nav r" id="tcmN" aria-label="Inayofuata">›</button></div>';
+    document.body.appendChild(m); document.body.style.overflow = 'hidden';
+    function close() { m.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); window.removeEventListener('message', onMsg); }
+    function show() {
+      var p = list[i], id = ytId(p.trailerUrl), st = m.querySelector('#tcmStage');
+      st.innerHTML = id ? '<iframe src="https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="Trailer ya ' + esc(p.name) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+        : '<video src="' + esc(p.trailerUrl) + '" poster="' + esc(thumb(p)) + '" controls autoplay playsinline></video>';
+      var v = st.querySelector('video'); if (v) v.addEventListener('ended', next);
+      var fr = st.querySelector('iframe'); if (fr) fr.addEventListener('load', function () { try { fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*'); fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*'); } catch (e) {} });
+      var href = 'product.html?id=' + encodeURIComponent(p.id);
+      m.querySelector('#tcmInfo').innerHTML = '<div class="tcm-t"><b>' + esc(p.name) + '</b><span>' + esc(priceText(p)) + (p.discountPercent > 0 && !p.free ? ' <em>-' + p.discountPercent + '%</em>' : '') + '</span></div>' +
+        '<div class="tcm-b"><label class="tcm-auto"><input type="checkbox" id="tcmAuto"' + (auto ? ' checked' : '') + '> Inayofuata</label><a class="zp-btn sm" href="' + href + '">' + (p.status === 'soon' ? 'Angalia' : p.free ? 'Pakua Free' : 'Nunua') + '</a></div>';
+      m.querySelector('#tcmAuto').addEventListener('change', function (e) { auto = e.target.checked; });
+      m.querySelector('#tcmP').style.visibility = i > 0 ? '' : 'hidden'; m.querySelector('#tcmN').style.visibility = i < list.length - 1 ? '' : 'hidden';
+    }
+    function next() { if (auto && i < list.length - 1) { i++; show(); } }
+    function onMsg(e) { if (!/youtube\.com$/.test(String(e.origin).replace(/^https?:\/\//, ''))) return; try { var d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; if ((d && d.event === 'onStateChange' && d.info === 0) || (d && d.event === 'infoDelivery' && d.info && d.info.playerState === 0)) next(); } catch (x) {} }
+    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' && i < list.length - 1) { i++; show(); } else if (e.key === 'ArrowLeft' && i > 0) { i--; show(); } }
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    m.querySelector('#tcmX').addEventListener('click', close);
+    m.querySelector('#tcmP').addEventListener('click', function () { if (i > 0) { i--; show(); } });
+    m.querySelector('#tcmN').addEventListener('click', function () { if (i < list.length - 1) { i++; show(); } });
+    document.addEventListener('keydown', key); window.addEventListener('message', onMsg); show();
+  }
+
+  window.ZPTrailers.grid = function (root, opt) {
+    opt = opt || {}; if (!root) return;
+    ZP.loadProducts().then(function (products) {
+      var list = (products || []).filter(function (p) { return p.trailerUrl && p.status !== 'draft'; });
+      if (opt.limit) list = list.slice(0, opt.limit);
+      if (opt.onCount) opt.onCount(list.length);
+      if (!list.length) { root.innerHTML = '<div class="zp-empty"><h3>Bado hakuna trailers</h3><p>Admin akiweka trailer kwenye game, zitaonekana hapa.</p></div>'; return; }
+      root.innerHTML = '<div class="tcg">' + list.map(function (p, i) {
+        var img = thumb(p);
+        return '<button type="button" class="tcg-card" data-i="' + i + '" aria-label="Cheza trailer ya ' + esc(p.name) + '"><span class="th" style="--art:' + (window.ZP ? ZP.art(p.name) : '#222') + '">' + (img ? '<img loading="lazy" alt="" src="' + esc(img) + '" onerror="this.remove()">' : '') + '<span class="pl"><i>▶</i></span>' +
+          (p.discountPercent > 0 && !p.free && p.status !== 'soon' ? '<span class="zp-off" style="z-index:2">-' + p.discountPercent + '%</span>' : '') + '</span><span class="bd"><b>' + esc(p.name) + '</b><span>' + esc(priceText(p)) + '</span></span></button>';
+      }).join('') + '</div>';
+      root.querySelector('.tcg').addEventListener('click', function (e) { var c = e.target.closest('.tcg-card'); if (c) openPlayer(list, +c.dataset.i); });
+    });
+  };
+})();

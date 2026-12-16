@@ -213,7 +213,7 @@ const TRACKED_FILES = [
   'courses.json', 'movies.json', 'media.json',
   'ai_builder_runs.json', 'banners.json', 'settings.json',
   'public_chat.json', 'health_chats.json', 'boss_approvals.json', 'withdrawals.json', 'news.json', 'tv_channels.json',
-  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json', 'visitors.json', 'visitors_history.json', 'ai_custom.json', 'kelvin_skills.json'
+  'ai_memory.json', 'notifications.json', 'ai_agents.json', 'ads.json', 'visitors.json', 'visitors_history.json', 'ai_custom.json', 'kelvin_skills.json', 'kelvin_settings.json'
 ];
 
 function readJson(file, fallback) {
@@ -1736,6 +1736,20 @@ app.get('/api/my-orders', async (req, res) => {
 // ═══════════════════════════════════════════════════════════════
 // 🤖 AI INTEGRATION — CEREBRAS + PROVIDERS WOTE
 // ═══════════════════════════════════════════════════════════════
+// 📋 AI za website zilizo na key (kwa Timu ya AI ya agent)
+function configuredProviders() {
+  const E = process.env, out = [];
+  const add = (id, label, key, model, vision) => { if (key) out.push({ id, label, model, vision: !!vision }); };
+  add('cerebras', 'Cerebras', E.CEREBRAS_API_KEY, E.NEXUS_CEREBRAS_MODEL || 'gpt-oss-120b', false);
+  add('groq', 'Groq', E.GROQ_API_KEY, E.NEXUS_GROQ_MODEL || 'openai/gpt-oss-120b', true);
+  add('google', 'Google Gemini', E.GOOGLE_GENERATIVE_AI_API_KEY || E.GEMINI_API_KEY, E.NEXUS_GOOGLE_MODEL || 'gemini-2.0-flash-exp', true);
+  add('openrouter', 'OpenRouter', E.OPENROUTER_API_KEY, E.NEXUS_OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free', true);
+  add('deepseek', 'DeepSeek', E.DEEPSEEK_API_KEY, E.NEXUS_DEEPSEEK_MODEL || 'deepseek-chat', false);
+  add('openai', 'OpenAI', E.OPENAI_API_KEY, E.NEXUS_OPENAI_MODEL || 'gpt-4o-mini', true);
+  add('anthropic', 'Anthropic (Claude)', E.ANTHROPIC_API_KEY, E.NEXUS_ANTHROPIC_MODEL || 'claude-3-5-haiku-latest', true);
+  return out;
+}
+
 async function askAI(prompt, preferred, opts) {
   opts = opts || {};
   const SYS_DEFAULT = 'Wewe ni msaidizi wa GameHub Tanzania. Jibu kwa Kiswahili au Kiingereza kulingana na mteja. Kuwa mfupi, rafiki na wa kweli.';
@@ -1751,6 +1765,7 @@ async function askAI(prompt, preferred, opts) {
       if (r.ok && t) return String(t).trim();
       console.error('custom AI error:', (d && d.error && (d.error.message || d.error)) || r.status);
     } catch (e) { console.error('custom AI failed:', e.message); }
+    if (opts.only) return 'Samahani, AI haikupatikana kwa sasa (' + String(opts.custom.model || 'AI maalum') + ').';
     // ikishindwa, tumia AI za kawaida za website
   }
   const providers = {
@@ -1815,9 +1830,10 @@ async function askAI(prompt, preferred, opts) {
       ? process.env.NEXUS_AI_PRIMARY : configured[0]);
 
   const fallbackEnv = process.env.NEXUS_AI_FALLBACK;
-  const order = [primary]
+  let order = [primary]
     .concat(fallbackEnv && providers[fallbackEnv]?.key && fallbackEnv !== primary ? [fallbackEnv] : [])
     .concat(configured.filter(p => p !== primary && p !== fallbackEnv));
+  if (opts.only) order = providers[opts.only] && providers[opts.only].key ? [opts.only] : [];   // hakuna kurudi kwa AI nyingine (Baraza/jaribio)
 
   const clean = (value) => String(value || '').slice(0, 12000);
 
@@ -2890,7 +2906,7 @@ const VOICE = require('./zpvoice')({ app, crypto, getUserByToken });
 const PRESENCE = require('./zppresence')({ app, crypto, readJson, writeJson, getUserByToken, getIP });
 const ADS = require('./zpads')({ requireLogin: () => AIC.requireLogin(), app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
-const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, getUserByToken, cleanPublicText, cleanBody, buildAdminBriefing, readNews, readChannels, usersFile, supabaseOn: !!supabase, AIC, PRESENCE, ADS });
+const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, configuredProviders, getUserByToken, cleanPublicText, cleanBody, buildAdminBriefing, readNews, readChannels, usersFile, supabaseOn: !!supabase, AIC, PRESENCE, ADS });
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {
