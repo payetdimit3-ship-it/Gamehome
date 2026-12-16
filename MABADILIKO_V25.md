@@ -87,3 +87,8 @@ My Orders (muhtasari, picha), My Games (picha, tafuta), Free Games (kitufe kikub
 - **Admin → 🧰 Zana** (`zana.html`): takwimu za CSV, CRM, utafiti wa mada, risiti ya PDF, kikao, picha WEBP, Reels. Vitufe vya 🤖 vinaita agent (Kelvin) kwa mawazo 10/20 halisi, muhtasari wa kikao, ushauri wa CSV na ujumbe wa follow-up.
 - **Skills 7 mpya** kwenye maktaba ya agent: Takwimu za maudhui, CRM, Utafiti na mawazo 10, Risiti, Kikao, Picha kwa mitandao, Reels (jumla 18).
 - Marekebisho kwenye zana: hati ya Python ilikuwa na hitilafu mbili (backslash zilipotea ndani ya template ya JS; manukuu yote yalipewa sekunde 0–5) — zimerekebishwa; data ya CSV/CRM sasa inasafishwa dhidi ya HTML; maandishi ya kujaza nafasi yameondolewa.
+
+## V42 — Marekebisho ya Home + Timu ya AI
+- **Muhimu:** Home ilikuwa inakwama kwenye "Inapakia…" (platform, games, trailers) kwa sababu ya hitilafu ya JavaScript iliyobaki baada ya kuondoa slider. Imerekebishwa.
+- **Trailers kando kwa kando** kama mwanzo (kadi za safu, 2 kwa safu kwenye simu); kubonyeza kunafungua kicheza cha dirisha chenye ‹ › na Nunua/Pakua. Ukurasa wa Trailers (sinema) bado upo.
+- **⚡ Timu ya AI (Kelvin):** AI zote zenye key (za website + ulizoongeza) zinaonekana na kujaribiwa; zikishindwa zote za website, agent anajaribu AI ulizoongeza. **🏛️ Baraza la AI:** swali zito linaulizwa AI 2–4 kwa pamoja kisha jibu bora moja linaundwa. Fomu ya "Ongeza AI mpya" sasa iko wazi.

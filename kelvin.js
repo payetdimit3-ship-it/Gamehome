@@ -317,6 +317,45 @@ module.exports = function init(ctx) {
     const st = skillState(); st.custom = st.custom.filter(x => x.id !== req.params.id); await writeJson(SK_FILE, st); res.json({ success: true });
   });
 
+  /* ---------- ⚡ TIMU YA AI + BARAZA: AI zote zinamsaidia agent ---------- */
+  const SET_FILE = 'kelvin_settings.json';
+  const councilCfg = () => { const d = readJson(SET_FILE, {}) || {}; const c = d.council || {}; return { enabled: !!c.enabled, max: Math.max(2, Math.min(4, Number(c.max) || 3)) }; };
+  const failedReply = s => /^(AI API key haijawekwa|Samahani, AI haikupatikana|Kusoma picha kunahitaji)/.test(String(s || ''));
+  const stripTags = t => String(t || '').replace(/<(action|ask)[^>]*>[\s\S]*?<\/(action|ask)>/gi, '').trim();
+  function timeout(p, ms) { return Promise.race([p, new Promise(r => setTimeout(() => r('Samahani, AI haikupatikana (imechelewa).'), ms))]); }
+  async function runCouncil(prompt, opts, custom, max, question) {
+    const members = [];
+    if (custom && custom.baseUrl && custom.key) members.push({ name: custom.name, run: () => askAI(prompt, undefined, { ...opts, only: 'custom', maxTokens: 650, ...customOpts(custom) }) });
+    (typeof ctx.configuredProviders === 'function' ? ctx.configuredProviders() : []).forEach(p => members.push({ name: p.label, run: () => askAI(prompt, p.id, { ...opts, only: p.id, maxTokens: 650 }) }));
+    loadAis().filter(a => a.enabled !== false && a.baseUrl && a.key && (!custom || a.id !== custom.id)).forEach(a => members.push({ name: a.name, run: () => askAI(prompt, undefined, { ...opts, only: 'custom', maxTokens: 650, ...customOpts(a) }) }));
+    const picked = members.slice(0, max);
+    if (picked.length < 2) return { reply: '', names: [] };
+    const outs = await Promise.all(picked.map(m => timeout(Promise.resolve().then(m.run).catch(() => 'Samahani, AI haikupatikana'), 28000).then(t => ({ name: m.name, text: stripTags(t), bad: failedReply(t) }))));
+    const ok = outs.filter(o => !o.bad && o.text.length > 15);
+    if (ok.length < 2) return { reply: ok[0] ? ok[0].text : '', names: ok.map(o => o.name), single: true };
+    const synth = await askAI('SWALI LA BOSS:\n' + question + '\n\nHAYA NI MAJIBU YA AI ' + ok.length + ' ZA TIMU YAKO (kila moja ilijibu peke yake):\n' + ok.map((o, i) => '[AI ' + (i + 1) + ']\n' + o.text.slice(0, 2200)).join('\n\n') +
+      '\n\nKAZI YAKO: Andika jibu LA MWISHO moja lililo BORA: unganisha sehemu sahihi na zenye maana zaidi, ondoa makosa na ukinzani (kama AI zinapingana, chagua kinachoungwa mkono na TAARIFA ZA SASA, au sema kuna kutokubaliana), usitaje "AI 1/2" wala timu. Fuata mtindo na kanuni zote za maelekezo yako, na kama kitendo kinahitajika tumia block ya <action> kama kawaida.', undefined, { system: opts.system, maxTokens: opts.maxTokens || 1100 });
+    if (failedReply(synth)) return { reply: ok[0].text, names: ok.map(o => o.name), single: true };
+    return { reply: synth, names: ok.map(o => o.name) };
+  }
+  app.get('/api/admin/kelvin/team', (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
+    res.json({ success: true, providers: typeof ctx.configuredProviders === 'function' ? ctx.configuredProviders() : [], custom: loadAis().map(a => ({ id: a.id, name: a.name, icon: a.icon, model: a.model || '', external: !!(a.baseUrl && a.key), enabled: a.enabled !== false })), council: councilCfg() });
+  });
+  app.put('/api/admin/kelvin/council', async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
+    const b = req.body || {}, d = readJson(SET_FILE, {}) || {}, c = councilCfg();
+    d.council = { enabled: b.enabled !== undefined ? !!b.enabled : c.enabled, max: b.max !== undefined ? Math.max(2, Math.min(4, Number(b.max) || 3)) : c.max };
+    await writeJson(SET_FILE, d); res.json({ success: true, council: d.council });
+  });
+  app.post('/api/admin/kelvin/team/test', async (req, res) => {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Wewe si admin' });
+    const id = String((req.body || {}).id || ''), p = (typeof ctx.configuredProviders === 'function' ? ctx.configuredProviders() : []).find(x => x.id === id);
+    if (!p) return res.status(404).json({ success: false, error: 'AI hiyo haina key' });
+    const t0 = Date.now(), r = await timeout(askAI('Jibu neno moja tu: tayari', id, { only: id, maxTokens: 30, system: 'Jibu kwa neno moja.' }), 20000);
+    res.json({ success: !failedReply(r), ms: Date.now() - t0, reply: String(r).slice(0, 80), error: failedReply(r) ? 'Imeshindwa — key au model si sahihi, au kikomo kimeisha' : '' });
+  });
+
   const kelvinRate = new Map();
   async function runPersona(id, q, extraSys, images) {
     const p = (AIC.PERSONAS || {})[id], c = loadAis().find(x => x.id === id && x.enabled !== false);
@@ -339,7 +378,15 @@ module.exports = function init(ctx) {
     const skills = pickSkills(message, custom);
     const prompt = mem + 'Boss: ' + (message || '(ametuma picha — ichambue)');
     const opts = { system: system + skillPrompt(skills), maxTokens: b.voice ? 420 : 1100, images, ...(custom ? customOpts(custom) : {}) };
-    let reply = await askAI(prompt, custom && custom.provider !== 'auto' ? custom.provider : undefined, opts);
+    let council = [], reply = '';
+    const cs = councilCfg();
+    if (cs.enabled && !b.voice && !(images && images.length) && String(message || '').length > 25) {
+      try { const r = await runCouncil(prompt, opts, custom, cs.max, message); reply = r.reply; council = r.names || []; } catch (e) { reply = ''; council = []; }
+    }
+    if (!reply) { reply = await askAI(prompt, custom && custom.provider !== 'auto' ? custom.provider : undefined, opts); }
+    if (failedReply(reply)) {   // AI zote za website zimeshindwa → jaribu AI maalum ulizoongeza
+      for (const a of loadAis().filter(x => x.enabled !== false && x.baseUrl && x.key)) { const t = await askAI(prompt, undefined, { ...opts, only: 'custom', ...customOpts(a) }); if (!failedReply(t)) { reply = t; council = council.concat([a.name]); break; } }
+    }
     const failed = s => /^(AI API key haijawekwa|Samahani, AI haikupatikana|Kusoma picha kunahitaji)/.test(String(s));
     const delegated = [];
     if (!custom && !failed(reply)) {
@@ -355,7 +402,7 @@ module.exports = function init(ctx) {
     const { clean, acts } = failed(reply) ? { clean: reply, acts: [] } : AIC.extractActions(reply);
     const actions = custom ? [] : AIC.queueActions(acts, user);
     if (!failed(reply)) AIC.memSave(key, message || '[picha]', clean, images.length > 0);
-    res.json({ success: !failed(reply), reply: clean, actions, delegated, skills: skills.map(s => s.icon + ' ' + s.name), ai: custom ? custom.name : 'Kelvin Gaming Agent' });
+    res.json({ success: !failed(reply), reply: clean, actions, delegated, skills: skills.map(s => s.icon + ' ' + s.name), council, ai: custom ? custom.name : 'Kelvin Gaming Agent' });
   });
   app.get('/api/admin/kelvin/history', (req, res) => {
     const user = isAdmin(req); if (!user) return res.status(403).json({ error: 'Wewe si admin' });

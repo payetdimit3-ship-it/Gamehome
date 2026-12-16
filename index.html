@@ -94,8 +94,6 @@
   var esc = ZP.esc;
   // Fill icon placeholders
   document.querySelectorAll('[data-ic]').forEach(function(el){ el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic)); });
-  document.getElementById('zpPrev').innerHTML = ZP.icon('chevl');
-  document.getElementById('zpNext').innerHTML = ZP.icon('chevr');
 
   /* ---------- Categories ---------- */
   var catsEl = document.getElementById('zpCats');
@@ -128,8 +126,8 @@
     });
   });
 
-  /* ---------- Trailers (sinema) ---------- */
-  (function mountTrl(n){ if(window.ZPTrailers){ ZPTrailers.mount(document.getElementById('zpTrailers'),{ onCount:function(c){ var e=document.getElementById('trlCount'); if(e) e.innerHTML=c+' trailers • <a href="trailers.html" style="color:#7dd3fc">Zote &rarr;</a>'; } }); } else if(n<60){ setTimeout(function(){ mountTrl(n+1); },100); } })(0);
+  /* ---------- Trailers (kando kwa kando; kubonyeza kunafungua kicheza) ---------- */
+  (function mountTrl(n){ if(window.ZPTrailers){ ZPTrailers.grid(document.getElementById('zpTrailers'),{ onCount:function(c){ var e=document.getElementById('trlCount'); if(e) e.innerHTML=c+' trailers • <a href="trailers.html" style="color:#7dd3fc">Sinema &rarr;</a>'; } }); } else if(n<80){ setTimeout(function(){ mountTrl(n+1); },100); } })(0);
 
   /* ---------- AI helpers ---------- */
   function openChat(text){

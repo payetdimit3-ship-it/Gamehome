@@ -686,6 +686,17 @@
             <div id="kgRepOut"></div>
           </div>
           <div class="admin-form" style="margin:0">
+            <h3 style="margin:0 0 6px">⚡ Timu ya AI — zote zinamsaidia agent</h3>
+            <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">AI zote zenye key (za website na ulizoziongeza) ni timu ya agent wako. Zikishindwa moja, nyingine inachukua nafasi. Ukiwasha <b>Baraza la AI</b>, swali zito linaulizwa AI kadhaa kwa pamoja, kisha jibu bora moja linaundwa — nguvu zaidi, lakini polepole kidogo.</p>
+            <div id="kgTeam" style="display:grid;gap:6px"></div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px dashed #4a37c2;border-radius:12px">
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:700;margin:0"><input type="checkbox" id="kgCouncilOn" style="width:auto"> 🏛️ Baraza la AI</label>
+              <label style="margin:0;font-size:13px">AI ngapi <select id="kgCouncilMax" style="width:auto"><option>2</option><option selected>3</option><option>4</option></select></label>
+              <span id="kgCouncilMsg" class="pay-status"></span>
+            </div>
+            <p style="margin:8px 0 0;font-size:12.5px;color:#9db0da">➕ Kuongeza AI mpya (OpenAI, Gemini, Groq, OpenRouter, DeepSeek…): tumia fomu ya "Ongeza AI mpya" hapa chini — AI utakayoiongeza inaingia kwenye timu moja kwa moja.</p>
+          </div>
+          <div class="admin-form" style="margin:0">
             <h3 style="margin:0 0 6px">🧩 Skills za Agent</h3>
             <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Skill ni kifurushi cha maelekezo ambacho agent anakitumia <b>kiotomatiki</b> swali likilingana (mfano swali la "tangazo" linaamsha skill ya Matangazo). Washa/zima, ongeza yako, au <b>leta skill</b> kwa kubandika maandishi ya SKILL.md.</p>
             <div id="kgSkills" style="display:grid;gap:6px"></div>
@@ -709,7 +720,7 @@
             <h3 style="margin:0 0 8px">🧠 AI Zangu (timu ya Kelvin)</h3>
             <p style="color:#8f8faa;font-size:12.5px;margin:0 0 8px">Kelvin anaweza kuwauliza AI hizi anapohitaji ushauri. Ongeza AI mpya hapa chini — kwa kazi yoyote (mhasibu, mtafsiri, mtaalamu wa masoko…).</p>
             <div id="kgAis"></div>
-            <details style="margin-top:8px" id="kaDetails"><summary style="cursor:pointer;color:#7dd3fc" id="kaSummary">➕ Ongeza AI mpya</summary>
+            <details style="margin-top:8px" id="kaDetails" open><summary style="cursor:pointer;color:#7dd3fc" id="kaSummary">➕ Ongeza AI mpya</summary>
               <div style="display:grid;gap:8px;margin-top:8px">
                 <div style="display:flex;gap:6px"><input type="text" id="kaIcon" maxlength="4" placeholder="🤖" style="width:60px"><input type="text" id="kaName" maxlength="40" placeholder="Jina (mf. Mhasibu)" style="flex:1"></div>
                 <textarea id="kaPrompt" rows="3" maxlength="3000" placeholder="Kazi yake: Wewe ni mhasibu wa duka la games Tanzania. Unachambua mapato, gharama na faida…"></textarea>
@@ -2735,6 +2746,27 @@
       document.getElementById('skAdd').addEventListener('click', async () => { const m = document.getElementById('skMsg'); const r = await (await fetch('/api/admin/kelvin/skills', { method: 'POST', headers: AH(), body: JSON.stringify({ icon: document.getElementById('skIcon').value, name: document.getElementById('skName').value, desc: document.getElementById('skDesc').value, triggers: document.getElementById('skTrig').value, instructions: document.getElementById('skIns').value }) })).json(); m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imeongezwa' : '❌ ' + (r.error || 'Hitilafu'); if (r.success) { ['skIcon', 'skName', 'skDesc', 'skTrig', 'skIns'].forEach(i => document.getElementById(i).value = ''); kgSkillsLoad(); } });
       document.getElementById('skImpGo').addEventListener('click', async () => { const m = document.getElementById('skImpMsg'); const r = await (await fetch('/api/admin/kelvin/skills/import', { method: 'POST', headers: AH(), body: JSON.stringify({ text: document.getElementById('skImp').value }) })).json(); m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? '✅ Imeletwa: ' + r.skill.name + ' (maneno ya kuiamsha: ' + r.skill.triggers.slice(0, 5).join(', ') + ')' : '❌ ' + (r.error || 'Hitilafu'); if (r.success) { document.getElementById('skImp').value = ''; kgSkillsLoad(); } });
       kgSkillsLoad();
+      // ---- Timu ya AI + Baraza ----
+      async function kgTeamLoad() {
+        const box = document.getElementById('kgTeam'); if (!box) return;
+        let d; try { d = await (await fetch('/api/admin/kelvin/team', { headers: AH() })).json(); } catch (e) { return; }
+        if (!d || !d.success) return;
+        const ext = d.custom.filter(a => a.external);
+        box.innerHTML = (d.providers.length ? d.providers.map(p => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #2a1f6b;border-radius:12px;background:rgba(255,255,255,.03)"><div><b>✅ ${escAdmin(p.label)}</b> <small style="color:#9db0da">${escAdmin(p.model)}${p.vision ? ' • 🖼️ picha' : ''}</small><br><small id="kgTm_${p.id}" style="color:#8f8faa">Imeunganishwa (key ipo kwenye Render)</small></div><button class="btn-secondary" type="button" data-tmtest="${p.id}">🧪 Jaribu</button></div>`).join('') : '<p style="color:#ff8a8a;margin:0">Hakuna AI ya website yenye key. Weka GROQ_API_KEY au GOOGLE_GENERATIVE_AI_API_KEY kwenye Render, au ongeza AI hapa chini.</p>') +
+          (ext.length ? ext.map(a => `<div style="padding:8px 10px;border:1px solid #2a1f6b;border-radius:12px;background:rgba(255,255,255,.03)"><b>${escAdmin(a.icon || '🤖')} ${escAdmin(a.name)}</b> <small style="color:#9db0da">AI uliyoongeza • ${escAdmin(a.model)}${a.enabled ? '' : ' • imezimwa'}</small></div>`).join('') : '<small style="color:#8f8faa">AI ulizoongeza mwenyewe zinaonekana hapa.</small>') +
+          `<small style="color:#9db0da">Jumla ya AI kwenye timu: <b>${d.providers.length + ext.length}</b>${(d.providers.length + ext.length) < 2 ? ' — Baraza linahitaji angalau 2' : ''}</small>`;
+        document.getElementById('kgCouncilOn').checked = !!d.council.enabled; document.getElementById('kgCouncilMax').value = String(d.council.max);
+      }
+      document.getElementById('kgTeam').addEventListener('click', async e => {
+        const b = e.target.closest('[data-tmtest]'); if (!b) return; const s = document.getElementById('kgTm_' + b.dataset.tmtest); b.disabled = true; s.style.color = '#9db0da'; s.textContent = '⏳ Inajaribu…';
+        try { const r = await (await fetch('/api/admin/kelvin/team/test', { method: 'POST', headers: AH(), body: JSON.stringify({ id: b.dataset.tmtest }) })).json(); s.style.color = r.success ? '#2be879' : '#ff6b8a'; s.textContent = r.success ? '✅ Inafanya kazi (' + r.ms + ' ms)' : '❌ ' + (r.error || 'Imeshindwa'); } catch (x) { s.style.color = '#ff6b8a'; s.textContent = '❌ Hitilafu ya mtandao'; }
+        b.disabled = false;
+      });
+      ['kgCouncilOn', 'kgCouncilMax'].forEach(id => document.getElementById(id).addEventListener('change', async () => {
+        const m = document.getElementById('kgCouncilMsg'); const r = await (await fetch('/api/admin/kelvin/council', { method: 'PUT', headers: AH(), body: JSON.stringify({ enabled: document.getElementById('kgCouncilOn').checked, max: document.getElementById('kgCouncilMax').value }) })).json();
+        m.style.color = r.success ? '#2be879' : '#ff6b8a'; m.textContent = r.success ? (r.council.enabled ? '✅ Baraza limewashwa' : 'Baraza limezimwa') : '❌ Hitilafu';
+      }));
+      kgTeamLoad();
       kaShowPreset();
     }
 
