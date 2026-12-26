@@ -1,6 +1,6 @@
 /* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
 (function(){ try{ var h=document.head; if(!document.querySelector('link[href="zp-3d.css"]')){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='zp-3d.css'; h.appendChild(l); }
-  ['zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
+  ['zp-i18n.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
   var ZP = window.ZP = window.ZP || {};
@@ -199,6 +199,26 @@
           : '<a class="zp-btn sm" href="login.html" aria-label="Ingia">'+ZP.icon('user')+'<span class="lbl">Ingia</span></a>')+
       '</div>';
     main.appendChild(header);
+    // Language switch SW|EN at top header (not settings)
+    (function(){
+      function putLang(){
+        var actions = header.querySelector('.zp-head-actions');
+        if (!actions) return;
+        if (window.ZPi18n && ZPi18n.mountInHeader) { ZPi18n.mountInHeader(actions); ZPi18n.apply(document); }
+        else if (!actions.querySelector('.zp-lang-switch')) {
+          // fallback inline if zp-i18n not ready yet
+          var box=document.createElement('div'); box.className='zp-lang-switch'; box.setAttribute('role','group');
+          var cur=(function(){try{return localStorage.getItem('zp_lang')||'sw';}catch(e){return 'sw';}})();
+          box.innerHTML='<button type="button" class="zp-lang-btn'+(cur==='sw'?' on':'')+'" data-lang="sw">SW</button><button type="button" class="zp-lang-btn'+(cur==='en'?' on':'')+'" data-lang="en">EN</button>';
+          if(!document.getElementById('zp-i18n-css')){var st=document.createElement('style');st.id='zp-i18n-css';st.textContent='.zp-lang-switch{display:inline-flex;gap:2px;background:rgba(12,14,28,.9);border:1px solid #2f3358;border-radius:999px;padding:2px}.zp-lang-btn{border:0;background:transparent;color:#9db0da;font:800 11px/1 Inter,system-ui,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer}.zp-lang-btn.on{background:linear-gradient(135deg,#7b2ff7,#4f46e5);color:#fff}';document.head.appendChild(st);}
+          box.onclick=function(e){var b=e.target.closest('[data-lang]');if(!b)return;var L=b.getAttribute('data-lang');try{localStorage.setItem('zp_lang',L);}catch(x){} if(window.ZPi18n) ZPi18n.setLang(L); else location.reload();};
+          actions.insertBefore(box, actions.firstChild);
+        }
+      }
+      putLang();
+      // retry once zp-i18n loads
+      var n=0;(function wait(){ if(window.ZPi18n){ putLang(); } else if(n++<40) setTimeout(wait,50); })();
+    })();
 
     var area = document.createElement('main'); area.className='zp-content'; area.id='zpContent';
     if (host){ host.querySelectorAll(':scope > .topbar').forEach(function(e){ e.remove(); }); area.appendChild(host); }

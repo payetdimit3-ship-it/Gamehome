@@ -136,17 +136,43 @@
 
   window.ZPTrailers.grid = function (root, opt) {
     opt = opt || {}; if (!root) return;
-    ZP.loadProducts().then(function (products) {
-      var list = (products || []).filter(function (p) { return p.trailerUrl && p.status !== 'draft'; });
-      if (opt.limit) list = list.slice(0, opt.limit);
+    var loadingMsg = (window.ZPi18n && ZPi18n.t('trl.loading')) || 'Inapakia trailers…';
+    root.innerHTML = '<div class="zp-empty"><p>' + esc(loadingMsg) + '</p></div>';
+    function empty() {
+      var title = (window.ZPi18n && ZPi18n.t('trl.empty')) || 'Bado hakuna trailers';
+      var hint = (window.ZPi18n && ZPi18n.t('trl.empty.hint')) || 'Admin akiweka Trailer URL kwenye game, zitaonekana hapa.';
+      root.innerHTML = '<div class="zp-empty"><h3>' + esc(title) + '</h3><p>' + esc(hint) + '</p><p style="margin-top:10px"><a class="zp-btn ghost sm" href="trailers.html">' + esc((window.ZPi18n && ZPi18n.t('trl.cinema')) || 'Sinema →') + '</a></p></div>';
+    }
+    function render(list) {
       if (opt.onCount) opt.onCount(list.length);
-      if (!list.length) { root.innerHTML = '<div class="zp-empty"><h3>Bado hakuna trailers</h3><p>Admin akiweka trailer kwenye game, zitaonekana hapa.</p></div>'; return; }
+      if (!list.length) { empty(); return; }
       root.innerHTML = '<div class="tcg">' + list.map(function (p, i) {
         var img = thumb(p);
         return '<button type="button" class="tcg-card" data-i="' + i + '" aria-label="Cheza trailer ya ' + esc(p.name) + '"><span class="th" style="--art:' + (window.ZP ? ZP.art(p.name) : '#222') + '">' + (img ? '<img loading="lazy" alt="" src="' + esc(img) + '" onerror="this.remove()">' : '') + '<span class="pl"><i>▶</i></span>' +
           (p.discountPercent > 0 && !p.free && p.status !== 'soon' ? '<span class="zp-off" style="z-index:2">-' + p.discountPercent + '%</span>' : '') + '</span><span class="bd"><b>' + esc(p.name) + '</b><span>' + esc(priceText(p)) + '</span></span></button>';
       }).join('') + '</div>';
       root.querySelector('.tcg').addEventListener('click', function (e) { var c = e.target.closest('.tcg-card'); if (c) openPlayer(list, +c.dataset.i); });
-    });
+    }
+    var tries = 0;
+    (function attempt() {
+      tries++;
+      if (!window.ZP || typeof ZP.loadProducts !== 'function') {
+        if (tries < 40) return setTimeout(attempt, 100);
+        root.innerHTML = '<div class="zp-empty"><h3>Trailers hazikupatikana</h3><button type="button" class="zp-btn sm" id="tcgRetry">' + esc((window.ZPi18n && ZPi18n.t('trl.retry')) || '↻ Jaribu tena') + '</button></div>';
+        var b = root.querySelector('#tcgRetry'); if (b) b.onclick = function () { tries = 0; root.innerHTML = '<div class="zp-empty"><p>' + esc(loadingMsg) + '</p></div>'; attempt(); };
+        return;
+      }
+      ZP.loadProducts().then(function (products) {
+        var list = (products || []).filter(function (p) { return p.trailerUrl && String(p.trailerUrl).trim() && p.status !== 'draft'; });
+        if (opt.limit) list = list.slice(0, opt.limit);
+        render(list);
+      }).catch(function () {
+        if (tries < 3) setTimeout(attempt, 500 * tries);
+        else {
+          root.innerHTML = '<div class="zp-empty"><h3>Trailers hazikupatikana</h3><p>Angalia muunganisho.</p><button type="button" class="zp-btn sm" id="tcgRetry">' + esc((window.ZPi18n && ZPi18n.t('trl.retry')) || '↻ Jaribu tena') + '</button></div>';
+          var b = root.querySelector('#tcgRetry'); if (b) b.onclick = function () { tries = 0; attempt(); };
+        }
+      });
+    })();
   };
 })();

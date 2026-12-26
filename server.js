@@ -1679,8 +1679,154 @@ app.post('/api/manual-pay', async (req, res) => {
   await writeJson('orders.json', orders);
   await useCoupon(calc.couponCode);
   logSecurity('MANUAL_PAYMENT_SUBMITTED', 'Ripoti ya malipo manual kutoka ' + user.email, 'LOW', getIP(req));
-  res.json({ success: true, message: '✅ Ripoti imepokelewa! Admin atahakiki malipo (kwa kawaida ndani ya saa chache). Download yako itaonekana kwenye "My Orders" ikishathibitishwa.', tx_ref: orderRef, amount: calc.total });
+  
+res.json({ success: true, message: '✅ Ripoti imepokelewa! Admin atahakiki malipo (kwa kawaida ndani ya saa chache). Download yako itaonekana kwenye "My Orders" ikishathibitishwa.', tx_ref: orderRef, amount: calc.total });
 });
+
+// 💳 Visa / Mastercard
+app.post('/api/card-pay', async (req, res) => {
+  const user = getUserByToken(req);
+  if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
+  try {
+    const { items, coupon, shipping, cardName, email } = req.body || {};
+    const calc = priceCart(items, coupon, shipping);
+    if (calc.error) return res.status(400).json({ error: calc.error });
+    const orderReference = 'CARD' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
+    const orders = readJson('orders.json', []);
+    orders.push({ tx_ref: orderReference, customer: user.email, customerName: cleanPublicText(cardName || user.name, 80), customerEmail: cleanPublicText(email || user.email, 120), amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, shipping: calc.shipping, items: calc.items, provider: 'Card', status: 'pending_card', date: new Date().toISOString() });
+    await writeJson('orders.json', orders);
+    await useCoupon(calc.couponCode);
+    logSecurity('CARD_PAYMENT_STARTED', 'Card ' + orderReference + ' by ' + user.email, 'LOW', getIP(req));
+    let checkoutUrl = null;
+    if (process.env.CLICKPESA_CLIENT_ID && process.env.CLICKPESA_API_KEY) {
+      try {
+        const token = await getClickPesaToken();
+        const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+        const proto = req.headers['x-forwarded-proto'] || 'https';
+        const body = JSON.stringify({ amount: String(calc.total), currency: 'TZS', orderReference, customerName: cardName || user.name || 'Customer', customerEmail: email || user.email, returnUrl: proto + '://' + host + '/success.html?ref=' + encodeURIComponent(orderReference), cancelUrl: proto + '://' + host + '/checkout.html' });
+        for (const ep of ['/payments/initiate-card-payment', '/payments/hosted-checkout', '/payments/card-checkout']) {
+          try {
+            const r = await fetch(CLICKPESA_BASE + ep, { method: 'POST', headers: { Authorization: token, 'Content-Type': 'application/json' }, body });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok && (data.checkoutUrl || data.redirectUrl || data.url || data.paymentUrl)) { checkoutUrl = data.checkoutUrl || data.redirectUrl || data.url || data.paymentUrl; break; }
+          } catch (e) {}
+        }
+      } catch (e) { console.error('card init', e.message); }
+    }
+    if (checkoutUrl) return res.json({ success: true, tx_ref: orderReference, amount: calc.total, checkoutUrl });
+    return res.json({ success: true, tx_ref: orderReference, amount: calc.total, message: 'Order ya kadi imeundwa. Thibitisha kwenye Admin → Mauzo baada ya kupokea malipo, au unganisha ClickPesa Card API.' });
+  } catch (e) { console.error('card-pay', e); res.status(500).json({ error: 'Hitilafu ya server' }); }
+});
+
+// 🅿️ PayPal
+app.post('/api/paypal-pay', async (req, res) => {
+  const user = getUserByToken(req);
+  if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
+  try {
+    const { items, coupon, shipping, email } = req.body || {};
+    const calc = priceCart(items, coupon, shipping);
+    if (calc.error) return res.status(400).json({ error: calc.error });
+    const orderReference = 'PP' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
+    const orders = readJson('orders.json', []);
+    orders.push({ tx_ref: orderReference, customer: user.email, customerName: user.name, customerEmail: cleanPublicText(email || user.email, 120), amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, shipping: calc.shipping, items: calc.items, provider: 'PayPal', status: 'pending_paypal', date: new Date().toISOString() });
+    await writeJson('orders.json', orders);
+    await useCoupon(calc.couponCode);
+    logSecurity('PAYPAL_PAYMENT_STARTED', 'PayPal ' + orderReference, 'LOW', getIP(req));
+    const clientId = process.env.PAYPAL_CLIENT_ID || '';
+    const secret = process.env.PAYPAL_CLIENT_SECRET || '';
+    const mode = (process.env.PAYPAL_MODE || 'sandbox').toLowerCase();
+    const base = mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+    if (clientId && secret) {
+      try {
+        const basic = Buffer.from(clientId + ':' + secret).toString('base64');
+        const tokRes = await fetch(base + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + basic, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+        const tok = await tokRes.json();
+        if (tok.access_token) {
+          const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+          const proto = req.headers['x-forwarded-proto'] || 'https';
+          const currency = process.env.PAYPAL_CURRENCY || 'USD';
+          let value = String(calc.total);
+          if (currency === 'USD') value = (calc.total * Number(process.env.TZS_USD_RATE || 0.0004)).toFixed(2);
+          const orderBody = { intent: 'CAPTURE', purchase_units: [{ reference_id: orderReference, amount: { currency_code: currency, value } }], application_context: { return_url: proto + '://' + host + '/api/paypal-return?ref=' + encodeURIComponent(orderReference), cancel_url: proto + '://' + host + '/checkout.html', brand_name: 'LIFEISGAMETZ', user_action: 'PAY_NOW' } };
+          const oRes = await fetch(base + '/v2/checkout/orders', { method: 'POST', headers: { Authorization: 'Bearer ' + tok.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(orderBody) });
+          const oData = await oRes.json();
+          const approve = (oData.links || []).find(l => l.rel === 'approve');
+          if (approve && approve.href) {
+            const all = readJson('orders.json', []);
+            const o = all.find(x => x.tx_ref === orderReference);
+            if (o) { o.paypalId = oData.id; await writeJson('orders.json', all); }
+            return res.json({ success: true, tx_ref: orderReference, amount: calc.total, checkoutUrl: approve.href });
+          }
+        }
+      } catch (e) { console.error('PayPal', e.message); }
+    }
+    return res.json({ success: true, tx_ref: orderReference, amount: calc.total, message: 'Order ya PayPal imeundwa. Weka PAYPAL_CLIENT_ID na PAYPAL_CLIENT_SECRET kwenye Render, au thibitisha kwenye Admin → Mauzo.' });
+  } catch (e) { console.error('paypal-pay', e); res.status(500).json({ error: 'Hitilafu ya server' }); }
+});
+
+app.get('/api/paypal-return', async (req, res) => {
+  const ref = String(req.query.ref || '');
+  const token = String(req.query.token || '');
+  if (!ref) return res.redirect('/checkout.html');
+  try {
+    const clientId = process.env.PAYPAL_CLIENT_ID || '';
+    const secret = process.env.PAYPAL_CLIENT_SECRET || '';
+    const mode = (process.env.PAYPAL_MODE || 'sandbox').toLowerCase();
+    const base = mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+    if (clientId && secret && token) {
+      const basic = Buffer.from(clientId + ':' + secret).toString('base64');
+      const tokRes = await fetch(base + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + basic, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
+      const tok = await tokRes.json();
+      if (tok.access_token) {
+        await fetch(base + '/v2/checkout/orders/' + encodeURIComponent(token) + '/capture', { method: 'POST', headers: { Authorization: 'Bearer ' + tok.access_token, 'Content-Type': 'application/json' } });
+      }
+    }
+    const orders = readJson('orders.json', []);
+    const o = orders.find(x => x.tx_ref === ref);
+    if (o && o.status !== 'successful') { o.status = 'successful'; o.confirmedAt = new Date().toISOString(); o.confirmedVia = 'paypal'; await writeJson('orders.json', orders); }
+  } catch (e) { console.error('paypal-return', e.message); }
+  res.redirect('/success.html?ref=' + encodeURIComponent(ref));
+});
+
+// 📷 QR
+app.post('/api/qr-pay', async (req, res) => {
+  const user = getUserByToken(req);
+  if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
+  try {
+    const { items, coupon, shipping } = req.body || {};
+    const calc = priceCart(items, coupon, shipping);
+    if (calc.error) return res.status(400).json({ error: calc.error });
+    const orderReference = 'QR' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
+    const orders = readJson('orders.json', []);
+    orders.push({ tx_ref: orderReference, customer: user.email, customerName: user.name, amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, shipping: calc.shipping, items: calc.items, provider: 'QR', status: 'pending_qr', date: new Date().toISOString() });
+    await writeJson('orders.json', orders);
+    await useCoupon(calc.couponCode);
+    logSecurity('QR_PAYMENT_STARTED', 'QR ' + orderReference, 'LOW', getIP(req));
+    let qrImageUrl = null;
+    let qrPayload = 'LIFEISGAMETZ|REF=' + orderReference + '|AMOUNT=' + calc.total + '|CURRENCY=TZS';
+    if (process.env.CLICKPESA_CLIENT_ID && process.env.CLICKPESA_API_KEY) {
+      try {
+        const token = await getClickPesaToken();
+        const body = JSON.stringify({ amount: String(calc.total), currency: 'TZS', orderReference });
+        for (const ep of ['/payments/generate-qr', '/payments/qr-code', '/payments/initiate-qr-payment']) {
+          try {
+            const r = await fetch(CLICKPESA_BASE + ep, { method: 'POST', headers: { Authorization: token, 'Content-Type': 'application/json' }, body });
+            const data = await r.json().catch(() => ({}));
+            if (r.ok) {
+              if (data.qrCode || data.qrImage || data.imageUrl || data.qr) qrImageUrl = data.qrCode || data.qrImage || data.imageUrl || data.qr;
+              if (data.payload || data.qrPayload || data.data) qrPayload = data.payload || data.qrPayload || data.data;
+              if (qrImageUrl || data.payload) break;
+            }
+          } catch (e) {}
+        }
+      } catch (e) { console.error('QR', e.message); }
+    }
+    const staticQr = process.env.PAYMENT_QR_IMAGE_URL || '';
+    if (!qrImageUrl && staticQr) qrImageUrl = staticQr;
+    res.json({ success: true, tx_ref: orderReference, amount: calc.total, qrPayload, qrImageUrl: qrImageUrl || null });
+  } catch (e) { console.error('qr-pay', e); res.status(500).json({ error: 'Hitilafu ya server' }); }
+});
+
 
 app.post('/api/admin/orders/confirm', async (req, res) => {
   const user = getUserByToken(req);
