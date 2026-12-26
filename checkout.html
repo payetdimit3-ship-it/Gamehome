@@ -214,6 +214,24 @@
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Card">
+              <span class="ico" style="background:rgba(37,99,235,.15)">💳</span>
+              <span class="info"><b>Visa / Mastercard</b><small>Lipa kwa kadi ya benki</small></span>
+              <span class="tag">International</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="PayPal">
+              <span class="ico" style="background:rgba(0,112,186,.15)">🅿️</span>
+              <span class="info"><b>PayPal</b><small>Lipa kwa akaunti ya PayPal</small></span>
+              <span class="tag">Global</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="QR">
+              <span class="ico" style="background:rgba(168,85,247,.15)">📷</span>
+              <span class="info"><b>Scan QR</b><small>Scan QR code kulipa</small></span>
+              <span class="tag">Quick</span>
+            </label>
+            <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Manual">
               <span class="ico" style="background:rgba(245,158,11,.15)">💵</span>
               <span class="info"><b>Malipo ya Manual</b><small>Tuma pesa kisha uthibitishe</small></span>
@@ -226,6 +244,33 @@
             <span>🔒 Pay Now</span>
             <span class="amt" id="payAmt">Tsh 0</span>
           </button>
+
+          <div id="cardSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.25)">
+            <h3 style="margin:0 0 8px;font-size:15px">💳 Visa / Mastercard</h3>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Utapelekwa kwenye ukurasa salama wa ClickPesa Card. Tunakubali Visa na Mastercard.</p>
+            <div class="ck2-f"><label>Jina kwenye kadi</label><input type="text" id="cardName" placeholder="JOHN DOE" autocomplete="cc-name"></div>
+            <div class="ck2-f"><label>Barua pepe ya risiti</label><input type="email" id="cardEmail" placeholder="you@email.com" autocomplete="email"></div>
+            <button class="ck2-paynow" id="cardPayBtn" type="button" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)"><span>💳 Endelea na Kadi</span></button>
+            <p class="ck2-msg" id="cardStatus"></p>
+          </div>
+          <div id="paypalSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(0,112,186,.06);border:1px solid rgba(0,112,186,.25)">
+            <h3 style="margin:0 0 8px;font-size:15px">🅿️ PayPal</h3>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Utapelekwa kwenye PayPal kulipa, kisha utarudishwa hapa.</p>
+            <div class="ck2-f"><label>Barua pepe (hiari)</label><input type="email" id="paypalEmail" placeholder="you@email.com"></div>
+            <button class="ck2-paynow" id="paypalPayBtn" type="button" style="background:linear-gradient(135deg,#0070ba,#003087)"><span>🅿️ Lipa na PayPal</span></button>
+            <p class="ck2-msg" id="paypalStatus"></p>
+          </div>
+          <div id="qrSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.25)">
+            <h3 style="margin:0 0 8px;font-size:15px">📷 Scan QR</h3>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Bonyeza kuunda QR. Scan kwa app ya benki / mobile money.</p>
+            <div id="qrBox" style="display:none;text-align:center;padding:12px;background:#0b0d18;border-radius:12px;margin-bottom:12px">
+              <img id="qrImg" alt="QR" style="max-width:220px;width:100%;border-radius:8px;background:#fff;padding:8px">
+              <p id="qrRef" style="margin:10px 0 0;font-size:12px;color:#a78bfa;word-break:break-all"></p>
+              <p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Kiasi: <b id="qrAmount">0</b> TZS</p>
+            </div>
+            <button class="ck2-paynow" id="qrPayBtn" type="button" style="background:linear-gradient(135deg,#a855f7,#7c3aed)"><span>📷 Tengeneza QR</span></button>
+            <p class="ck2-msg" id="qrStatus"></p>
+          </div>
 
           <!-- Manual section (hidden by default) -->
           <div id="manualSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2)">
@@ -288,6 +333,7 @@
 <script src="zp-catalog.js"></script>
 <script src="app.js"></script>
 <script src="chat.js"></script>
+<script src="zp-i18n.js"></script>
 <script>
 (function(){
   var esc = ZP.esc;
@@ -360,19 +406,22 @@
   /* ============ PAYMENT METHOD SELECTION ============ */
   var payMethods = document.querySelectorAll('input[name="payMethod"]');
   var manualSection = document.getElementById('manualSection');
+  var cardSection = document.getElementById('cardSection');
+  var paypalSection = document.getElementById('paypalSection');
+  var qrSection = document.getElementById('qrSection');
   var payBtn = document.getElementById('payBtn');
-
+  function hideAlt(){ if(manualSection) manualSection.hidden=true; if(cardSection) cardSection.hidden=true; if(paypalSection) paypalSection.hidden=true; if(qrSection) qrSection.hidden=true; }
   payMethods.forEach(function(r){
     r.addEventListener('change', function(){
       document.querySelectorAll('.ck2-pay-opt').forEach(function(el){ el.classList.remove('on'); });
       r.closest('.ck2-pay-opt').classList.add('on');
-      if (r.value === 'Manual') {
-        manualSection.hidden = false;
-        payBtn.style.display = 'none';
-      } else {
-        manualSection.hidden = true;
-        payBtn.style.display = 'flex';
-      }
+      hideAlt();
+      var v=r.value;
+      if(v==='Manual'){ if(manualSection) manualSection.hidden=false; payBtn.style.display='none'; }
+      else if(v==='Card'){ if(cardSection) cardSection.hidden=false; payBtn.style.display='none'; }
+      else if(v==='PayPal'){ if(paypalSection) paypalSection.hidden=false; payBtn.style.display='none'; }
+      else if(v==='QR'){ if(qrSection) qrSection.hidden=false; payBtn.style.display='none'; }
+      else { payBtn.style.display='flex'; }
     });
   });
 
@@ -528,6 +577,56 @@
     })
     .catch(function(){ showStatus(mStatus, 'Hitilafu ya mtandao. Jaribu tena.', 'err'); btn.disabled = false; btn.querySelector('span').textContent = '📤 Tuma Ripoti ya Malipo'; });
   });
+
+
+  /* CARD / PAYPAL / QR */
+  function requireAuthPay(){ if(token) return true; alert('Ingia kwanza ili kulipa.'); location.href='login.html?return=checkout.html'; return false; }
+  function showSt(el,msg,cls){ if(!el) return; el.textContent=msg||''; el.className='ck2-msg'+(msg?' on ':'')+(cls||''); }
+  var cardPayBtn=document.getElementById('cardPayBtn');
+  if(cardPayBtn) cardPayBtn.addEventListener('click',function(){
+    if(!requireAuthPay()) return;
+    var st=document.getElementById('cardStatus');
+    cardPayBtn.disabled=true; cardPayBtn.querySelector('span').textContent='⏳ Inaandaa...';
+    fetch('/api/card-pay',{method:'POST',headers:{'Authorization':token,'Content-Type':'application/json'},body:JSON.stringify({items:items,coupon:couponCode,shipping:wantsShipping,cardName:(document.getElementById('cardName')||{}).value,email:(document.getElementById('cardEmail')||{}).value})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.success&&d.checkoutUrl){ localStorage.setItem('gamehubPendingPay',JSON.stringify({tx_ref:d.tx_ref,t:Date.now(),provider:'Card'})); location.href=d.checkoutUrl; }
+      else if(d.success){ localStorage.setItem('gamehubPendingPay',JSON.stringify({tx_ref:d.tx_ref,t:Date.now(),provider:'Card'})); showSt(st,d.message||'Order imeundwa. Angalia My Orders.','ok'); setTimeout(function(){location.href='success.html';},1500); }
+      else { showSt(st,d.error||'Hitilafu. Weka ClickPesa keys.','err'); cardPayBtn.disabled=false; cardPayBtn.querySelector('span').textContent='💳 Endelea na Kadi'; }
+    }).catch(function(){ showSt(st,'Hitilafu ya mtandao.','err'); cardPayBtn.disabled=false; cardPayBtn.querySelector('span').textContent='💳 Endelea na Kadi'; });
+  });
+  var paypalPayBtn=document.getElementById('paypalPayBtn');
+  if(paypalPayBtn) paypalPayBtn.addEventListener('click',function(){
+    if(!requireAuthPay()) return;
+    var st=document.getElementById('paypalStatus');
+    paypalPayBtn.disabled=true; paypalPayBtn.querySelector('span').textContent='⏳ Inaandaa...';
+    fetch('/api/paypal-pay',{method:'POST',headers:{'Authorization':token,'Content-Type':'application/json'},body:JSON.stringify({items:items,coupon:couponCode,shipping:wantsShipping,email:(document.getElementById('paypalEmail')||{}).value})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.success&&d.checkoutUrl){ localStorage.setItem('gamehubPendingPay',JSON.stringify({tx_ref:d.tx_ref,t:Date.now(),provider:'PayPal'})); location.href=d.checkoutUrl; }
+      else if(d.success){ localStorage.setItem('gamehubPendingPay',JSON.stringify({tx_ref:d.tx_ref,t:Date.now(),provider:'PayPal'})); showSt(st,d.message||'Order imeundwa.','ok'); setTimeout(function(){location.href='success.html';},1500); }
+      else { showSt(st,d.error||'Weka PAYPAL_CLIENT_ID / SECRET.','err'); paypalPayBtn.disabled=false; paypalPayBtn.querySelector('span').textContent='🅿️ Lipa na PayPal'; }
+    }).catch(function(){ showSt(st,'Hitilafu ya mtandao.','err'); paypalPayBtn.disabled=false; paypalPayBtn.querySelector('span').textContent='🅿️ Lipa na PayPal'; });
+  });
+  var qrPayBtn=document.getElementById('qrPayBtn');
+  if(qrPayBtn) qrPayBtn.addEventListener('click',function(){
+    if(!requireAuthPay()) return;
+    var st=document.getElementById('qrStatus');
+    qrPayBtn.disabled=true; qrPayBtn.querySelector('span').textContent='⏳ Inatengeneza...';
+    fetch('/api/qr-pay',{method:'POST',headers:{'Authorization':token,'Content-Type':'application/json'},body:JSON.stringify({items:items,coupon:couponCode,shipping:wantsShipping})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.success){
+        localStorage.setItem('gamehubPendingPay',JSON.stringify({tx_ref:d.tx_ref,t:Date.now(),provider:'QR'}));
+        var box=document.getElementById('qrBox'); if(box) box.style.display='block';
+        var img=document.getElementById('qrImg');
+        if(d.qrImageUrl) img.src=d.qrImageUrl;
+        else if(d.qrPayload) img.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(d.qrPayload);
+        document.getElementById('qrRef').textContent='Ref: '+(d.tx_ref||'');
+        document.getElementById('qrAmount').textContent=money(d.amount||finalTotal());
+        showSt(st,'Scan QR. Baada ya kulipa angalia My Orders.','ok');
+      } else showSt(st,d.error||'Imeshindwa.','err');
+      qrPayBtn.disabled=false; qrPayBtn.querySelector('span').textContent='📷 Tengeneza QR';
+    }).catch(function(){ showSt(st,'Hitilafu ya mtandao.','err'); qrPayBtn.disabled=false; qrPayBtn.querySelector('span').textContent='📷 Tengeneza QR'; });
+  });
+
 
   /* ============ HELPERS ============ */
   function showStatus(el, msg, cls) {
