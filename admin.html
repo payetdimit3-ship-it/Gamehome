@@ -158,64 +158,20 @@
     </div>
 
     <div class="tab-content" id="tab-payments" style="display:none;">
-      <div class="hero-studio-head"><div><span class="eyebrow">PAYMENT CONTROL</span><h2>💳 Payment Center</h2><p>ClickPesa (M-Pesa, Tigo, Airtel, Halo, Visa/MC) + PayPal + QR + Manual. Keys hazionyeshwi hapa.</p></div><div class="studio-tip"><b id="paymentEnvBadge">—</b><br><small>ClickPesa</small></div></div>
-
-      <div class="admin-form" style="margin-bottom:14px">
-        <h3>Njia zinazokubaliwa na wateja</h3>
-        <div class="pay-logos" style="margin-top:10px" data-pay-logos></div>
-        <p class="hint" style="margin-top:10px">Logo hizi zinaonekana kwenye Home na Checkout. Washa channels kwenye ClickPesa Dashboard.</p>
-      </div>
-
+      <div class="hero-studio-head"><div><span class="eyebrow">PAYMENT CONTROL</span><h2>💳 Payment Center</h2><p>Hali ya malipo ya <b>ClickPesa (Auto)</b> na <b>Manual</b>. Hakuna siri (keys) zinazoonyeshwa hapa.</p></div><div class="studio-tip"><b id="paymentEnvBadge">—</b><br><small>ClickPesa</small></div></div>
       <div class="admin-form">
         <h3>🩺 Chunguza malipo ya Auto</h3>
-        <p class="hint">Angalia connection, webhook, na order zinazosubiri.</p>
+        <p class="hint">Bonyeza kuona kama ClickPesa imeunganishwa vizuri, kama webhook inafika, na kwa nini order zinasubiri.</p>
         <button class="btn-primary" type="button" id="payDiagBtn" onclick="loadPaymentStatus()">🔍 Chunguza sasa</button>
         <div id="paymentAutoStatus" class="storage-status" style="margin-top:12px">Bonyeza "Chunguza sasa".</div>
         <div id="payDiagList" class="system-list" style="margin-top:10px"></div>
       </div>
-
-      <div class="overview-panels" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div class="admin-form"><h3>① ClickPesa (Mobile + Card)</h3>
-          <p class="hint">Render → Environment:</p>
-          <div class="system-list">
-            <div>CLICKPESA_CLIENT_ID <b>INAHITAJIKA</b></div>
-            <div>CLICKPESA_API_KEY <b>INAHITAJIKA</b></div>
-            <div>CLICKPESA_CHECKSUM_KEY <b>HIARI</b></div>
-          </div>
-          <p class="hint" style="margin-top:8px">Dashboard → washa: M-Pesa, Tigo, Airtel, HaloPesa, <b>Card (Visa/MC)</b>.</p>
-        </div>
-        <div class="admin-form"><h3>② Webhook</h3>
-          <p class="hint">ClickPesa → Developers → Application Webhooks — events <b>PAYMENT RECEIVED</b> + <b>PAYMENT FAILED</b>:</p>
-          <div class="system-list"><div><span id="whUrl" style="word-break:break-all">—</span> <button class="btn-secondary" type="button" onclick="copyWebhookUrl()">📋 Nakili</button></div></div>
-          <p class="hint">Bila webhook, mfumo bado unauliza ClickPesa kila sekunde 40.</p>
-        </div>
-        <div class="admin-form"><h3>③ PayPal</h3>
-          <div class="system-list">
-            <div>PAYPAL_CLIENT_ID <b>Business</b></div>
-            <div>PAYPAL_CLIENT_SECRET</div>
-            <div>PAYPAL_MODE=sandbox|live</div>
-            <div>PAYPAL_CURRENCY=USD · TZS_USD_RATE <b>hiari</b></div>
-          </div>
-        </div>
-        <div class="admin-form"><h3>④ QR + Manual</h3>
-          <div class="system-list">
-            <div>PAYMENT_QR_IMAGE_URL <b>QR static (hiari)</b></div>
-            <div>Namba za manual → tab <b>Web Content</b></div>
-          </div>
-          <p class="hint">Order za pending_qr / pending_card / pending_paypal: thibitisha kwenye <b>Mauzo</b>.</p>
-        </div>
+      <div class="overview-panels" style="margin-top:14px">
+        <div class="admin-form"><h3>🧩 Render Environment</h3><p class="hint">Weka kwenye Render → Environment:</p><div class="system-list"><div>CLICKPESA_CLIENT_ID <b>INAHITAJIKA</b></div><div>CLICKPESA_API_KEY <b>INAHITAJIKA</b></div><div>CLICKPESA_CHECKSUM_KEY <b>HIARI (kama umewasha Checksum kwenye ClickPesa)</b></div></div></div>
+        <div class="admin-form"><h3>🔗 Webhook (muhimu)</h3><p class="hint">Kwenye ClickPesa Dashboard → Settings → Developers → <b>Application Webhooks</b>, weka URL hii kwa events <b>PAYMENT RECEIVED</b> na <b>PAYMENT FAILED</b>:</p><div class="system-list"><div><span id="whUrl" style="word-break:break-all">—</span> <button class="btn-secondary" type="button" onclick="copyWebhookUrl()">📋 Nakili</button></div></div><p class="hint">Hata webhook ikikosekana, mfumo unauliza ClickPesa wenyewe kila sekunde 40 na kuthibitisha malipo.</p></div>
       </div>
-
-      <div class="admin-form" style="margin-top:14px"><h3>📌 Flow fupi</h3>
-        <p class="hint">
-          <b>Mobile:</b> USSD Push → ClickPesa → Successful.<br>
-          <b>Visa/MC:</b> Card API / hosted checkout → pending_card → thibitisha.<br>
-          <b>PayPal:</b> redirect → capture → successful.<br>
-          <b>QR:</b> scan → pending_qr → thibitisha Mauzo.<br>
-          <b>Manual:</b> mteja analipa namba → weka kwenye Mauzo.<br>
-          Order ikikwama: 🔄 Angalia ClickPesa au ✅ Thibitisha kwa mkono.
-        </p>
-      </div>
+      <div class="admin-form" style="margin-top:14px"><h3>📌 Flow ya Malipo</h3><p class="hint"><b>Auto:</b> USSD → ClickPesa → Successful.<br><b>Visa/Mastercard:</b> order pending_card — thibitisha kwenye Mauzo au ClickPesa Card API.<br><b>PayPal:</b> weka PAYPAL_CLIENT_ID + PAYPAL_CLIENT_SECRET kwenye Render.<br><b>QR:</b> mteja anascan; thibitisha pending_qr kwenye Mauzo.<br><b>Manual:</b> namba kwenye Web Content.<br>Order ikikwama: 🔄 Angalia ClickPesa au ✅ Thibitisha kwa mkono.</p></div>
+      <div class="admin-form" style="margin-top:14px"><h3>🔑 Env (Render)</h3><div class="system-list"><div>CLICKPESA_CLIENT_ID / API_KEY <b>Mobile + Card</b></div><div>PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET <b>PayPal</b></div><div>PAYPAL_MODE=sandbox|live · PAYPAL_CURRENCY=USD · TZS_USD_RATE <b>hiari</b></div><div>PAYMENT_QR_IMAGE_URL <b>QR static hiari</b></div></div></div>
     </div>
 
     <div class="tab-content" id="tab-publicchat" style="display:none;">
@@ -698,6 +654,19 @@
         <div id="kgRobotHdr" style="flex:none"></div>
         <div style="flex:1;min-width:220px"><h2 style="margin:0">KELVIN-BOT <small style="font-size:13px;color:#a5f3fc;font-weight:600">• Kelvin Gaming Agent</small></h2><p style="margin:2px 0 0;color:#dbe6ff;font-size:13.5px">Msimamizi wako wa website: anajua mauzo, ripoti na afya ya kila kitu; anaongea kwa sauti, anasoma picha, na anatengeneza ripoti za documents.</p></div>
         <div id="kgScore" style="text-align:center;min-width:110px"><div style="font-size:12px;color:#cfe0ff">Afya ya website</div><b style="font-size:28px" id="kgScoreN">…</b></div>
+      </div>
+      <div class="admin-form" style="margin:0 0 14px;padding:12px 14px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <span style="font-size:12px;color:#94a3b8;font-weight:700;margin-right:4px">Uwezo wa Kelvin:</span>
+          <span class="pay-logo" style="background:#7c3aed;min-width:auto;height:28px;font-size:10px">💬 Chat</span>
+          <span class="pay-logo" style="background:#0d9488;min-width:auto;height:28px;font-size:10px">📊 Mauzo & Ripoti</span>
+          <span class="pay-logo" style="background:#2563eb;min-width:auto;height:28px;font-size:10px">🎙️ Sauti</span>
+          <span class="pay-logo" style="background:#db2777;min-width:auto;height:28px;font-size:10px">🖼️ Picha</span>
+          <span class="pay-logo" style="background:#ca8a04;min-width:auto;height:28px;font-size:10px">📄 Documents</span>
+          <span class="pay-logo" style="background:#059669;min-width:auto;height:28px;font-size:10px">🧩 Skills</span>
+          <span class="pay-logo" style="background:#dc2626;min-width:auto;height:28px;font-size:10px">🔴 Live</span>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:#94a3b8">Uliza: <em>“leo kuna oda ngapi?”</em> · <em>“tengeneza ripoti ya wiki”</em> · <em>“angalia ClickPesa”</em> · <em>“andika caption ya Instagram”</em></p>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start">
         <!-- CHAT -->
@@ -2527,7 +2496,21 @@
       d.innerHTML = ctrFmt(text) + (extra || ''); log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
     };
     const kgPlain = t => String(t || '').replace(/\*\*/g, '').replace(/[#*_`>|]/g, ' ').replace(/https?:\/\/\S+/g, 'link').replace(/\s+/g, ' ').trim();
-    function kgDoc(title, bodyHtml) { return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>' + escAdmin(title) + '</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111}h1{color:#3b1d8f;font-size:20pt}h2{color:#1d3570;font-size:14pt;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:18px}table{border-collapse:collapse;width:100%;margin:6px 0}th{background:#e8e6ff;text-align:left}td,th{border:1px solid #bbb;padding:4px 7px;font-size:10pt;vertical-align:top}.s{white-space:pre-wrap;background:#f6f6ff;border-left:4px solid #7c5cff;padding:8px 12px}.m{color:#666;font-size:9pt}</style></head><body>' + bodyHtml + '  <script src="zp-pay-logos.js" defer></script>
+    function kgDoc(title, bodyHtml) { return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>' + escAdmin(title) + '</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111}h1{color:#3b1d8f;font-size:20pt}h2{color:#1d3570;font-size:14pt;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:18px}table{border-collapse:collapse;width:100%;margin:6px 0}th{background:#e8e6ff;text-align:left}td,th{border:1px solid #bbb;padding:4px 7px;font-size:10pt;vertical-align:top}.s{white-space:pre-wrap;background:#f6f6ff;border-left:4px solid #7c5cff;padding:8px 12px}.m{color:#666;font-size:9pt}</style></head><body>' + bodyHtml + '
+<script>
+(function(){
+  function setKgLogo(){
+    var el=document.getElementById('kgRobotHdr');
+    if(el && !el.dataset.logo){
+      el.dataset.logo='1';
+      el.innerHTML='<img src="assets/logo-512.png" alt="Kelvin" style="width:64px;height:64px;border-radius:16px;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.4)">';
+    }
+  }
+  document.addEventListener('DOMContentLoaded', setKgLogo);
+  setTimeout(setKgLogo, 500);
+})();
+</script>
+
 </body></html>'; }
     function kgDownload(name, html) { const b = new Blob(['\ufeff' + html], { type: 'application/msword' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
     function kgPrint(html) { const w = window.open('', '_blank'); if (!w) { alert('Ruhusu pop-up kisha jaribu tena'); return; } w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
