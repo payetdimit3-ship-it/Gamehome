@@ -1,6 +1,9 @@
 /* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
-(function(){ try{ var h=document.head; if(!document.querySelector('link[href="zp-3d.css"]')){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='zp-3d.css'; h.appendChild(l); }
-  ['zp-i18n.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); }); }catch(e){} })();
+(function(){ try{ var h=document.head;
+  function css(href){ if(document.querySelector('link[href="'+href+'"]')) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; h.appendChild(l); }
+  css('zp-3d.css'); css('zp-gaming-theme.css');
+  ['zp-i18n.js','zp-pay-logos.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); });
+}catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
   var ZP = window.ZP = window.ZP || {};
@@ -231,6 +234,10 @@
     var scrim = document.createElement('div'); scrim.className='zp-scrim';
     shell.appendChild(side); shell.appendChild(scrim); shell.appendChild(main);
     document.body.prepend(shell);
+    // Apply language to nav after shell mounts
+    setTimeout(function(){ if(window.ZPi18n){ ZPi18n.apply(document); } }, 30);
+    setTimeout(function(){ if(window.ZPi18n){ ZPi18n.apply(document); } }, 200);
+
     document.body.classList.add('zp-body');
 
     /* bottom nav (phones) */
