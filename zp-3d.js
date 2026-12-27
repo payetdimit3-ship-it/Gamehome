@@ -54,75 +54,31 @@
     document.addEventListener('pointerleave', function () { if (cur) { cur.style.setProperty('--rx', '0deg'); cur.style.setProperty('--ry', '0deg'); cur = null; } }, true);
   }
 
-  /* ---------- 3) Hero — auto-slide game images + clean gamepad ---------- */
+  /* ---------- 3) Hero ya 3D ya Home ---------- */
   function hero() {
     var root = document.getElementById('h3dRoot'); if (!root || root.dataset.done || !window.ZPArt) return; root.dataset.done = '1';
-    root.innerHTML = '<section class="h3d h3d-v33" aria-label="Karibu LIFEISGAMETZ">' +
+    root.innerHTML = '<section class="h3d" aria-label="Karibu LIFEISGAMETZ">' +
       '<div class="h3d-copy"><span class="h3d-eyebrow">DUKA LA GAMING TANZANIA</span>' +
       '<h1>Games zote. <em>Bei nafuu.</em> Papo hapo.</h1>' +
-      '<p>PC, PSP, PS2, Android, Switch na Cloud Gaming — nunua kwa M-Pesa, Tigo, Airtel, Visa, PayPal. Trailers mpya kila siku.</p>' +
-      '<div class="h3d-cta"><a class="zp-btn" href="shop.html">Nunua Games</a><a class="zp-btn ghost" href="free-games.html">Games za Bure</a><a class="zp-btn ghost" href="trailers.html">Trailers</a></div>' +
+      '<p>PC, PSP, PS2, Android, Switch na Cloud Gaming — pakua games za bure, nunua kwa M-Pesa, Tigo Pesa na Airtel Money, na ufuate trailers mpya kila siku.</p>' +
+      '<div class="h3d-cta"><a class="zp-btn" href="shop.html">Nunua Games</a><a class="zp-btn ghost" href="free-games.html">Games za Bure</a></div>' +
       '<div class="h3d-stats" id="h3dStats"><div><b>—</b><span>Games</span></div><div><b>—</b><span>Za bure</span></div><div><b>—</b><span>Trailers</span></div></div></div>' +
-      '<div class="h3d-stage" id="h3dStage">' +
-      '  <div class="h3d-slider" id="h3dSlider" aria-live="polite">' +
-      '    <div class="h3d-slide active h3d-slide-pad">' +
-      '      <div class="h3d-pad-wrap">' + ZPArt.svg('controller', 280) + '</div>' +
-      '      <div class="h3d-slide-cap"><b>LIFEISGAMETZ</b><span>Duka la digital games — Tanzania</span></div>' +
-      '    </div>' +
-      '  </div>' +
-      '  <div class="h3d-dots" id="h3dDots"></div>' +
-      '</div></section>';
-
-    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-
+      '<div class="h3d-stage" id="h3dStage"><div class="h3d-scene" id="h3dScene"><div class="h3d-plate"></div>' +
+      '<div class="h3d-ctrl h3d-logo-wrap" id="h3dLogo"><img class="h3d-logo" src="assets/logo-512.png" alt="LIFEISGAMETZ" width="280" height="280" loading="eager"></div>' +
+      '<a class="h3d-card c1" href="shop.html" id="h3dC1"><i>🎮</i><span>Games mpya</span></a><a class="h3d-card c2" href="free-games.html" id="h3dC2"><i>🎁</i><span>Bure</span></a><a class="h3d-card c3" href="shop.html" id="h3dC3"><i>🔥</i><span>Maarufu</span></a>' +
+      '<div class="h3d-orb o1">' + ZPArt.svg('coin', 66) + '</div><div class="h3d-orb o2">' + ZPArt.svg('star', 54) + '</div><div class="h3d-orb o3">' + ZPArt.svg('bolt', 46) + '</div>' +
+      '</div></div></section>';
+    var st = document.getElementById('h3dStage'), sc = document.getElementById('h3dScene');
+    if (fine && !reduce) { var h = document.querySelector('.h3d'); h.addEventListener('pointermove', function (e) { var r = st.getBoundingClientRect(); var px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; sc.style.setProperty('--sy', (-14 + px * 26).toFixed(1) + 'deg'); sc.style.setProperty('--sx', (8 - py * 18).toFixed(1) + 'deg'); }); h.addEventListener('pointerleave', function () { sc.style.setProperty('--sy', '-14deg'); sc.style.setProperty('--sx', '8deg'); }); }
     if (window.ZP && ZP.loadProducts) ZP.loadProducts().then(function (list) {
-      list = list || [];
-      var shop = list.filter(function (p) { return p.status !== 'soon' && p.status !== 'draft'; });
-      var free = shop.filter(function (p) { return p.free; });
-      var trl = shop.filter(function (p) { return p.trailerUrl; });
-      var s = document.getElementById('h3dStats');
-      if (s) s.innerHTML = [[shop.length,'Games'],[free.length,'Za bure'],[trl.length,'Trailers']].map(function(a){ return '<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'; }).join('');
-
-      var withImg = shop.filter(function (p) { return p.imageUrl; }).slice(0, 8);
-      var slider = document.getElementById('h3dSlider');
-      var dots = document.getElementById('h3dDots');
-      if (!slider || !withImg.length) return;
-
-      // Build slides: pad first, then game covers
-      var slidesHtml = '<div class="h3d-slide active h3d-slide-pad"><div class="h3d-pad-wrap">' + ZPArt.svg('controller', 280) + '</div><div class="h3d-slide-cap"><b>LIFEISGAMETZ</b><span>Duka la digital games — Tanzania</span></div></div>';
-      withImg.forEach(function (p, i) {
-        var href = 'product.html?id=' + encodeURIComponent(p.id);
-        slidesHtml += '<a class="h3d-slide" href="' + href + '" data-i="' + (i + 1) + '">' +
-          '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.name) + '" loading="lazy">' +
-          '<div class="h3d-slide-cap"><b>' + esc(p.name) + '</b><span>' +
-          (p.free ? 'BURE' : (p.price != null ? Number(p.price).toLocaleString() + ' TZS' : 'Angalia')) +
-          (p.platform ? ' · ' + esc(p.platform) : '') + '</span></div></a>';
+      list = list || []; var shop = list.filter(function (p) { return p.status !== 'soon' && p.status !== 'draft'; });
+      var free = shop.filter(function (p) { return p.free; }), trl = shop.filter(function (p) { return p.trailerUrl; });
+      var s = document.getElementById('h3dStats'); if (s) s.innerHTML = [[shop.length, 'Games'], [free.length, 'Za bure'], [trl.length, 'Trailers']].map(function (a) { return '<div><b>' + a[0] + '</b><span>' + a[1] + '</span></div>'; }).join('');
+      var withImg = shop.filter(function (p) { return p.imageUrl; });
+      [['h3dC1', withImg[0]], ['h3dC2', free.filter(function (p) { return p.imageUrl; })[0] || withImg[1]], ['h3dC3', withImg[2]]].forEach(function (a) {
+        var el = document.getElementById(a[0]), p = a[1]; if (!el || !p) return;
+        el.href = 'product.html?id=' + encodeURIComponent(p.id); el.innerHTML = '<img loading="lazy" alt="" src="' + esc(p.imageUrl) + '"><span>' + esc(p.name) + '</span>';
       });
-      slider.innerHTML = slidesHtml;
-
-      var slides = slider.querySelectorAll('.h3d-slide');
-      var n = slides.length;
-      dots.innerHTML = Array.prototype.map.call(slides, function (_, i) {
-        return '<button type="button" class="h3d-dot' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
-      }).join('');
-
-      var cur = 0, timer = null;
-      function go(i) {
-        cur = (i + n) % n;
-        slides.forEach(function (el, j) { el.classList.toggle('active', j === cur); });
-        dots.querySelectorAll('.h3d-dot').forEach(function (d, j) { d.classList.toggle('on', j === cur); });
-      }
-      function next() { go(cur + 1); }
-      function start() { stop(); if (n > 1 && !reduce) timer = setInterval(next, 4200); }
-      function stop() { if (timer) clearInterval(timer); timer = null; }
-
-      dots.addEventListener('click', function (e) {
-        var b = e.target.closest('.h3d-dot'); if (!b) return;
-        go(+b.dataset.i); start();
-      });
-      slider.addEventListener('mouseenter', stop);
-      slider.addEventListener('mouseleave', start);
-      start();
     });
   }
 
