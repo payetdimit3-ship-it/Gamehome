@@ -107,22 +107,11 @@
 
   function openPlayer(list, start) {
     var i = start, auto = true, bound = false, m = document.createElement('div');
-    m.className = 'tcm tcm-cinema'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = '<div class="tcm-box">' +
-      '<div class="tcm-topbar"><span class="tcm-brand"><img src="assets/logo-512.png" alt="" class="tcm-brand-logo"> LIFEISGAMETZ Cinema</span>' +
-      '<span class="tcm-count" id="tcmCount"></span></div>' +
-      '<div class="tcm-stage" id="tcmStage"></div><div class="tcm-info" id="tcmInfo"></div>' +
-      '<button type="button" class="tcm-x" id="tcmX" aria-label="Funga">×</button>' +
-      '<button type="button" class="tcm-nav l" id="tcmP" aria-label="Iliyotangulia">‹</button>' +
-      '<button type="button" class="tcm-nav r" id="tcmN" aria-label="Inayofuata">›</button></div>';
+    m.className = 'tcm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="tcm-box"><div class="tcm-stage" id="tcmStage"></div><div class="tcm-info" id="tcmInfo"></div>' +
+      '<button type="button" class="tcm-x" id="tcmX" aria-label="Funga">×</button><button type="button" class="tcm-nav l" id="tcmP" aria-label="Iliyotangulia">‹</button><button type="button" class="tcm-nav r" id="tcmN" aria-label="Inayofuata">›</button></div>';
     document.body.appendChild(m); document.body.style.overflow = 'hidden';
-    document.body.classList.add('cinema-open');
-    var logoEl = document.getElementById('h3dLogo'); if (logoEl) logoEl.style.opacity = '0';
-    function close() {
-      m.remove(); document.body.style.overflow = ''; document.body.classList.remove('cinema-open');
-      if (logoEl) logoEl.style.opacity = '';
-      document.removeEventListener('keydown', key); window.removeEventListener('message', onMsg);
-    }
+    function close() { m.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); window.removeEventListener('message', onMsg); }
     function show() {
       var p = list[i], id = ytId(p.trailerUrl), st = m.querySelector('#tcmStage');
       st.innerHTML = id ? '<iframe src="https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" title="Trailer ya ' + esc(p.name) + '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'
@@ -133,7 +122,6 @@
       m.querySelector('#tcmInfo').innerHTML = '<div class="tcm-t"><b>' + esc(p.name) + '</b><span>' + esc(priceText(p)) + (p.discountPercent > 0 && !p.free ? ' <em>-' + p.discountPercent + '%</em>' : '') + '</span></div>' +
         '<div class="tcm-b"><label class="tcm-auto"><input type="checkbox" id="tcmAuto"' + (auto ? ' checked' : '') + '> Inayofuata</label><a class="zp-btn sm" href="' + href + '">' + (p.status === 'soon' ? 'Angalia' : p.free ? 'Pakua Free' : 'Nunua') + '</a></div>';
       m.querySelector('#tcmAuto').addEventListener('change', function (e) { auto = e.target.checked; });
-      var cnt=m.querySelector('#tcmCount'); if(cnt) cnt.textContent=(i+1)+' / '+list.length;
       m.querySelector('#tcmP').style.visibility = i > 0 ? '' : 'hidden'; m.querySelector('#tcmN').style.visibility = i < list.length - 1 ? '' : 'hidden';
     }
     function next() { if (auto && i < list.length - 1) { i++; show(); } }

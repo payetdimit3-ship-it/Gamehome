@@ -70,15 +70,8 @@
     return key;
   }
 
-  var NAV_EN = {
-    'Nyumbani':'Home','Duka':'Store','Kikapu':'Cart','Wasifu':'Profile','Library':'Library',
-    'Games za Bure':'Free Games','Habari za Michezo':'Sports News','Filamu':'Movies',
-    'Matokeo Live':'Live Scores','Jamii / Chat':'Community / Chat','Msaidizi wa Afya':'Health Assistant',
-    'Msaidizi AI':'AI Assistant','Pochi / Mpila':'Wallet / Mpila','Games Zangu':'My Games / Library',
-    'Oda Zangu':'My Orders','Mipangilio':'Settings','Wasiliana':'Contact','Maswali':'FAQ'
-  };
   function navLabel(englishName) {
-    if (lang === 'en') return NAV_EN[englishName] != null ? NAV_EN[englishName] : (NAV_SW[englishName] ? englishName : englishName);
+    if (lang === 'en') return englishName;
     return NAV_SW[englishName] != null ? NAV_SW[englishName] : englishName;
   }
 

@@ -2,7 +2,7 @@
 (function(){ try{ var h=document.head;
   function css(href){ if(document.querySelector('link[href="'+href+'"]')) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; h.appendChild(l); }
   css('zp-3d.css'); css('zp-gaming-theme.css');
-  ['zp-i18n.js','zp-pay-logos.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); });
+  ['zp-i18n.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); });
 }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
@@ -242,9 +242,9 @@
 
     /* bottom nav (phones) */
     var bottom = document.createElement('nav'); bottom.className='zp-bottom-nav'; bottom.setAttribute('aria-label','Menu ya chini');
-    [['Nyumbani','index.html','home'],['Duka','shop.html','bag'],['Kikapu','cart.html','cart'],['Library','mygames.html','book'],['Wasifu','profile.html','user']].forEach(function(x){
+    [['Home','index.html','home'],['Store','shop.html','bag'],['Cart','cart.html','cart'],['Library','mygames.html','book'],['Profile','profile.html','user']].forEach(function(x){
       var a=document.createElement('a'); a.href=x[1]; if(isActive(x[1],false) && (x[1]!=='shop.html'||true)) a.className='active';
-      a.innerHTML = ZP.icon(x[2])+'<span>'+x[0]+'</span>'+(x[0]==='Kikapu'||x[0]==='Cart'?'<b data-zpcart data-n="0">0</b>':'');
+      a.innerHTML = ZP.icon(x[2])+'<span>'+x[0]+'</span>'+(x[0]==='Cart'?'<b data-zpcart data-n="0">0</b>':'');
       bottom.appendChild(a);
     });
     document.body.appendChild(bottom);

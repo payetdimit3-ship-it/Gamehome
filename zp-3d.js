@@ -64,7 +64,7 @@
       '<div class="h3d-cta"><a class="zp-btn" href="shop.html">Nunua Games</a><a class="zp-btn ghost" href="free-games.html">Games za Bure</a></div>' +
       '<div class="h3d-stats" id="h3dStats"><div><b>—</b><span>Games</span></div><div><b>—</b><span>Za bure</span></div><div><b>—</b><span>Trailers</span></div></div></div>' +
       '<div class="h3d-stage" id="h3dStage"><div class="h3d-scene" id="h3dScene"><div class="h3d-plate"></div>' +
-      '<div class="h3d-ctrl h3d-logo-wrap" id="h3dLogo"><img class="h3d-logo" src="assets/logo-512.png" alt="LIFEISGAMETZ" width="280" height="280" loading="eager"></div>' +
+      '<div class="h3d-ctrl">' + ZPArt.svg('controller', 340) + '</div>' +
       '<a class="h3d-card c1" href="shop.html" id="h3dC1"><i>🎮</i><span>Games mpya</span></a><a class="h3d-card c2" href="free-games.html" id="h3dC2"><i>🎁</i><span>Bure</span></a><a class="h3d-card c3" href="shop.html" id="h3dC3"><i>🔥</i><span>Maarufu</span></a>' +
       '<div class="h3d-orb o1">' + ZPArt.svg('coin', 66) + '</div><div class="h3d-orb o2">' + ZPArt.svg('star', 54) + '</div><div class="h3d-orb o3">' + ZPArt.svg('bolt', 46) + '</div>' +
       '</div></div></section>';
