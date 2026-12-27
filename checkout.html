@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Checkout — LIFEISGAMETZ</title>
   <link rel="stylesheet" href="zoneplay-full.css">
+  <link rel="stylesheet" href="zp-gaming-theme.css">
   <style>
     /* ===== CHECKOUT V2 — MODERN LAYOUT ===== */
     .ck2-wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
@@ -191,43 +192,43 @@
           <div id="payMethods">
             <label class="ck2-pay-opt on">
               <input type="radio" name="payMethod" value="Mpesa" checked>
-              <span class="ico" style="background:rgba(239,68,68,.15)">📱</span>
+              <span class="ico brand"><span class="pay-logo mpesa">M-Pesa</span></span>
               <span class="info"><b>M-Pesa</b><small>Lipa kwa M-Pesa (Tanzania)</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Airtel">
-              <span class="ico" style="background:rgba(220,38,38,.15)">🔴</span>
+              <span class="ico brand"><span class="pay-logo airtel">Airtel</span></span>
               <span class="info"><b>Airtel Money</b><small>Lipa kwa Airtel Money</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Tigo">
-              <span class="ico" style="background:rgba(59,130,246,.15)">🔵</span>
-              <span class="info"><b>Tigo Pesa</b><small>Lipa kwa Tigo Pesa</small></span>
+              <span class="ico brand"><span class="pay-logo tigo">Tigo Pesa</span></span>
+              <span class="info"><b>Tigo Pesa</b><small>Lipa kwa Tigo Pesa / Mixx</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Halopesa">
-              <span class="ico" style="background:rgba(34,197,94,.15)">🟢</span>
+              <span class="ico brand"><span class="pay-logo halo">HaloPesa</span></span>
               <span class="info"><b>HaloPesa</b><small>Lipa kwa HaloPesa</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Card">
-              <span class="ico" style="background:rgba(37,99,235,.15)">💳</span>
+              <span class="ico brand" style="gap:4px;min-width:90px"><span class="pay-logo visa" style="min-width:auto;padding:0 8px">Visa</span><span class="pay-logo mc" style="min-width:auto;padding:0 6px"><i class="mc-c1"></i><i class="mc-c2"></i></span></span>
               <span class="info"><b>Visa / Mastercard</b><small>Lipa kwa kadi ya benki</small></span>
               <span class="tag">International</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="PayPal">
-              <span class="ico" style="background:rgba(0,112,186,.15)">🅿️</span>
+              <span class="ico brand"><span class="pay-logo paypal">PayPal</span></span>
               <span class="info"><b>PayPal</b><small>Lipa kwa akaunti ya PayPal</small></span>
               <span class="tag">Global</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="QR">
-              <span class="ico" style="background:rgba(168,85,247,.15)">📷</span>
+              <span class="ico brand"><span class="pay-logo qr">QR</span></span>
               <span class="info"><b>Scan QR</b><small>Scan QR code kulipa</small></span>
               <span class="tag">Quick</span>
             </label>
@@ -651,5 +652,6 @@
 
 })();
 </script>
+  <script src="zp-pay-logos.js" defer></script>
 </body>
                 </html>
