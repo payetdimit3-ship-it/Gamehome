@@ -1,0 +1,58 @@
+/* Component: Payments */
+.pay-logos, [data-pay-logos]{
+  display:flex !important; flex-wrap:wrap !important;
+  gap:12px !important; align-items:center !important;
+}
+.pay-logo{
+  display:inline-flex; align-items:center; height:40px; padding:4px;
+  border-radius:12px; background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  transition:transform .15s, border-color .15s, box-shadow .15s;
+}
+.pay-logo:hover{
+  transform:translateY(-2px);
+  border-color:rgba(34,211,238,.3);
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.pay-logo svg{ height:32px; width:auto; display:block; }
+.zp-pay{
+  padding:24px !important; border-radius:20px !important;
+  background:rgba(17,24,39,.65) !important;
+  border:1px solid rgba(34,211,238,.12) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+.pay-badge{
+  flex:none; min-width:72px; height:36px; padding:0 10px;
+  border-radius:10px; display:grid; place-items:center;
+  font:800 11px/1 var(--font-b); letter-spacing:.04em;
+  color:#fff; text-transform:uppercase;
+}
+.pay-badge.mpesa{ background:linear-gradient(135deg,#43a047,#2e7d32); }
+.pay-badge.tigo{ background:linear-gradient(135deg,#1565c0,#0d47a1); }
+.pay-badge.airtel{ background:linear-gradient(135deg,#e53935,#b71c1c); }
+.pay-badge.halo{ background:linear-gradient(135deg,#00c853,#009624); }
+.pay-badge.card{ background:linear-gradient(135deg,#1a237e,#0d47a1); font-size:10px; }
+.pay-badge.paypal{ background:linear-gradient(135deg,#0070ba,#003087); }
+.pay-badge.qr{ background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+.pay-badge.manual{ background:linear-gradient(135deg,#f59e0b,#b45309); }
+.ck2-pay-opt{
+  border-radius:14px !important; padding:14px 16px !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  transition:.15s !important; cursor:pointer;
+}
+.ck2-pay-opt.on{
+  border-color:var(--cyan) !important;
+  background:rgba(34,211,238,.08) !important;
+  box-shadow:0 0 20px rgba(34,211,238,.1);
+}
+.ck2-paynow{
+  background:var(--grad-brand) !important;
+  border:none !important; border-radius:14px !important;
+  box-shadow:0 8px 28px rgba(124,58,237,.4) !important;
+  color:#fff !important;
+}
+.ck2-card{
+  background:rgba(17,24,39,.7) !important;
+  border:1px solid var(--line) !important;
+  border-radius:18px !important;
+}

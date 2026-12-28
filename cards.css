@@ -1,0 +1,63 @@
+/* Component: Cards & Posters */
+.zp-card, .zp-game, .product-card, .card, .panel, .box, .widget{
+  position:relative;
+  border-radius:16px !important;
+  background:rgba(17,24,39,.7) !important;
+  border:1px solid var(--line) !important;
+  overflow:hidden;
+  transition:transform .2s, border-color .2s, box-shadow .2s !important;
+  color:var(--text) !important;
+}
+.zp-card:hover, .zp-game:hover, .product-card:hover, .card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(34,211,238,.3) !important;
+  box-shadow:var(--shadow-lg), 0 0 24px rgba(139,92,246,.12);
+}
+.zp-poster{
+  position:relative; display:flex; flex-direction:column;
+  border-radius:18px !important; overflow:hidden;
+  background:rgba(17,24,39,.75) !important;
+  border:1px solid var(--line) !important;
+  transition:transform .22s, border-color .2s, box-shadow .22s !important;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);
+}
+.zp-poster:hover{
+  transform:translateY(-6px) scale(1.015) !important;
+  border-color:rgba(34,211,238,.35) !important;
+  box-shadow:0 20px 50px rgba(0,0,0,.45), 0 0 30px rgba(139,92,246,.15) !important;
+}
+.zp-art{
+  position:relative; display:block; aspect-ratio:3/3.8; overflow:hidden;
+  background:var(--art, linear-gradient(145deg,#4c1d95,#1e3a8a)) !important;
+  text-decoration:none;
+}
+.zp-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
+.zp-poster:hover .zp-art img{ transform:scale(1.06); }
+.zp-art:after{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, transparent 45%, rgba(3,7,18,.92) 100%) !important;
+}
+.zp-tag{
+  position:absolute; z-index:2; left:10px; top:10px;
+  padding:4px 10px; border-radius:999px;
+  background:rgba(3,7,18,.7) !important; backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.12) !important;
+  font:700 10px var(--font-b) !important; letter-spacing:.6px; color:#e2e8f0 !important;
+  text-transform:uppercase;
+}
+.zp-info{ display:flex; flex-direction:column; gap:2px; padding:12px 14px 14px !important; }
+.zp-info h3{ margin:0 !important; font:700 14px/1.25 var(--font-b) !important; color:#fff !important; }
+.zp-price{ font:800 15px var(--font-d) !important; color:var(--cyan) !important; }
+.zp-grid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)) !important; gap:16px !important; }
+.zp-grid.hscroll, .hscroll{
+  display:flex !important; overflow-x:auto; gap:14px;
+  scroll-snap-type:x mandatory; padding-bottom:8px;
+  grid-template-columns:none !important;
+}
+.zp-grid.hscroll > *{ flex:0 0 160px; scroll-snap-align:start; }
+.zp-promo, .zp-strip{
+  border-radius:20px !important; overflow:hidden;
+  border:1px solid rgba(255,255,255,.08) !important;
+  transition:transform .2s, box-shadow .2s !important;
+}
+.zp-promo:hover, .zp-strip:hover{ transform:translateY(-4px); box-shadow:var(--shadow-lg); }

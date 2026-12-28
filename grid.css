@@ -1,0 +1,210 @@
+/* ============================================================
+   Component: CSS Grid System (LIFEISGAMETZ V44)
+   Njia za CSS Grid — layout utilities + responsive product grids
+   ============================================================ */
+
+/* --- Shell page layout: sidebar + main (grid on large screens) --- */
+@media (min-width: 901px) {
+  .zp-shell {
+    display: grid !important;
+    grid-template-columns: var(--side, 248px) minmax(0, 1fr) !important;
+    grid-template-rows: auto 1fr !important;
+    min-height: 100vh;
+  }
+  .zp-sidebar {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .zp-main {
+    grid-column: 2;
+    margin-left: 0 !important;
+    width: auto !important;
+    min-width: 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+}
+
+/* --- Content area max width --- */
+.zp-content, .main {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
+/* --- Auto-fit product / card grids --- */
+.zp-grid,
+.grid-auto {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch;
+}
+.zp-grid.c4,
+.grid-4 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)) !important;
+}
+.zp-grid.c5,
+.grid-5 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)) !important;
+}
+.zp-grid.c6,
+.grid-6 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)) !important;
+}
+.zp-grid.c3,
+.grid-3 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) !important;
+}
+.zp-grid.c2,
+.grid-2 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
+}
+
+/* Dense packing (fewer gaps when heights differ) */
+.grid-dense {
+  grid-auto-flow: dense;
+}
+
+/* Fixed columns when needed */
+.grid-cols-2 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px !important; }
+.grid-cols-3 { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; }
+.grid-cols-4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+.grid-cols-5 { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 14px !important; }
+.grid-cols-6 { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px !important; }
+
+/* Span helpers */
+.grid-span-2 { grid-column: span 2; }
+.grid-span-3 { grid-column: span 3; }
+.grid-full { grid-column: 1 / -1; }
+
+/* --- Trust / feature strips --- */
+.zp-trust {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.zp-strips, .zp-strip-row {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) !important;
+  gap: 14px !important;
+}
+
+/* --- Categories --- */
+.zp-cats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)) !important;
+  gap: 12px !important;
+}
+
+/* --- Home welcome + quick --- */
+.v39-welcome {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap: 24px !important;
+  align-items: center;
+}
+.v39-quick {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+/* --- Promo hero --- */
+.zp-promos {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.zp-hero {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 16px !important;
+}
+@media (min-width: 1000px) {
+  .zp-promos {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* --- Checkout two-column --- */
+.ck2-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) !important;
+  gap: 20px !important;
+  align-items: start;
+}
+.ck2-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+
+/* --- Horizontal scroll still works (overrides grid) --- */
+.zp-grid.hscroll,
+.hscroll {
+  display: flex !important;
+  overflow-x: auto;
+  gap: 14px;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  grid-template-columns: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+.zp-grid.hscroll > *,
+.hscroll > * {
+  flex: 0 0 160px;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+/* --- Gap utilities --- */
+.gap-8 { gap: 8px !important; }
+.gap-12 { gap: 12px !important; }
+.gap-16 { gap: 16px !important; }
+.gap-20 { gap: 20px !important; }
+.gap-24 { gap: 24px !important; }
+
+/* --- Responsive breakpoints --- */
+@media (max-width: 1100px) {
+  .grid-cols-5 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .grid-cols-6 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 900px) {
+  .ck2-grid { grid-template-columns: 1fr !important; }
+  .v39-welcome { grid-template-columns: 1fr !important; }
+  .v39-quick { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .grid-cols-4, .grid-cols-5, .grid-cols-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid-span-2, .grid-span-3 { grid-column: span 1; }
+}
+@media (max-width: 800px) {
+  .zp-trust { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .zp-promos { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 600px) {
+  .ck2-row { grid-template-columns: 1fr !important; }
+  .grid-cols-2 { grid-template-columns: 1fr !important; }
+  .zp-grid, .zp-grid.c5, .zp-grid.c4, .zp-grid.c3, .grid-auto {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 480px) {
+  .v39-quick { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .zp-trust { grid-template-columns: 1fr !important; }
+}
+
+/* --- Shop / catalog page default --- */
+#grid, #featuredGames, .products-grid, .shop-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)) !important;
+  gap: 16px !important;
+}
+@media (min-width: 1100px) {
+  #grid, .shop-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)) !important;
+  }
+}

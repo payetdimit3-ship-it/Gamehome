@@ -4,9 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Checkout — LIFEISGAMETZ</title>
-  <link rel="stylesheet" href="zoneplay-full.css">
   <style>
     /* ===== CHECKOUT V2 — MODERN LAYOUT ===== */
+    /* Payment brand badges */
+    .pay-badge{
+      flex:none; min-width:72px; height:36px; padding:0 10px;
+      border-radius:10px; display:grid; place-items:center;
+      font:800 11px/1 Inter,system-ui,sans-serif; letter-spacing:.04em;
+      color:#fff; text-transform:uppercase;
+    }
+    .pay-badge.mpesa{ background:linear-gradient(135deg,#43a047,#2e7d32); }
+    .pay-badge.tigo{ background:linear-gradient(135deg,#1565c0,#0d47a1); }
+    .pay-badge.airtel{ background:linear-gradient(135deg,#e53935,#b71c1c); }
+    .pay-badge.halo{ background:linear-gradient(135deg,#00c853,#009624); }
+    .pay-badge.card{ background:linear-gradient(135deg,#1a237e,#0d47a1); font-size:10px; }
+    .pay-badge.paypal{ background:linear-gradient(135deg,#0070ba,#003087); }
+    .pay-badge.qr{ background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+    .pay-badge.manual{ background:linear-gradient(135deg,#f59e0b,#b45309); }
+    .ck2-pay-opt{ border-radius:14px !important; padding:14px 16px !important; }
+    .ck2-pay-opt.on{ border-color:#22d3ee !important; background:rgba(34,211,238,.08) !important; box-shadow:0 0 20px rgba(34,211,238,.1); }
+    .ck2-paynow{
+      background:linear-gradient(135deg,#7c3aed,#22d3ee) !important;
+      background-size:200% 100% !important;
+      border:none !important; border-radius:14px !important;
+      box-shadow:0 8px 28px rgba(124,58,237,.4) !important;
+    }
+    .ck2-card{ background:rgba(17,24,39,.7) !important; border:1px solid rgba(99,120,180,.18) !important; border-radius:18px !important; }
+    .ck2-wrap{ padding-bottom:40px; }
+
     .ck2-wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
     .ck2-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
     .ck2-head h1 { margin: 0; font-size: 26px; }
@@ -99,8 +124,22 @@
     .ck2-msg.ok  { background: rgba(34,197,94,.1); color: #86efac; border: 1px solid rgba(34,197,94,.2); }
     .ck2-msg.wait { background: rgba(59,130,246,.1); color: #93c5fd; border: 1px solid rgba(59,130,246,.2); }
   </style>
+  <meta name="theme-color" content="#030712">
+  <link rel="stylesheet" href="zoneplay-full.css?v=45">
+  <link rel="stylesheet" href="css/tokens.css?v=45">
+  <link rel="stylesheet" href="css/components.css?v=45">
+  <link rel="stylesheet" href="css/components/layout.css?v=45">
+  <link rel="stylesheet" href="css/components/grid.css?v=45">
+  <link rel="stylesheet" href="css/components/nav.css?v=45">
+  <link rel="stylesheet" href="css/components/buttons.css?v=45">
+  <link rel="stylesheet" href="css/components/cards.css?v=45">
+  <link rel="stylesheet" href="css/components/forms.css?v=45">
+  <link rel="stylesheet" href="css/components/payments.css?v=45">
+  <link rel="stylesheet" href="css/components/home.css?v=45">
+  <link rel="stylesheet" href="zp-gaming-theme.css?v=45">
+
 </head>
-<body>
+<body class="zp-body">
 <div class="main">
   <div class="ck2-wrap">
 
@@ -191,65 +230,53 @@
           <div id="payMethods">
             <label class="ck2-pay-opt on">
               <input type="radio" name="payMethod" value="Mpesa" checked>
-              <span class="ico" style="background:rgba(239,68,68,.15)">📱</span>
-              <span class="info"><b>M-Pesa</b><small>Lipa kwa M-Pesa (Tanzania)</small></span>
-              <span class="tag">Fast &amp; Secure</span>
-            </label>
-            <label class="ck2-pay-opt">
-              <input type="radio" name="payMethod" value="Airtel">
-              <span class="ico" style="background:rgba(220,38,38,.15)">🔴</span>
-              <span class="info"><b>Airtel Money</b><small>Lipa kwa Airtel Money</small></span>
-              <span class="tag">Fast &amp; Secure</span>
+              <span class="pay-badge mpesa">M-PESA</span>
+              <span class="info"><b>M-Pesa</b><small>Lipa kwa simu — Tanzania · ClickPesa</small></span>
+              <span class="tag">Maarufu</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Tigo">
-              <span class="ico" style="background:rgba(59,130,246,.15)">🔵</span>
+              <span class="pay-badge tigo">Tigo</span>
               <span class="info"><b>Tigo Pesa</b><small>Lipa kwa Tigo Pesa</small></span>
-              <span class="tag">Fast &amp; Secure</span>
+              <span class="tag">Haraka</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Airtel">
+              <span class="pay-badge airtel">Airtel</span>
+              <span class="info"><b>Airtel Money</b><small>Lipa kwa Airtel Money</small></span>
+              <span class="tag">Haraka</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Halopesa">
-              <span class="ico" style="background:rgba(34,197,94,.15)">🟢</span>
+              <span class="pay-badge halo">HaloPesa</span>
               <span class="info"><b>HaloPesa</b><small>Lipa kwa HaloPesa</small></span>
-              <span class="tag">Fast &amp; Secure</span>
+              <span class="tag">Haraka</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Card">
-              <span class="ico" style="background:rgba(37,99,235,.15)">💳</span>
+              <span class="pay-badge card">VISA · MC</span>
               <span class="info"><b>Visa / Mastercard</b><small>Lipa kwa kadi ya benki</small></span>
-              <span class="tag">International</span>
+              <span class="tag">Kimataifa</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="PayPal">
-              <span class="ico" style="background:rgba(0,112,186,.15)">🅿️</span>
-              <span class="info"><b>PayPal</b><small>Lipa kwa akaunti ya PayPal</small></span>
+              <span class="pay-badge paypal">PayPal</span>
+              <span class="info"><b>PayPal</b><small>Akaunti ya PayPal</small></span>
               <span class="tag">Global</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="QR">
-              <span class="ico" style="background:rgba(168,85,247,.15)">📷</span>
+              <span class="pay-badge qr">QR</span>
               <span class="info"><b>Scan QR</b><small>Scan QR code kulipa</small></span>
               <span class="tag">Quick</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Manual">
-              <span class="ico" style="background:rgba(245,158,11,.15)">💵</span>
-              <span class="info"><b>Malipo ya Manual</b><small>Tuma pesa kisha uthibitishe</small></span>
-              <span class="tag">Refundable</span>
+              <span class="pay-badge manual">Manual</span>
+              <span class="info"><b>Manual / Bank</b><small>Tuma kisha thibitisha</small></span>
+              <span class="tag">Backup</span>
             </label>
           </div>
-
-          <p class="ck2-msg" id="payStatus" role="status"></p>
-          <button class="ck2-paynow" id="payBtn" type="button">
-            <span>🔒 Pay Now</span>
-            <span class="amt" id="payAmt">Tsh 0</span>
-          </button>
-
-          <div id="cardSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.25)">
-            <h3 style="margin:0 0 8px;font-size:15px">💳 Visa / Mastercard</h3>
-            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Utapelekwa kwenye ukurasa salama wa ClickPesa Card. Tunakubali Visa na Mastercard.</p>
-            <div class="ck2-f"><label>Jina kwenye kadi</label><input type="text" id="cardName" placeholder="JOHN DOE" autocomplete="cc-name"></div>
-            <div class="ck2-f"><label>Barua pepe ya risiti</label><input type="email" id="cardEmail" placeholder="you@email.com" autocomplete="email"></div>
             <button class="ck2-paynow" id="cardPayBtn" type="button" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)"><span>💳 Endelea na Kadi</span></button>
             <p class="ck2-msg" id="cardStatus"></p>
           </div>
@@ -329,8 +356,9 @@
   </div>
 </div>
 
-<script src="zoneplay-shell.js"></script>
-<script src="zp-catalog.js"></script>
+<script src="zoneplay-shell.js?v=45"></script>
+<script src="zp-pay-logos.js?v=45"></script>
+<script src="zp-catalog.js?v=45"></script>
 <script src="app.js"></script>
 <script src="chat.js"></script>
 <script src="zp-i18n.js"></script>
