@@ -70,8 +70,8 @@
     ['Winlator & GameHub','winlator-gamehub.html','phone'], ['Free Games','free-games.html','download'], ['Sports News','sports-news.html','chat'], ['Sports TV','sports-tv.html','tv'], ['Trailers','trailers.html','film'],
     ['Movies','movies.html','film'], ['Live Scores','livescores.html','trophy'],
     ['Academy / Courses','academy.html','cap'], ['Cloud Gaming','cloudgaming.html','cloud'],
-    ['Community / Chat','chat.html','chat'], ['Health Assistant','health.html','pulse'],
-    ['AI Assistant','ai.html','bot'], ['Game Advisor (AI)','game-advisor.html','bot'], ['Wallet / Mpila','wallet.html','wallet'], ['Marketplace','marketplace.html','shop'], ['Wishlist','wishlist.html','heart'],
+    ['Community / Chat','chat.html','chat'],
+    ['Game Advisor','game-advisor.html','bot'], ['Wallet / Mpila','wallet.html','wallet'], ['Marketplace','marketplace.html','shop'], ['Wishlist','wishlist.html','heart'],
     ['Cart','cart.html','cart'], ['My Games / Library','mygames.html','book'], ['Profile','profile.html','user']
   ];
   var ADMIN_NAV = [
@@ -84,14 +84,14 @@
   var MORE = [
     ['Steam Accounts','steamaccounts.html','user'], ['Tournaments','tournaments.html','trophy'],
     ['Youth Opportunities','opportunities.html','briefcase'], ['Community Help','community.html','users'],
-    ['Community Fund','community-fund.html','heart'], ['Recovery Support','recovery.html','life'], ['Health Network','professionals.html','pulse'],
+    ['Community Fund','community-fund.html','heart'], ['Recovery Support','recovery.html','life'],
     ['My Orders','myorders.html','box'], ['Game Requests','requests.html','file'], ['Recommendations','recommendations.html','star'],
     ['Contact','contact.html','mail'], ['FAQ','faq.html','help'], ['Terms & Refund','terms.html','file'], ['Settings','settings.html','settings']
   ];
   /* Pages that belong to a sidebar item without being one */
   var ALIAS = {'product.html':'shop.html','checkout.html':'cart.html','success.html':'mygames.html',
     'courses.html':'academy.html','refund.html':'terms.html'};
-  /*GEN-ALIAS*/Object.assign(ALIAS,{'ai-assistant.html':'ai.html','android-gaming.html':'shop.html','betting.html':'livescores.html','cloud-gaming.html':'cloudgaming.html','community-chat.html':'chat.html','contact-support.html':'contact.html','faq-help.html':'faq.html','game-trailer.html':'movies.html','games.html':'categories.html','health-assistant.html':'health.html','home.html':'index.html','live-movies-player.html':'movies.html','live-scores.html':'livescores.html','my-games-library.html':'mygames.html','my-orders.html':'myorders.html','nintendo-switch.html':'shop.html','pc-gaming.html':'shop.html','product-details.html':'product.html','ps2-gaming.html':'shop.html','ps3-gaming.html':'shop.html','psp-gaming.html':'shop.html','requests-transactions.html':'myorders.html','store.html':'shop.html','tournament.html':'tournaments.html'});/*END-GEN-ALIAS*/
+  /*GEN-ALIAS*/Object.assign(ALIAS,{'android-gaming.html':'shop.html','betting.html':'livescores.html','cloud-gaming.html':'cloudgaming.html','community-chat.html':'chat.html','contact-support.html':'contact.html','faq-help.html':'faq.html','game-trailer.html':'movies.html','games.html':'categories.html','home.html':'index.html','live-movies-player.html':'movies.html','live-scores.html':'livescores.html','my-games-library.html':'mygames.html','my-orders.html':'myorders.html','nintendo-switch.html':'shop.html','pc-gaming.html':'shop.html','product-details.html':'product.html','ps2-gaming.html':'shop.html','ps3-gaming.html':'shop.html','psp-gaming.html':'shop.html','requests-transactions.html':'myorders.html','store.html':'shop.html','tournament.html':'tournaments.html'});/*END-GEN-ALIAS*/
   var here = (location.pathname.split('/').pop()||'index.html').toLowerCase();
   var qs = new URLSearchParams(location.search);
   function isActive(href, strict){

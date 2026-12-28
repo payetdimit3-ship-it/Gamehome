@@ -170,7 +170,7 @@ const USER_PAGE_ALIASES = {
   'movies':'movies.html','live-scores':'live-scores.html',
   'tournament':'tournament.html','betting':'betting.html','academy':'academy.html','courses':'courses.html',
   'cloud-gaming':'cloud-gaming.html',
-  'community-chat':'community-chat.html','health-assistant':'health-assistant.html','ai-assistant':'ai-assistant.html',
+  'community-chat':'community-chat.html','health-assistant':'community.html','ai-assistant':'chat.html',
   'marketplace':'marketplace.html','wishlist':'wishlist.html','cart':'cart.html','my-games-library':'my-games-library.html',
   'profile':'profile.html','login':'login.html','register':'register.html','product-details':'product-details.html',
   'checkout':'checkout.html','live-movies-player':'live-movies-player.html',
@@ -2885,6 +2885,146 @@ app.post('/api/admin/live-streams/:id/score', async (req, res) => {
 app.delete('/api/admin/live-streams/:id', (req,res) => {
   const user=getUserByToken(req); if(!user||!user.isAdmin) return res.status(403).json({error:'Wewe si admin'});
   const data=readJson('live_streams.json',[]); writeJson('live_streams.json', data.filter(x=>x.id!==req.params.id)); res.json({success:true});
+});
+
+
+// ═══════════ REAL LIVE SCORES (API-Football / api-sports.io) ═══════════
+// Weka FOOTBALL_API_KEY kwenye Render Environment Variables
+// Pata key bure: https://www.api-football.com/ (au dashboard.api-sports.io)
+const FOOTBALL_KEY = process.env.FOOTBALL_API_KEY || process.env.API_FOOTBALL_KEY || '';
+let _fbCache = { live: null, liveAt: 0, fixtures: {}, leagues: null, leaguesAt: 0 };
+
+function fbFetch(path) {
+  return new Promise((resolve, reject) => {
+    if (!FOOTBALL_KEY) return reject(new Error('FOOTBALL_API_KEY haijawekwa'));
+    const opts = {
+      hostname: 'v3.football.api-sports.io',
+      path,
+      method: 'GET',
+      headers: { 'x-apisports-key': FOOTBALL_KEY }
+    };
+    const req = https.request(opts, (res) => {
+      let data = '';
+      res.on('data', c => data += c);
+      res.on('end', () => {
+        try {
+          const j = JSON.parse(data);
+          if (j.errors && Object.keys(j.errors).length) return reject(new Error(JSON.stringify(j.errors)));
+          resolve(j);
+        } catch (e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(12000, () => { req.destroy(); reject(new Error('timeout')); });
+    req.end();
+  });
+}
+
+function mapFixture(f) {
+  const st = (f.fixture && f.fixture.status) || {};
+  const short = (st.short || '').toUpperCase();
+  let status = 'upcoming';
+  if (['1H','2H','HT','ET','BT','P','LIVE','INT'].includes(short)) status = 'live';
+  else if (['FT','AET','PEN','AWD','WO'].includes(short)) status = 'ended';
+  else if (['PST','CANC','ABD','SUSP'].includes(short)) status = 'ended';
+  const home = f.teams && f.teams.home ? f.teams.home : {};
+  const away = f.teams && f.teams.away ? f.teams.away : {};
+  const goals = f.goals || {};
+  const league = f.league || {};
+  return {
+    id: 'af_' + (f.fixture && f.fixture.id),
+    source: 'api-football',
+    league: league.name || 'Football',
+    leagueLogo: league.logo || '',
+    country: league.country || '',
+    homeTeam: home.name || '',
+    homeLogo: home.logo || '',
+    awayTeam: away.name || '',
+    awayLogo: away.logo || '',
+    homeScore: goals.home == null ? null : goals.home,
+    awayScore: goals.away == null ? null : goals.away,
+    status,
+    statusShort: short,
+    minute: st.elapsed != null ? String(st.elapsed) : '',
+    startTime: f.fixture && f.fixture.date ? new Date(f.fixture.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '',
+    startDate: f.fixture && f.fixture.date ? f.fixture.date : '',
+    venue: (f.fixture && f.fixture.venue && f.fixture.venue.name) || ''
+  };
+}
+
+app.get('/api/football/status', (req, res) => {
+  res.json({
+    configured: !!FOOTBALL_KEY,
+    message: FOOTBALL_KEY
+      ? 'API key imewekwa — live scores zitaonekana.'
+      : 'Weka FOOTBALL_API_KEY kwenye Render Environment Variables (api-sports.io).'
+  });
+});
+
+app.get('/api/football/live', async (req, res) => {
+  try {
+    const now = Date.now();
+    if (_fbCache.live && (now - _fbCache.liveAt) < 25000) {
+      return res.json({ success: true, cached: true, matches: _fbCache.live });
+    }
+    if (!FOOTBALL_KEY) {
+      return res.json({ success: false, configured: false, matches: [], error: 'FOOTBALL_API_KEY haijawekwa kwenye Render' });
+    }
+    const data = await fbFetch('/fixtures?live=all');
+    const matches = (data.response || []).map(mapFixture);
+    _fbCache.live = matches;
+    _fbCache.liveAt = now;
+    res.json({ success: true, matches, count: matches.length });
+  } catch (e) {
+    console.error('football/live:', e.message);
+    res.status(502).json({ success: false, matches: [], error: e.message });
+  }
+});
+
+app.get('/api/football/fixtures', async (req, res) => {
+  try {
+    const date = (req.query.date || new Date().toISOString().slice(0, 10)).replace(/[^0-9\-]/g, '');
+    const league = req.query.league ? String(req.query.league).replace(/\D/g, '') : '';
+    const cacheKey = date + '_' + league;
+    const now = Date.now();
+    if (_fbCache.fixtures[cacheKey] && (now - _fbCache.fixtures[cacheKey].at) < 60000) {
+      return res.json({ success: true, cached: true, matches: _fbCache.fixtures[cacheKey].data, date });
+    }
+    if (!FOOTBALL_KEY) {
+      return res.json({ success: false, configured: false, matches: [], error: 'FOOTBALL_API_KEY haijawekwa' });
+    }
+    let path = '/fixtures?date=' + date;
+    if (league) path += '&league=' + league;
+    const data = await fbFetch(path);
+    const matches = (data.response || []).map(mapFixture);
+    _fbCache.fixtures[cacheKey] = { data: matches, at: now };
+    res.json({ success: true, matches, date, count: matches.length });
+  } catch (e) {
+    console.error('football/fixtures:', e.message);
+    res.status(502).json({ success: false, matches: [], error: e.message });
+  }
+});
+
+app.get('/api/football/leagues', async (req, res) => {
+  try {
+    const now = Date.now();
+    if (_fbCache.leagues && (now - _fbCache.leaguesAt) < 3600000) {
+      return res.json({ success: true, leagues: _fbCache.leagues });
+    }
+    if (!FOOTBALL_KEY) return res.json({ success: false, leagues: [], configured: false });
+    // Popular leagues: EPL 39, La Liga 140, Serie A 135, Bundesliga 78, Ligue1 61, Champions 2, Europa 3, AFCON 6, World Cup 1
+    const popular = [
+      { id: 39, name: 'Premier League' }, { id: 140, name: 'La Liga' }, { id: 135, name: 'Serie A' },
+      { id: 78, name: 'Bundesliga' }, { id: 61, name: 'Ligue 1' }, { id: 2, name: 'Champions League' },
+      { id: 3, name: 'Europa League' }, { id: 88, name: 'Eredivisie' }, { id: 94, name: 'Primeira Liga' },
+      { id: 253, name: 'MLS' }, { id: 203, name: 'Süper Lig' }, { id: 307, name: 'Saudi Pro League' }
+    ];
+    _fbCache.leagues = popular;
+    _fbCache.leaguesAt = now;
+    res.json({ success: true, leagues: popular });
+  } catch (e) {
+    res.status(502).json({ success: false, leagues: [], error: e.message });
+  }
 });
 
 // ═══════════ COURSES + VIDEOS ═══════════
