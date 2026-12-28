@@ -1,18 +1,3 @@
-<!DOCTYPE html><html lang="sw"><head>
-  <meta name="theme-color" content="#030712">
-  <link rel="stylesheet" href="zoneplay-full.css?v=45">
-  <link rel="stylesheet" href="css/tokens.css?v=45">
-  <link rel="stylesheet" href="css/components.css?v=45">
-  <link rel="stylesheet" href="css/components/layout.css?v=45">
-  <link rel="stylesheet" href="css/components/grid.css?v=45">
-  <link rel="stylesheet" href="css/components/nav.css?v=45">
-  <link rel="stylesheet" href="css/components/buttons.css?v=45">
-  <link rel="stylesheet" href="css/components/cards.css?v=45">
-  <link rel="stylesheet" href="css/components/forms.css?v=45">
-  <link rel="stylesheet" href="css/components/payments.css?v=45">
-  <link rel="stylesheet" href="css/components/home.css?v=45">
-  <link rel="stylesheet" href="zp-gaming-theme.css?v=45">
-</head>
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -74,8 +59,8 @@
     @media print { aside,.header-bar,.mobile-nav,.no-print { display:none !important; } body { background:#fff; color:#000; } .content { padding:0; } .card { border:none; padding:0; background:#fff; } }
     @media (max-width:980px) { .layout { grid-template-columns:1fr; } aside { display:none; } .mobile-nav { display:flex; } .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; } .content { padding:14px 12px 48px; } }
   </style>
-
-<body class="zp-body">
+</head>
+<body>
   <div class="layout">
     <aside>
       <div class="logo-box"><div class="logo-mark">v2</div><div><h1>Kifurushi Kikuu</h1><p>Zana Zote Zikifanya Kazi</p></div></div>
@@ -534,8 +519,5 @@ def process_video(inp: str, out: str = "out_9x16.mp4", model_name: str = "base")
     document.getElementById("cDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
     drawCsv(); drawCrm(); drawIdeas(); drawInv(); drawReels();
   </script>
-<script src="zoneplay-shell.js?v=45"></script>
-<script src="zp-pay-logos.js?v=45"></script>
-
 </body>
 </html>

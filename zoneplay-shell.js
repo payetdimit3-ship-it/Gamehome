@@ -1,17 +1,8 @@
-(function(){ try{
-  document.documentElement.style.backgroundColor='#030712';
-  document.documentElement.style.colorScheme='dark';
-  if(document.body){ document.body.classList.add('zp-body'); document.body.style.backgroundColor='#030712'; }
-}catch(e){} })();
 /* 🎨 Muundo wa 3D (v37): CSS + michoro + athari */
 (function(){ try{ var h=document.head;
-  function css(href){ if(document.querySelector('link[href*="'+href.split('?')[0]+'"]')) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; h.appendChild(l); }
-  var V='45';
-  /* Design tokens + component CSS (sambazwa) */
-  css('css/tokens.css?v='+V);
-  ['layout','grid','nav','buttons','cards','forms','payments','home'].forEach(function(c){ css('css/components/'+c+'.css?v='+V); });
-  css('zp-3d.css?v='+V); css('zp-gaming-theme.css?v='+V);
-  ['zp-i18n.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js','zp-pay-logos.js'].forEach(function(src){ if(document.querySelector('script[src*="'+src+'"]')) return; var s=document.createElement('script'); s.src=src+(src.indexOf('?')>=0?'':'?v='+V); s.defer=true; s.async=false; h.appendChild(s); });
+  function css(href){ if(document.querySelector('link[href="'+href+'"]')) return; var l=document.createElement('link'); l.rel='stylesheet'; l.href=href; h.appendChild(l); }
+  css('zp-3d.css'); css('zp-gaming-theme.css');
+  ['zp-i18n.js','zp-art.js','zp-3d.js','zp-trailers.js','zp-robot.js'].forEach(function(src){ if(document.querySelector('script[src="'+src+'"]')) return; var s=document.createElement('script'); s.src=src; s.defer=true; s.async=false; h.appendChild(s); });
 }catch(e){} })();
 /* LIFEISGAMETZ — ZonePlay shell: sidebar + topbar + bottom navigation for every page. */
 (function(){
@@ -79,8 +70,8 @@
     ['Winlator & GameHub','winlator-gamehub.html','phone'], ['Free Games','free-games.html','download'], ['Sports News','sports-news.html','chat'], ['Sports TV','sports-tv.html','tv'], ['Trailers','trailers.html','film'],
     ['Movies','movies.html','film'], ['Live Scores','livescores.html','trophy'],
     ['Academy / Courses','academy.html','cap'], ['Cloud Gaming','cloudgaming.html','cloud'],
-    ['Community / Chat','chat.html','chat'],
-    ['Game Advisor','game-advisor.html','bot'], ['Wallet / Mpila','wallet.html','wallet'], ['Marketplace','marketplace.html','shop'], ['Wishlist','wishlist.html','heart'],
+    ['Community / Chat','chat.html','chat'], ['Health Assistant','health.html','pulse'],
+    ['AI Assistant','ai.html','bot'], ['Game Advisor (AI)','game-advisor.html','bot'], ['Wallet / Mpila','wallet.html','wallet'], ['Marketplace','marketplace.html','shop'], ['Wishlist','wishlist.html','heart'],
     ['Cart','cart.html','cart'], ['My Games / Library','mygames.html','book'], ['Profile','profile.html','user']
   ];
   var ADMIN_NAV = [
@@ -93,14 +84,14 @@
   var MORE = [
     ['Steam Accounts','steamaccounts.html','user'], ['Tournaments','tournaments.html','trophy'],
     ['Youth Opportunities','opportunities.html','briefcase'], ['Community Help','community.html','users'],
-    ['Community Fund','community-fund.html','heart'], ['Recovery Support','recovery.html','life'],
+    ['Community Fund','community-fund.html','heart'], ['Recovery Support','recovery.html','life'], ['Health Network','professionals.html','pulse'],
     ['My Orders','myorders.html','box'], ['Game Requests','requests.html','file'], ['Recommendations','recommendations.html','star'],
     ['Contact','contact.html','mail'], ['FAQ','faq.html','help'], ['Terms & Refund','terms.html','file'], ['Settings','settings.html','settings']
   ];
   /* Pages that belong to a sidebar item without being one */
   var ALIAS = {'product.html':'shop.html','checkout.html':'cart.html','success.html':'mygames.html',
     'courses.html':'academy.html','refund.html':'terms.html'};
-  /*GEN-ALIAS*/Object.assign(ALIAS,{'android-gaming.html':'shop.html','betting.html':'livescores.html','cloud-gaming.html':'cloudgaming.html','community-chat.html':'chat.html','contact-support.html':'contact.html','faq-help.html':'faq.html','game-trailer.html':'movies.html','games.html':'categories.html','home.html':'index.html','live-movies-player.html':'movies.html','live-scores.html':'livescores.html','my-games-library.html':'mygames.html','my-orders.html':'myorders.html','nintendo-switch.html':'shop.html','pc-gaming.html':'shop.html','product-details.html':'product.html','ps2-gaming.html':'shop.html','ps3-gaming.html':'shop.html','psp-gaming.html':'shop.html','requests-transactions.html':'myorders.html','store.html':'shop.html','tournament.html':'tournaments.html'});/*END-GEN-ALIAS*/
+  /*GEN-ALIAS*/Object.assign(ALIAS,{'ai-assistant.html':'ai.html','android-gaming.html':'shop.html','betting.html':'livescores.html','cloud-gaming.html':'cloudgaming.html','community-chat.html':'chat.html','contact-support.html':'contact.html','faq-help.html':'faq.html','game-trailer.html':'movies.html','games.html':'categories.html','health-assistant.html':'health.html','home.html':'index.html','live-movies-player.html':'movies.html','live-scores.html':'livescores.html','my-games-library.html':'mygames.html','my-orders.html':'myorders.html','nintendo-switch.html':'shop.html','pc-gaming.html':'shop.html','product-details.html':'product.html','ps2-gaming.html':'shop.html','ps3-gaming.html':'shop.html','psp-gaming.html':'shop.html','requests-transactions.html':'myorders.html','store.html':'shop.html','tournament.html':'tournaments.html'});/*END-GEN-ALIAS*/
   var here = (location.pathname.split('/').pop()||'index.html').toLowerCase();
   var qs = new URLSearchParams(location.search);
   function isActive(href, strict){
@@ -130,8 +121,8 @@
   };
 
   function logoSvg(){
-    return '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="zpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>'+
-      '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="#030712" stroke="url(#zpg)" stroke-width="2.4"/>'+
+    return '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="zpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19d8ff"/><stop offset="1" stop-color="#7c3aff"/></linearGradient></defs>'+
+      '<path d="M24 3 42 13.5v21L24 45 6 34.5v-21z" fill="#0a1236" stroke="url(#zpg)" stroke-width="2.4"/>'+
       '<path d="M24 12 34 18v12l-10 6-10-6V18z" fill="none" stroke="url(#zpg)" stroke-width="2"/>'+
       '<path d="M24 12v24 M14 18l20 12 M34 18 14 30" stroke="url(#zpg)" stroke-width="1.3" opacity=".7"/></svg>';
   }
@@ -147,7 +138,7 @@
     }
     var tc = document.querySelector('meta[name=theme-color]');
     if (!tc){ tc=document.createElement('meta'); tc.name='theme-color'; document.head.appendChild(tc); }
-    tc.content = '#030712';
+    tc.content = '#040816';
 
     /* remove the old per-page chrome */
     document.querySelectorAll('body > .sidebar, body > .navbar, body > .topbar, body > header.navbar').forEach(function(e){ e.remove(); });
@@ -248,21 +239,6 @@
     setTimeout(function(){ if(window.ZPi18n){ ZPi18n.apply(document); } }, 200);
 
     document.body.classList.add('zp-body');
-    if (!document.getElementById('zpV44Global')) {
-      var gs = document.createElement('style'); gs.id = 'zpV44Global';
-      gs.textContent = [
-        'body.zp-body,.zp-body{background-color:#030712!important}',
-        '.zp-content,.main{position:relative;z-index:1}',
-        'input,select,textarea{caret-color:#22d3ee}',
-        'table{border-collapse:collapse;width:100%}',
-        'table th,table td{border-bottom:1px solid rgba(99,120,180,.15);padding:10px 12px}',
-        'table th{color:#94a3b8;font-size:12px;text-align:left}',
-        '.card,.panel,.box{background:rgba(17,24,39,.7);border:1px solid rgba(99,120,180,.18);border-radius:16px}',
-        'a.btn,button.btn{border-radius:12px}'
-      ].join('');
-      document.head.appendChild(gs);
-    }
-
 
     /* bottom nav (phones) */
     var bottom = document.createElement('nav'); bottom.className='zp-bottom-nav'; bottom.setAttribute('aria-label','Menu ya chini');
