@@ -618,3 +618,466 @@ body{ background:var(--bg); }
   #h3dRoot{ display:none !important; }
   .zp-poster .zp-info h3{ font-size:13px !important; }
 }
+
+/* ============================================================
+   V39 — HOME REDESIGN (welcome + quick actions)
+   ============================================================ */
+
+.v39-home{ max-width:1200px; }
+
+/* Welcome banner */
+.v39-welcome{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:24px;
+  align-items:center;
+  padding:32px 28px;
+  margin-bottom:20px;
+  border-radius:24px;
+  background:
+    linear-gradient(135deg, rgba(124,58,237,.18) 0%, rgba(34,211,238,.08) 50%, rgba(3,7,18,.4) 100%),
+    rgba(11,16,32,.8);
+  border:1px solid rgba(139,92,246,.25);
+  overflow:hidden;
+  box-shadow:0 12px 48px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.v39-welcome::before{
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 400px 200px at 90% 20%, rgba(34,211,238,.15), transparent 60%),
+    radial-gradient(ellipse 300px 180px at 10% 80%, rgba(139,92,246,.12), transparent 55%);
+  pointer-events:none;
+}
+.v39-welcome-text{ position:relative; z-index:1; }
+.v39-badge{
+  display:inline-block;
+  font:700 11px/1 var(--font-b);
+  letter-spacing:1.5px;
+  color:var(--cyan);
+  background:rgba(34,211,238,.1);
+  border:1px solid rgba(34,211,238,.3);
+  padding:6px 12px;
+  border-radius:999px;
+  margin-bottom:14px;
+}
+.v39-welcome h1{
+  margin:0 0 10px;
+  font:800 36px/1.1 var(--font-d);
+  letter-spacing:.03em;
+  color:#fff;
+}
+.v39-welcome h1 span{
+  background:linear-gradient(90deg, #22d3ee, #a78bfa);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.v39-welcome p{
+  margin:0 0 20px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.5;
+  max-width:420px;
+}
+.v39-welcome-actions{ display:flex; flex-wrap:wrap; gap:10px; }
+.v39-welcome-art{
+  position:relative; width:140px; height:140px;
+  display:flex; align-items:center; justify-content:center;
+}
+.v39-orb{
+  width:100px; height:100px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed 45%, #1e1b4b 80%);
+  box-shadow:0 0 50px rgba(139,92,246,.5), 0 0 100px rgba(34,211,238,.15);
+  animation:v39float 4s ease-in-out infinite;
+}
+.v39-orb2{
+  position:absolute; width:50px; height:50px; right:0; top:10px;
+  background:radial-gradient(circle at 30% 30%, #22d3ee, #0891b2 60%, transparent);
+  box-shadow:0 0 30px rgba(34,211,238,.5);
+  animation:v39float 3s ease-in-out infinite reverse;
+}
+@keyframes v39float{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-12px); }
+}
+
+/* Quick action grid */
+.v39-quick{
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  gap:12px;
+  margin-bottom:20px;
+}
+.v39-q{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:18px 10px;
+  border-radius:16px;
+  background:rgba(17,24,39,.7);
+  border:1px solid var(--line);
+  text-decoration:none; color:var(--text);
+  text-align:center;
+  transition:all .2s;
+}
+.v39-q svg{
+  font-size:26px;
+  color:var(--c, var(--cyan));
+  filter:drop-shadow(0 0 8px color-mix(in srgb, var(--c, #22d3ee) 50%, transparent));
+}
+.v39-q b{ font:700 12.5px var(--font-b); }
+.v39-q small{ font-size:10.5px; color:var(--muted); }
+.v39-q:hover{
+  transform:translateY(-4px);
+  border-color:color-mix(in srgb, var(--c, #22d3ee) 40%, transparent);
+  background:color-mix(in srgb, var(--c, #22d3ee) 8%, rgba(17,24,39,.8));
+  box-shadow:0 12px 32px rgba(0,0,0,.3);
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .v39-quick{ grid-template-columns:repeat(3, 1fr); }
+  .v39-welcome{ grid-template-columns:1fr; padding:24px 20px; }
+  .v39-welcome-art{ display:none; }
+  .v39-welcome h1{ font-size:28px; }
+}
+@media(max-width:480px){
+  .v39-quick{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .v39-q{ padding:14px 8px; }
+  .v39-welcome h1{ font-size:24px; }
+  .v39-welcome{ padding:20px 16px; border-radius:18px; }
+}
+
+/* Force theme on ALL pages — aggressive overrides */
+body.zp-body .zp-sidebar,
+.zp-shell .zp-sidebar{
+  background:rgba(8,12,24,.95) !important;
+  border-right:1px solid rgba(34,211,238,.12) !important;
+}
+body.zp-body .zp-header{
+  background:rgba(3,7,18,.9) !important;
+  border-bottom:1px solid rgba(99,120,180,.15) !important;
+}
+body.zp-body .main,
+body.zp-body .zp-content{
+  background:transparent !important;
+}
+
+/* Cache-bust helper note in source */
+/* V39 design active */
+
+/* ============================================================
+   V40 — EXTRA POLISH (shell + shop + global)
+   ============================================================ */
+
+/* Sidebar brand glow */
+.zp-brand{
+  padding:8px 8px 18px !important;
+  border-bottom:1px solid rgba(34,211,238,.1) !important;
+  margin-bottom:8px !important;
+}
+.zp-brand b{
+  font-size:13px !important;
+  background:linear-gradient(90deg,#22d3ee,#a78bfa);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.zp-brand small{ color:#64748b !important; font-size:9px !important; letter-spacing:.08em; }
+
+/* Nav items more premium */
+.zp-nav-item{
+  margin:2px 0 !important;
+  height:auto !important;
+  min-height:38px !important;
+  padding:8px 12px !important;
+}
+.zp-nav-item.active{
+  background:linear-gradient(135deg, rgba(124,58,237,.35), rgba(34,211,238,.12)) !important;
+  box-shadow:0 0 24px rgba(139,92,246,.2), inset 0 0 0 1px rgba(34,211,238,.2) !important;
+}
+
+/* Content padding */
+.zp-content, .main{
+  padding-top:20px !important;
+}
+
+/* Section title accent bar */
+.zp-sec h2::before{
+  content:'';
+  display:inline-block;
+  width:4px; height:1em;
+  background:linear-gradient(180deg,#22d3ee,#8b5cf6);
+  border-radius:4px;
+  margin-right:10px;
+  vertical-align:-2px;
+}
+
+/* Search bar glow */
+.zp-search:focus-within{
+  border-color:rgba(34,211,238,.5) !important;
+  box-shadow:0 0 0 3px rgba(34,211,238,.12), 0 0 20px rgba(34,211,238,.08) !important;
+}
+
+/* Avatar */
+.zp-avatar{
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee) !important;
+  box-shadow:0 0 12px rgba(139,92,246,.4) !important;
+}
+
+/* Bottom nav stronger glass */
+@media(max-width:820px){
+  .zp-bottom-nav{
+    bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    padding:6px 8px !important;
+    border:1px solid rgba(34,211,238,.2) !important;
+    box-shadow:0 10px 40px rgba(0,0,0,.6), 0 0 30px rgba(139,92,246,.12) !important;
+  }
+  .zp-bottom-nav a{
+    padding:8px 14px !important;
+    border-radius:14px !important;
+  }
+  .zp-bottom-nav a.active{
+    background:linear-gradient(135deg, rgba(124,58,237,.4), rgba(34,211,238,.15)) !important;
+    box-shadow:0 0 16px rgba(139,92,246,.25) !important;
+  }
+}
+
+/* Shop page polish */
+.shop-head, .page-hero, .zp-page-head{
+  border-bottom:1px solid rgba(34,211,238,.1) !important;
+}
+
+/* Cart badge */
+.zp-ibtn b, [data-zpcart]{
+  background:linear-gradient(135deg,#f43f5e,#e11d48) !important;
+  box-shadow:0 2px 8px rgba(244,63,94,.4) !important;
+}
+
+/* Smooth page fade-in */
+.main, .zp-content{
+  animation:v40in .35s ease both;
+}
+@keyframes v40in{
+  from{ opacity:0; transform:translateY(8px); }
+  to{ opacity:1; transform:none; }
+}
+
+/* Links default */
+a{ transition:color .15s, opacity .15s; }
+
+/* V40 marker */
+
+/* ============================================================
+   V41 — PAY LOGOS + GLOBAL BACKGROUND + LOGO POLISH
+   ============================================================ */
+
+/* Global background depth */
+html, body.zp-body, body{
+  background-color:#030712 !important;
+  background-image:
+    radial-gradient(ellipse 1000px 560px at 90% -20%, rgba(139,92,246,.26) 0%, transparent 55%),
+    radial-gradient(ellipse 800px 500px at -15% 110%, rgba(34,211,238,.12) 0%, transparent 50%),
+    radial-gradient(ellipse 600px 400px at 50% 40%, rgba(124,58,237,.07) 0%, transparent 60%),
+    linear-gradient(180deg, #030712 0%, #060a16 45%, #030712 100%) !important;
+  background-attachment:fixed !important;
+}
+
+/* Payment logos row (home) */
+.pay-logos, [data-pay-logos]{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  gap:12px !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+}
+.pay-logo{
+  display:inline-flex;
+  align-items:center;
+  height:40px;
+  padding:4px;
+  border-radius:12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  transition:transform .15s, border-color .15s, box-shadow .15s;
+}
+.pay-logo:hover{
+  transform:translateY(-2px);
+  border-color:rgba(34,211,238,.3);
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.pay-logo svg{
+  height:32px;
+  width:auto;
+  display:block;
+}
+
+/* Payment section card */
+.zp-pay{
+  padding:24px !important;
+  border-radius:20px !important;
+  background:rgba(17,24,39,.65) !important;
+  border:1px solid rgba(34,211,238,.12) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+
+/* Brand logo in sidebar */
+.zp-brand svg{
+  width:42px !important;
+  height:42px !important;
+  filter:drop-shadow(0 0 14px rgba(34,211,238,.55)) drop-shadow(0 0 28px rgba(139,92,246,.25)) !important;
+}
+.zp-brand b{
+  font-size:14px !important;
+  letter-spacing:.08em !important;
+}
+
+/* Mobile brand */
+.zp-mobile-brand svg{
+  filter:drop-shadow(0 0 10px rgba(34,211,238,.5)) !important;
+}
+
+/* Checkout form inputs polish */
+.ck2-f input, .ck2-f select, .ck2-f textarea{
+  background:rgba(11,16,32,.9) !important;
+  border:1px solid rgba(99,120,180,.22) !important;
+  color:#f1f5f9 !important;
+  border-radius:12px !important;
+}
+.ck2-f input:focus, .ck2-f select:focus, .ck2-f textarea:focus{
+  border-color:rgba(34,211,238,.5) !important;
+  box-shadow:0 0 0 3px rgba(34,211,238,.12) !important;
+  outline:none !important;
+}
+
+/* Cart page soft improvements */
+.cart-item, .cart-row{
+  border-radius:14px !important;
+  border:1px solid rgba(99,120,180,.15) !important;
+  background:rgba(17,24,39,.55) !important;
+}
+
+/* Subtle noise overlay for premium feel */
+body.zp-body::after{
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* V41 */
+
+/* ============================================================
+   V42 — ALL PAGES UNIFIED LOOK
+   ============================================================ */
+
+/* Forms on every page */
+input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+input[type="tel"], input[type="search"], input[type="url"], input[type="date"],
+select, textarea{
+  background:rgba(11,16,32,.9) !important;
+  border:1px solid rgba(99,120,180,.22) !important;
+  color:#f1f5f9 !important;
+  border-radius:12px !important;
+  padding:11px 14px !important;
+  font-family:var(--font-b) !important;
+  font-size:14px !important;
+  transition:border-color .15s, box-shadow .15s !important;
+}
+input:focus, select:focus, textarea:focus{
+  border-color:rgba(34,211,238,.5) !important;
+  box-shadow:0 0 0 3px rgba(34,211,238,.12) !important;
+  outline:none !important;
+}
+label{ color:#cbd5e1 !important; font-weight:600 !important; font-size:13px !important; }
+
+/* Generic cards / panels */
+.card, .panel, .box, .widget, .section-card,
+.login-card, .auth-card, .form-card{
+  background:rgba(17,24,39,.72) !important;
+  border:1px solid rgba(99,120,180,.18) !important;
+  border-radius:18px !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.25) !important;
+}
+
+/* Login / register */
+.login-box, .auth-box, .register-box{
+  background:rgba(17,24,39,.85) !important;
+  border:1px solid rgba(34,211,238,.15) !important;
+  border-radius:20px !important;
+  backdrop-filter:blur(16px);
+  box-shadow:0 16px 48px rgba(0,0,0,.4), 0 0 40px rgba(139,92,246,.08) !important;
+}
+
+/* Tables */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:rgba(17,24,39,.5);
+  border-radius:14px;
+  overflow:hidden;
+}
+table th{
+  background:rgba(139,92,246,.1);
+  color:#94a3b8 !important;
+  font-size:12px !important;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:12px 14px !important;
+  border-bottom:1px solid rgba(99,120,180,.2) !important;
+}
+table td{
+  padding:12px 14px !important;
+  border-bottom:1px solid rgba(99,120,180,.12) !important;
+  color:#e2e8f0 !important;
+}
+table tr:hover td{ background:rgba(34,211,238,.04); }
+
+/* Alerts / messages */
+.alert, .msg, .notice, .toast-like{
+  border-radius:12px !important;
+  border:1px solid rgba(99,120,180,.2) !important;
+  background:rgba(17,24,39,.8) !important;
+  padding:12px 16px !important;
+}
+.alert-success, .msg.ok{ border-color:rgba(52,211,153,.35) !important; color:#34d399 !important; }
+.alert-error, .msg.err{ border-color:rgba(244,63,94,.35) !important; color:#f43f5e !important; }
+
+/* Page titles outside zp-page-head */
+h1, .page-title{
+  font-family:var(--font-d) !important;
+  letter-spacing:.03em;
+}
+
+/* Footer-ish */
+footer, .site-footer, .zp-footer{
+  border-top:1px solid rgba(99,120,180,.15) !important;
+  color:#64748b !important;
+  padding:24px !important;
+  margin-top:40px !important;
+}
+
+/* Modals */
+.modal, .dialog, .overlay-card{
+  background:rgba(11,16,32,.96) !important;
+  border:1px solid rgba(34,211,238,.2) !important;
+  border-radius:18px !important;
+  box-shadow:0 24px 64px rgba(0,0,0,.55) !important;
+}
+
+/* Shop filters bar */
+.filters, .filter-bar, .shop-filters, .toolbar{
+  background:rgba(17,24,39,.6) !important;
+  border:1px solid rgba(99,120,180,.15) !important;
+  border-radius:14px !important;
+  padding:12px !important;
+}
+
+/* Ensure theme wins on legacy style.css pages */
+body.zp-body .sidebar,
+body.zp-body .navbar,
+body.zp-body .topbar{
+  background:rgba(8,12,24,.95) !important;
+  border-color:rgba(34,211,238,.12) !important;
+}
+
+/* V42 all-pages marker */
