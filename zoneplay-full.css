@@ -4,14 +4,14 @@
    bottom navigation on phones. Dark mode only.
    ========================================================================== */
 :root{
-  --bg:#040816; --bg2:#070e26; --panel:#0a1330; --panel2:#0e1a3f;
-  --line:#152a5c; --line2:#233f88;
-  --violet:#7c3aff; --violet2:#5a1fe6; --glow:#9160ff;
-  --cyan:#19d8ff; --pink:#ff3fb4; --green:#2be879; --red:#ff315c; --gold:#ffc043;
-  --text:#f4f7ff; --muted:#93a3c7; --dim:#6b7aa0;
-  --side:232px; --head:66px;
-  --font-d:'Rajdhani','Segoe UI',system-ui,sans-serif;
-  --font-b:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --bg:#030712; --bg2:#070b18; --panel:#0b1020; --panel2:#111827;
+  --line:rgba(99,120,180,.18); --line2:rgba(99,120,180,.32);
+  --violet:#8b5cf6; --violet2:#7c3aed; --glow:#a78bfa;
+  --cyan:#22d3ee; --pink:#f472b6; --green:#34d399; --red:#f43f5e; --gold:#fbbf24;
+  --text:#f1f5f9; --muted:#94a3b8; --dim:#64748b;
+  --side:248px; --head:64px;
+  --font-d:'Orbitron','Inter',system-ui,sans-serif;
+  --font-b:'Inter',system-ui,-apple-system,sans-serif;
   /* legacy aliases used by older rules below */
   --zp-bg:var(--bg); --zp-panel:var(--panel); --zp-panel2:var(--panel2); --zp-line:var(--line);
   --zp-purple:var(--violet); --zp-cyan:var(--cyan); --zp-text:var(--text); --zp-muted:var(--muted); --zp-green:var(--green);
