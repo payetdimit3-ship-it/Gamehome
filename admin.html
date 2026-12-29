@@ -1170,7 +1170,7 @@
       box.innerHTML = data.users.map(u => `
         <div class="admin-row">
           <div>
-            <strong>${u.name}</strong> ${u.isAdmin ? '<span style="color:#ff3d71;">👑 ADMIN</span>' : ''}${u.isStaff ? '<span style="color:#00e5ff;"> 👤 STAFF</span>' : ''}<br>
+            <strong>${String(u.name||'').replace(/[<>"&]/g,'')}</strong> ${u.isAdmin ? '<span style="color:#ff3d71;">👑 ADMIN</span>' : ''}${u.isStaff ? '<span style="color:#00e5ff;"> 👤 STAFF</span>' : ''}<br>
             <small>${u.email} ${u.phone ? '• ' + u.phone : ''}</small>
           </div>
           ${!u.isAdmin ? `<button class="btn-vote" onclick="toggleStaff('${u.email}', ${!u.isStaff})">${u.isStaff ? '➖ Ondoa Staff' : '➕ Fanya Staff'}</button>` : ''}
@@ -1182,7 +1182,7 @@
         const recent = data.users.slice().reverse().slice(0, 5);
         const colors = ['#7b2ff7','#00c853','#ff3eb5','#00e5ff','#ffb020'];
         strip.innerHTML = recent.map((u, i) => `
-          <span class="dash-avatar" style="background:${colors[i % colors.length]};" title="${u.name}">${(u.name || '?').charAt(0).toUpperCase()}</span>`).join('');
+          <span class="dash-avatar" style="background:${colors[i % colors.length]};" title="${String(u.name||'').replace(/[<>"&]/g,'')}">${String(u.name || '?').replace(/[<>"&]/g,'').charAt(0).toUpperCase()}</span>`).join('');
       }
     }
 
@@ -2896,5 +2896,6 @@
 
   <script src="zoneplay-shell.js"></script>
 <script src="zp-ai-upload.js"></script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

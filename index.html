@@ -90,6 +90,7 @@
 
 <script src="zoneplay-shell.js"></script>
 <script src="zp-catalog.js"></script>
+<script src="zp-trailers.js"></script>
 <script src="app.js"></script>
 <script src="chat.js"></script>
 <script>
@@ -138,9 +139,10 @@
     if(box && box.style.display!=='block' && b) b.click();
     if(text){ var i=document.getElementById('ghChatInput'); if(i){ i.value=text; i.focus(); } }
   }
-  document.getElementById('openAiBtn').addEventListener('click',function(){ openChat(); });
+  var _aiBtn=document.getElementById('openAiBtn'); if(_aiBtn) _aiBtn.addEventListener('click',function(){ openChat(); });
   document.querySelectorAll('#aiExamples .zp-chip').forEach(function(c){ c.addEventListener('click',function(){ openChat(c.textContent); }); });
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

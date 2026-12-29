@@ -4,439 +4,116 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>My Orders — LIFEISGAMETZ</title>
-  <meta name="description" content="Oda zako, hali ya malipo, download links na account credentials.">
   <link rel="stylesheet" href="zoneplay-full.css">
-  <style>
-    .or-wrap { max-width: 900px; margin: 0 auto; }
-    .or-summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .or-sum-card {
-      background: linear-gradient(160deg, rgba(18,21,42,.95), rgba(10,12,24,.98));
-      border: 1px solid rgba(42,51,88,.85);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .or-sum-card .ic { font-size: 20px; margin-bottom: 4px; }
-    .or-sum-card b { display: block; font-size: 18px; font-family: var(--font-d); color: #fff; }
-    .or-sum-card span { font-size: 12px; color: var(--dim); }
-
-    .or-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 16px;
-    }
-    .or-tab {
-      padding: 8px 14px; border-radius: 99px;
-      border: 1px solid rgba(42,51,88,.9);
-      background: rgba(13,15,28,.85);
-      color: var(--muted); font-size: 13px; font-weight: 700;
-      cursor: pointer;
-    }
-    .or-tab:hover { border-color: rgba(0,240,255,.4); color: #fff; }
-    .or-tab.on {
-      background: linear-gradient(135deg, rgba(139,92,255,.3), rgba(0,240,255,.12));
-      border-color: rgba(0,240,255,.45); color: #fff;
-    }
-    .or-tab i { font-style: normal; opacity: .7; margin-left: 4px; font-size: 11px; }
-
-    .or-card {
-      background: linear-gradient(160deg, rgba(18,21,42,.95), rgba(10,12,24,.98));
-      border: 1px solid rgba(42,51,88,.85);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 12px;
-      transition: border-color .15s;
-    }
-    .or-card.ok { border-color: rgba(34,255,136,.25); }
-    .or-card.wait { border-color: rgba(255,193,74,.25); }
-    .or-card.bad { border-color: rgba(255,59,92,.25); }
-
-    .or-head {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-      margin-bottom: 12px;
-    }
-    .or-head b { font-family: monospace; font-size: 13px; color: var(--glow); }
-    .or-head time { font-size: 12px; color: var(--dim); margin-left: auto; }
-    .or-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: 99px;
-      font-size: 11px; font-weight: 700;
-    }
-    .or-pill.ok { background: rgba(34,255,136,.12); color: #22ff88; border: 1px solid rgba(34,255,136,.3); }
-    .or-pill.wait { background: rgba(255,193,74,.12); color: #ffc14a; border: 1px solid rgba(255,193,74,.3); }
-    .or-pill.bad { background: rgba(255,59,92,.12); color: #ff6b8a; border: 1px solid rgba(255,59,92,.3); }
-    .or-total { width: 100%; font-size: 14px; color: var(--muted); }
-    .or-total strong { color: var(--cyan); font-family: var(--font-d); }
-
-    .or-item {
-      display: flex; gap: 12px; align-items: flex-start;
-      padding: 12px 0; border-top: 1px solid rgba(30,36,64,.8);
-    }
-    .or-item:first-child { border-top: 0; }
-    .or-item .im {
-      width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg,#7c3aed,#4c1d95);
-      display: grid; place-items: center; font-size: 22px; overflow: hidden;
-    }
-    .or-item .im img { width: 100%; height: 100%; object-fit: cover; }
-    .or-item b { display: block; font-size: 14.5px; color: #fff; margin-bottom: 2px; }
-    .or-item small { color: var(--dim); font-size: 12px; }
-
-    .or-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .or-actions a, .or-actions button {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 12px; border-radius: 10px;
-      border: 1px solid rgba(0,240,255,.3);
-      background: rgba(0,240,255,.08);
-      color: var(--cyan); font-size: 12.5px; font-weight: 700;
-      cursor: pointer; text-decoration: none;
-    }
-    .or-actions a:hover, .or-actions button:hover {
-      background: rgba(0,240,255,.15); color: #fff;
-    }
-    .or-actions button.cred {
-      border-color: rgba(139,92,255,.4);
-      background: rgba(139,92,255,.12);
-      color: var(--glow);
-    }
-
-    .or-cred {
-      margin-top: 10px; padding: 12px;
-      background: rgba(8,12,28,.9);
-      border: 1px solid rgba(42,51,88,.8);
-      border-radius: 12px;
-      display: grid; gap: 8px;
-    }
-    .or-cred div {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      font-size: 13px;
-    }
-    .or-cred span { color: var(--muted); min-width: 90px; }
-    .or-cred code {
-      background: rgba(0,0,0,.35); padding: 4px 8px; border-radius: 6px;
-      font-size: 13px; color: #fff; word-break: break-all;
-    }
-    .or-cred button {
-      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line2);
-      background: transparent; color: var(--cyan); font-size: 11px; font-weight: 700; cursor: pointer;
-    }
-
-    .or-note {
-      margin: 10px 0 0; padding: 10px 12px;
-      background: rgba(255,193,74,.08);
-      border-left: 3px solid var(--gold);
-      border-radius: 0 8px 8px 0;
-      font-size: 13px; color: var(--muted);
-    }
-    .or-refresh {
-      font-size: 12px; color: var(--dim);
-      margin-bottom: 12px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .or-refresh button {
-      border: 1px solid var(--line2); background: transparent;
-      color: var(--cyan); border-radius: 8px; padding: 4px 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-  </style>
 </head>
 <body>
 <div class="main">
-  <div class="or-wrap">
-    <header class="zp-page-head">
-      <div class="zp-ph-ic" data-ic="box"></div>
-      <div>
-        <h1 data-i18n="orders.title">My Orders</h1>
-        <p data-i18n="orders.subtitle">Bidhaa ulizonunua, hali ya malipo, download na credentials.</p>
-      </div>
-      <div class="zp-ph-side">
-        <a class="zp-btn ghost sm" href="games.html">🛍️ <span data-i18n="common.shop">Duka</span></a>
-      </div>
-    </header>
 
-    <div class="or-refresh">
-      <span id="orUpdated">Inapakia...</span>
-      <button type="button" id="orRefresh">🔄 <span data-i18n="orders.refresh">Refresh</span></button>
-    </div>
+  <header class="zp-page-head">
+    <div class="zp-ph-ic" data-ic="box"></div>
+    <div><h1>My Orders</h1><p>Bidhaa ulizonunua na hali ya malipo yako.</p></div>
+    <div class="zp-ph-side opt"><a class="zp-btn ghost" href="mygames.html"><span data-ic="book"></span>My Games</a></div>
+  </header>
 
-    <div class="or-summary" id="orSummary" hidden></div>
-    <nav class="or-tabs" id="orTabs" hidden></nav>
-    <div id="orList"><div class="zp-empty"><p>Inapakia oda...</p></div></div>
-  </div>
+  <nav class="zp-tabs" id="statusTabs" hidden aria-label="Hali ya oda"></nav>
+  <div id="orders" aria-live="polite"><div class="zp-empty"><p>Inapakia...</p></div></div>
 </div>
 
-<script src="zp-i18n.js"></script>
 <script src="zoneplay-shell.js"></script>
 <script src="zp-catalog.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
 <script>
-(function () {
-  'use strict';
+(function(){
+  var esc=ZP.esc;
+  document.querySelectorAll('[data-ic]').forEach(function(el){ el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic)); });
+  var token=localStorage.getItem('gamehubToken'), box=document.getElementById('orders'), tabsEl=document.getElementById('statusTabs');
+  var all=[], filter='all';
 
-  var esc = (window.ZP && ZP.esc) ? ZP.esc : function (s) {
-    return String(s || '').replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  };
-  function money(n) {
-    if (window.ZP && ZP.money) return ZP.money(n);
-    return Number(n || 0).toLocaleString('en-TZ');
+  var GROUPS={ successful:'ok', pending_manual:'wait', pending_clickpesa:'wait', failed:'bad', amount_mismatch:'bad', rejected:'bad', failed_to_start:'bad' };
+  var LABEL={ successful:'Imethibitishwa', pending_manual:'Inasubiri Uthibitisho', pending_clickpesa:'Inasubiri Malipo', failed:'Imeshindwa', amount_mismatch:'Tatizo la Kiasi', rejected:'Imekataliwa', failed_to_start:'Haikuanza' };
+  var TABS=[['all','Zote'],['ok','Zilizothibitishwa'],['wait','Zinazosubiri'],['bad','Zenye Tatizo']];
+
+  function groupOf(o){ return GROUPS[o.status]||'wait'; }
+  function label(o){ return LABEL[o.status]||o.status; }
+  function safeUrl(u){ u=String(u||'').trim(); return /^(https?:\/\/|\/)/i.test(u)?u:''; }
+
+  function itemRow(i,o,idx,oi){
+    var files=o.status==='successful'?ZPFiles(i):[], showDL=files.length>0, showAcct=o.status==='successful'&&i.accountUser;
+    var key='c'+idx+'-'+oi;
+    var img=i.imageUrl?'<img src="'+esc(i.imageUrl)+'" alt="" loading="lazy" onerror="this.remove()">':esc(i.emoji||'🎮');
+    return '<div class="ord-item"><div class="im">'+img+'</div><div style="flex:1;min-width:0"><b style="display:block;font-size:15px">'+esc(i.name)+'</b>'+
+      '<small style="color:#9db0da">Idadi: '+esc(i.qty||1)+' • '+ZP.money((Number(i.num)||0)*(Number(i.qty)||1))+' TZS</small>'+
+      (showAcct?'<div style="margin-top:8px"><button class="zp-btn ghost sm" type="button" data-cred="'+key+'">'+ZP.icon('shield')+'Taarifa za account</button><div class="mg-cred" id="cred'+key+'" hidden></div></div>':'')+
+      (showDL?'<div class="ord-dl">'+files.map(function(f,n){ return '<a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">⬇️ '+esc((files.length>1?(n+1)+'. ':'')+f.label)+'</a>'; }).join('')+'</div>':'')+
+      '</div></div>';
   }
-  function filesOf(item) {
-    if (typeof window.ZPFiles === 'function') return window.ZPFiles(item);
-    var out = [];
-    if (item && item.downloadLink) out.push({ label: 'Download', url: item.downloadLink });
-    (item && item.links || []).forEach(function (l) {
-      if (l && l.url) out.push({ label: l.label || 'Download', url: l.url });
-    });
-    return out;
-  }
-
-  var token = localStorage.getItem('gamehubToken');
-  var all = [];
-  var filter = 'all';
-  var polls = 0;
-  var listEl = document.getElementById('orList');
-  var tabsEl = document.getElementById('orTabs');
-  var sumEl = document.getElementById('orSummary');
-
-  var GROUPS = {
-    successful: 'ok', paid: 'ok', completed: 'ok',
-    pending_manual: 'wait', pending_clickpesa: 'wait', pending: 'wait', pending_paypal: 'wait',
-    failed: 'bad', amount_mismatch: 'bad', rejected: 'bad', failed_to_start: 'bad', cancelled: 'bad'
-  };
-  var LABEL = {
-    successful: 'Imethibitishwa', paid: 'Imelipwa', completed: 'Imekamilika',
-    pending_manual: 'Inasubiri uthibitisho', pending_clickpesa: 'Inasubiri malipo',
-    pending: 'Inasubiri', pending_paypal: 'Inasubiri PayPal',
-    failed: 'Imeshindwa', amount_mismatch: 'Tatizo la kiasi',
-    rejected: 'Imekataliwa', failed_to_start: 'Haikuanza', cancelled: 'Imefutwa'
-  };
-
-  function groupOf(o) { return GROUPS[o.status] || 'wait'; }
-  function labelOf(o) { return LABEL[o.status] || o.status || '—'; }
-
-  function empty(h, p, btnHtml) {
-    listEl.innerHTML = '<div class="zp-empty"><h3>' + h + '</h3><p>' + p + '</p>' + (btnHtml || '') + '</div>';
-    sumEl.hidden = true;
-    tabsEl.hidden = true;
-  }
-
-  function card(o, idx) {
-    var g = groupOf(o);
-    var items = (o.items || []).map(function (it, oi) {
-      var files = g === 'ok' ? filesOf(it) : [];
-      var img = it.imageUrl
-        ? '<img src="' + esc(it.imageUrl) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + esc(it.emoji || '🎮') + '\'">'
-        : esc(it.emoji || '🎮');
-      var price = (Number(it.num || it.price) || 0) * (Number(it.qty || it.quantity || 1) || 1);
-      var actions = '';
-      if (files.length) {
-        actions += '<div class="or-actions">' + files.map(function (f) {
-          return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">⬇️ ' + esc(f.label || 'Download') + '</a>';
-        }).join('') + '</div>';
-      }
-      if (g === 'ok' && (it.accountUser || it.accountPassword)) {
-        actions += '<div class="or-actions"><button type="button" class="cred" data-cred="' + idx + '-' + oi + '">🔑 Onyesha Account</button></div>';
-        actions += '<div class="or-cred" id="cred' + idx + '-' + oi + '" hidden></div>';
-      }
-      return '<div class="or-item"><div class="im">' + img + '</div><div style="flex:1;min-width:0">' +
-        '<b>' + esc(it.name || 'Bidhaa') + '</b>' +
-        '<small>Idadi: ' + esc(it.qty || it.quantity || 1) + ' • ' + money(price) + ' TZS</small>' +
-        actions + '</div></div>';
-    }).join('');
-
-    var note = '';
-    if (o.status === 'pending_clickpesa' || o.status === 'pending') {
-      note = 'Malipo bado yanathibitishwa. Ukurasa unasasisha kiotomatiki — usilipie tena.';
-    } else if (o.status === 'pending_manual') {
-      note = 'Admin anathibitisha malipo yako. Subiri kidogo.';
-    } else if (o.status === 'pending_paypal') {
-      note = 'PayPal bado inathibitisha. Subiri au refresh baada ya sekunde chache.';
-    } else if (o.status === 'amount_mismatch') {
-      note = 'Kiasi kilicholipwa hakilingani. Wasiliana support na Order ref.';
-    } else if (g === 'bad') {
-      note = 'Malipo hayakufanikiwa. Unaweza kujaribu tena dukani.';
-    }
-
-    var ref = o.tx_ref || o.orderReference || o.id || '—';
-    var dateStr = o.date ? new Date(o.date).toLocaleString() : '';
-
-    return '<article class="or-card ' + g + '">' +
-      '<div class="or-head">' +
-        '<b>' + esc(ref) + '</b>' +
-        '<span class="or-pill ' + g + '">' + esc(labelOf(o)) + '</span>' +
-        (dateStr ? '<time>' + esc(dateStr) + '</time>' : '') +
-        '<div class="or-total">Jumla: <strong>' + money(o.amount) + ' TZS</strong>' +
-          (o.provider || o.method ? ' <small style="color:var(--dim)">• ' + esc(o.provider || o.method) + '</small>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="or-items">' + (items || '<p style="color:var(--muted);font-size:13px">Hakuna item</p>') + '</div>' +
-      (note ? '<p class="or-note">💡 ' + esc(note) + '</p>' : '') +
+  function card(o,idx){
+    var g=groupOf(o), items=(o.items||[]).map(function(i,oi){ return itemRow(i,o,idx,oi); }).join('');
+    var note = o.status==='pending_manual' ? 'Admin anahakiki malipo yako (kwa kawaida ndani ya saa chache). Ukishathibitishwa, download itaonekana hapa kiotomatiki. Usilipe mara mbili.'
+             : o.status==='rejected' ? 'Malipo hayakuthibitishwa: '+(o.rejectReason||'sababu haijatolewa')+'. Kama umeshalipa, wasiliana nasi WhatsApp ukiwa na tx ref hii.'
+             : o.status==='pending_clickpesa' ? 'Tunathibitisha malipo yako — ukurasa huu unajisasisha wenyewe. Kama pesa imekatwa, USILIPE TENA; download itaonekana hapa ikishathibitishwa.'
+             : o.status==='amount_mismatch' ? 'Kiasi kilicholipwa hakikamilika sahihi. Wasiliana nasi WhatsApp na tx ref hii.'
+             : o.status==='failed' ? 'Malipo hayakufanikiwa. Unaweza kujaribu tena kwenye Store.' : '';
+    return '<article class="or-card '+g+'" data-idx="'+idx+'"><div class="or-head"><b>'+esc(o.tx_ref||'—')+'</b><time>'+esc(new Date(o.date).toLocaleString())+'</time>'+
+      '<span class="or-pill '+g+'">'+ZP.icon(g==='ok'?'check':g==='bad'?'alert':'wallet')+esc(label(o))+'</span>'+
+      '<div class="or-total">Jumla: <strong>'+ZP.money(o.amount)+' TZS</strong></div></div>'+
+      '<div class="or-items">'+items+'</div>'+
+      (note?'<p class="or-note">💡 '+esc(note)+'</p>':'')+
       '</article>';
   }
 
-  function render() {
-    var counts = { all: all.length, ok: 0, wait: 0, bad: 0 };
-    all.forEach(function (o) { counts[groupOf(o)]++; });
-    var paid = all.filter(function (o) { return groupOf(o) === 'ok'; });
-    var spent = paid.reduce(function (t, o) { return t + Number(o.amount || 0); }, 0);
-
-    sumEl.hidden = !all.length;
-    sumEl.innerHTML = [
-      ['📦', 'Oda zote', all.length],
-      ['✅', 'Zilizothibitishwa', paid.length],
-      ['⏳', 'Zinazosubiri', counts.wait],
-      ['💰', 'Jumla uliyolipa', money(spent) + ' TZS']
-    ].map(function (x) {
-      return '<div class="or-sum-card"><div class="ic">' + x[0] + '</div><b>' + x[2] + '</b><span>' + x[1] + '</span></div>';
-    }).join('');
-
-    tabsEl.hidden = all.length < 2;
-    tabsEl.innerHTML = [
-      ['all', 'Zote'], ['ok', 'Zilizothibitishwa'], ['wait', 'Zinazosubiri'], ['bad', 'Zenye tatizo']
-    ].map(function (t) {
-      return '<button type="button" class="or-tab' + (filter === t[0] ? ' on' : '') + '" data-f="' + t[0] + '">' +
-        t[1] + ' <i>' + counts[t[0]] + '</i></button>';
-    }).join('');
-
-    var list = all.filter(function (o) { return filter === 'all' || groupOf(o) === filter; });
-    if (!list.length) {
-      listEl.innerHTML = '<div class="zp-empty"><h3>' +
-        (all.length ? 'Hakuna oda kwenye kundi hili' : 'Hujawahi kununua bado') +
-        '</h3><p>' +
-        (all.length ? 'Chagua kundi lingine.' : 'Bidhaa ulizonunua zitaonekana hapa baada ya malipo.') +
-        '</p><a class="zp-btn" href="games.html">🛍️ Nenda Dukani</a></div>';
-      return;
-    }
-    listEl.innerHTML = list.map(function (o) { return card(o, all.indexOf(o)); }).join('');
+  function render(){
+    var counts={all:all.length,ok:0,wait:0,bad:0};
+    all.forEach(function(o){ counts[groupOf(o)]++; });
+    var paid=all.filter(function(o){return o.status==='successful';}), spent=paid.reduce(function(t,o){return t+Number(o.amount||0);},0);
+    var sum=document.getElementById('ordSummary');
+    if(!sum){ sum=document.createElement('div'); sum.id='ordSummary'; sum.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px'; tabsEl.parentNode.insertBefore(sum,tabsEl); }
+    sum.innerHTML=all.length?[['📦','Oda zote',all.length],['✅','Zilizothibitishwa',paid.length],['⏳','Zinazosubiri',counts.wait],['💰','Jumla uliyolipa',ZP.money(spent)+' TZS']].map(function(x){ return '<div class="ord-card" style="margin:0;padding:12px 14px"><div style="font-size:20px">'+x[0]+'</div><b style="font-size:18px">'+x[2]+'</b><div style="color:#9db0da;font-size:12px">'+x[1]+'</div></div>'; }).join(''):'';
+    tabsEl.hidden=all.length<2;
+    tabsEl.innerHTML=TABS.map(function(t){ return '<button type="button" class="zp-chip'+(t[0]===filter?' active':'')+'" data-f="'+t[0]+'">'+t[1]+' <i>'+counts[t[0]]+'</i></button>'; }).join('');
+    var list=all.filter(function(o){ return filter==='all'||groupOf(o)===filter; });
+    if (!list.length){ box.innerHTML='<div class="zp-empty"><h3>'+(all.length?'Hakuna oda kwenye kundi hili':'Hujawahi kununua bidhaa yoyote')+'</h3><p>'+(all.length?'Chagua kundi lingine hapo juu.':'Bidhaa ulizonunua zitaonekana hapa.')+'</p><a class="zp-btn" href="shop.html">'+ZP.icon('bag')+'Nenda Dukani</a></div>'; return; }
+    box.innerHTML='<div class="or-list">'+list.map(function(o){ return card(o, all.indexOf(o)); }).join('')+'</div>';
   }
 
-  // Credential reveal
-  listEl.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-cred]');
-    if (!btn) return;
-    var key = btn.dataset.cred;
-    var parts = key.split('-');
-    var o = all[parts[0]];
-    var it = o && (o.items || [])[parts[1]];
-    var panel = document.getElementById('cred' + key);
-    if (!panel || !it) return;
-    if (!panel.hidden) { panel.hidden = true; return; }
-    panel.hidden = false;
-    panel.innerHTML = '';
-    [
-      ['Username', it.accountUser, false],
-      ['Password', it.accountPassword || '—', true]
-    ].forEach(function (row) {
-      if (!row[1] && row[0] === 'Username') return;
-      var d = document.createElement('div');
-      var s = document.createElement('span');
-      s.textContent = row[0] + ':';
-      var c = document.createElement('code');
-      c.textContent = row[2] ? '••••••••' : row[1];
-      var cp = document.createElement('button');
-      cp.type = 'button';
-      cp.textContent = 'Nakili';
-      cp.addEventListener('click', function () {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(String(row[1])).then(function () {
-            cp.textContent = '✓ Imenakiliwa';
-            setTimeout(function () { cp.textContent = 'Nakili'; }, 1500);
-          });
-        }
-      });
-      d.appendChild(s);
-      d.appendChild(c);
-      if (row[2] && row[1] && row[1] !== '—') {
-        var sh = document.createElement('button');
-        sh.type = 'button';
-        sh.textContent = 'Onyesha';
-        sh.addEventListener('click', function () {
-          var hid = c.textContent === '••••••••';
-          c.textContent = hid ? row[1] : '••••••••';
-          sh.textContent = hid ? 'Ficha' : 'Onyesha';
-        });
-        d.appendChild(sh);
-      }
-      d.appendChild(cp);
-      panel.appendChild(d);
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('[data-cred]'); if(!b) return;
+    var idx=b.dataset.cred.split('-')[0].slice(1), oi=b.dataset.cred.split('-')[1], o=all[idx], it=(o.items||[])[oi];
+    var panel=document.getElementById('cred'+b.dataset.cred);
+    if (!panel.hidden){ panel.hidden=true; return; }
+    panel.hidden=false; panel.innerHTML='';
+    [['Email/Username',it.accountUser,false],['Password',it.accountPassword||'—',true]].forEach(function(row){
+      var d=document.createElement('div'), s=document.createElement('span'), c=document.createElement('code'), cp=document.createElement('button');
+      s.textContent=row[0]+':'; c.textContent=row[2]?'••••••••':row[1]; cp.type='button'; cp.textContent='Nakili';
+      cp.addEventListener('click',function(){ if(navigator.clipboard) navigator.clipboard.writeText(String(row[1])).then(function(){ cp.textContent='Imenakiliwa'; setTimeout(function(){ cp.textContent='Nakili'; },1500); }); });
+      d.appendChild(s); d.appendChild(c);
+      if (row[2]){ var sh=document.createElement('button'); sh.type='button'; sh.textContent='Onyesha'; sh.addEventListener('click',function(){ var hid=c.textContent==='••••••••'; c.textContent=hid?row[1]:'••••••••'; sh.textContent=hid?'Ficha':'Onyesha'; }); d.appendChild(sh); }
+      d.appendChild(cp); panel.appendChild(d);
     });
   });
+  tabsEl.addEventListener('click',function(e){ var b=e.target.closest('[data-f]'); if(b){ filter=b.dataset.f; render(); } });
 
-  tabsEl.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-f]');
-    if (b) { filter = b.dataset.f; render(); }
-  });
+  function empty(h,p,btn){ box.innerHTML='<div class="zp-empty"><h3>'+h+'</h3><p>'+p+'</p>'+(btn||'')+'</div>'; }
+  if (!token){ empty('Ingia kwanza kuona oda zako','Bidhaa ulizonunua na hali ya malipo zinaonekana hapa baada ya kuingia.','<a class="zp-btn" href="login.html?return=myorders.html">'+ZP.icon('user')+'Ingia</a>'); return; }
 
-  document.getElementById('orRefresh').addEventListener('click', function () {
-    polls = 0;
-    load();
-  });
-
-  function load() {
-    if (!token) {
-      empty('Ingia kwanza', 'Oda na download zinaonekana baada ya kuingia.',
-        '<a class="zp-btn" href="login.html?return=myorders.html">👤 Ingia</a>');
-      document.getElementById('orUpdated').textContent = '';
-      return;
-    }
-
-    fetch('/api/my-orders', { headers: { Authorization: token } })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.success) {
-          empty('Session imeisha', 'Ingia tena kuona oda zako.',
-            '<a class="zp-btn" href="login.html?return=myorders.html">👤 Ingia</a>');
-          return;
-        }
-        all = d.orders || [];
-        render();
-        document.getElementById('orUpdated').textContent =
-          'Imesasishwa: ' + new Date().toLocaleTimeString() + ' • ' + all.length + ' oda';
-
-        // Auto-check pending ClickPesa / PayPal
-        var pending = all.filter(function (o) {
-          return o.status === 'pending_clickpesa' || o.status === 'pending' || o.status === 'pending_paypal';
-        });
-        if (pending.length && polls < 60) {
-          polls++;
-          Promise.all(pending.map(function (o) {
-            var ref = o.tx_ref || o.orderReference || o.id;
-            if (!ref) return Promise.resolve(false);
-            return fetch('/api/clickpesa/status?ref=' + encodeURIComponent(ref), {
-              headers: { Authorization: token }
-            }).then(function (r) { return r.json(); }).then(function (v) {
-              var st = (v.status || '').toString().toUpperCase();
-              return v.success && (st === 'SUCCESS' || st === 'SETTLED' || st === 'SUCCESSFUL' || v.status === 'successful');
-            }).catch(function () {
-              return fetch('/api/clickpesa-check/' + encodeURIComponent(ref), {
-                headers: { Authorization: token }
-              }).then(function (r) { return r.json(); }).then(function (v) {
-                return v.success && v.status === 'successful';
-              }).catch(function () { return false; });
-            });
-          })).then(function (results) {
-            if (results.some(Boolean)) load();
-            else if (polls < 60) setTimeout(load, 8000);
-          });
-        }
-      })
-      .catch(function () {
-        empty('Imeshindikana kupakia', 'Angalia mtandao kisha jaribu tena.',
-          '<button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button>');
-      });
+  var polls=0;
+  function load(){
+    fetch('/api/my-orders',{headers:{'Authorization':token}}).then(function(r){ return r.json(); }).then(function(d){
+      if (!d.success){ empty('Session imeisha','Ingia tena kuona oda zako.','<a class="zp-btn" href="login.html?return=myorders.html">'+ZP.icon('user')+'Ingia</a>'); return; }
+      all=d.orders||[]; render();
+      /* self-heal: check pending ClickPesa orders once, silently refresh if any turned successful */
+      var pending=all.filter(function(o){ return o.status==='pending_clickpesa'; });
+      if (pending.length){
+        Promise.all(pending.map(function(o){
+          return fetch('/api/clickpesa-check/'+encodeURIComponent(o.tx_ref),{headers:{'Authorization':token}}).then(function(r){ return r.json(); }).then(function(v){ return v.success&&v.status==='successful'; }).catch(function(){ return false; });
+        })).then(function(results){ if (results.some(Boolean)) { load(); return; } if (++polls < 75) setTimeout(load, 8000); });
+      }
+    }).catch(function(){ empty('Imeshindikana kupakia oda','Angalia mtandao kisha jaribu tena.','<button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button>'); });
   }
-
-  // Highlight order from URL ?ref=
-  var urlRef = new URLSearchParams(location.search).get('ref');
-  if (urlRef) filter = 'all';
-
   load();
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

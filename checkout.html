@@ -4,650 +4,554 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Checkout — LIFEISGAMETZ</title>
-  <meta name="description" content="Malipo salama: ClickPesa (M-Pesa, Airtel, Tigo, Halo, Card) na PayPal.">
   <link rel="stylesheet" href="zoneplay-full.css">
   <style>
-    .ck-wrap { max-width: 1100px; margin: 0 auto; }
-    .ck-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; }
-    @media (max-width: 900px) { .ck-grid { grid-template-columns: 1fr; } }
+    /* ===== CHECKOUT V2 — MODERN LAYOUT ===== */
+    .ck2-wrap { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .ck2-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .ck2-head h1 { margin: 0; font-size: 26px; }
+    .ck2-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .ck2-back { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.05); display: grid; place-items: center; color: #fff; text-decoration: none; }
+    .ck2-steps { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+    .ck2-step { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .ck2-step b { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; color: #fff; }
+    .ck2-step.on b { background: #7c3aed; color: #fff; }
+    .ck2-step.on { color: #fff; }
+    .ck2-line { width: 40px; height: 2px; background: rgba(255,255,255,.1); }
 
-    .ck-card {
-      background: linear-gradient(160deg, rgba(18,21,42,.97), rgba(10,12,24,.99));
-      border: 1px solid rgba(42,51,88,.9);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 8px 32px rgba(0,0,0,.4);
-    }
-    .ck-card h2, .ck-card h3 {
-      margin: 0 0 16px;
-      font-size: 18px;
-      background: linear-gradient(90deg,#fff,#00f0ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .ck2-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .ck2-grid { grid-template-columns: 1fr; } }
 
-    .ck-methods {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .ck-method {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 14px 10px;
-      border-radius: 14px;
-      border: 1px solid rgba(42,51,88,.85);
-      background: rgba(13,15,28,.85);
-      cursor: pointer;
-      transition: all .18s;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-    }
-    .ck-method:hover { border-color: rgba(0,240,255,.35); color: #fff; }
-    .ck-method.on {
-      border-color: rgba(0,240,255,.55);
-      background: linear-gradient(135deg, rgba(139,92,255,.18), rgba(0,240,255,.1));
-      color: #fff;
-      box-shadow: 0 0 0 1px rgba(0,240,255,.25), 0 0 24px rgba(139,92,255,.15);
-    }
-    .ck-method .icon { font-size: 26px; line-height: 1; }
-    .ck-method .logo {
-      width: 48px; height: 32px; object-fit: contain;
-      border-radius: 6px; background: #fff; padding: 3px 6px;
-    }
-    .ck-method small { font-size: 10px; font-weight: 500; opacity: .7; }
+    .ck2-card { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    .ck2-card-h { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .ck2-card-h i { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg,#7c3aed,#4c1d95); display: grid; place-items: center; font-style: normal; }
+    .ck2-card-h h2 { margin: 0; font-size: 18px; }
+    .ck2-card-h p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
-    .ck-fields { display: grid; gap: 4px; }
-    .ck-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 500px) { .ck-row2 { grid-template-columns: 1fr; } }
+    .ck2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .ck2-row { grid-template-columns: 1fr; } }
+    .ck2-f { margin-bottom: 14px; }
+    .ck2-f label { display: block; font-size: 13px; margin-bottom: 6px; color: #c9d4f0; font-weight: 600; }
+    .ck2-f label span { color: #ff3eb5; }
+    .ck2-f input, .ck2-f select, .ck2-f textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+      color: #fff; font-size: 14px; font-family: inherit;
+    }
+    .ck2-f input:focus, .ck2-f select:focus, .ck2-f textarea:focus {
+      outline: none; border-color: #7c3aed; background: rgba(124,58,237,.08);
+    }
+    .ck2-f textarea { min-height: 80px; resize: vertical; }
+    .ck2-h3 { font-size: 15px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .ck2-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: 10px 0; }
+    .ck2-check input { width: 18px; height: 18px; accent-color: #7c3aed; }
 
-    .ck-summary-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid rgba(30,36,64,.8);
-      font-size: 13.5px;
-    }
-    .ck-summary-item:last-child { border: 0; }
-    .ck-summary-item b { color: #fff; }
-    .ck-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(0,240,255,.2);
-      font-size: 18px;
-      font-weight: 800;
-      font-family: var(--font-d);
-    }
-    .ck-total span { color: var(--cyan); }
+    /* Shipping box — hidden by default */
+    .ck2-ship-box { margin-top: 10px; padding: 16px; border-radius: 12px; background: rgba(124,58,237,.06); border: 1px dashed rgba(124,58,237,.3); display: none; }
+    .ck2-ship-box.on { display: block; }
+    .ck2-ship-box .ck2-h3 { margin-top: 0; }
 
-    .ck-pay-btn {
-      display: block;
-      width: 100%;
-      padding: 16px;
-      margin-top: 18px;
-      border: 0;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #7c3aff 0%, #00c8e0 100%);
-      color: #fff;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 0 4px 28px rgba(124,58,255,.4);
-      transition: transform .15s, box-shadow .15s;
-    }
-    .ck-pay-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 32px rgba(0,240,255,.35);
-    }
-    .ck-pay-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    /* Order Summary */
+    .ck2-sum-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .ck2-sum-h h3 { margin: 0; font-size: 16px; }
+    .ck2-edit { color: #7c3aed; font-size: 13px; text-decoration: none; }
+    .ck2-item { display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.05); align-items: center; }
+    .ck2-item .art { width: 60px; height: 60px; border-radius: 10px; display: grid; place-items: center; font-size: 28px; }
+    .ck2-item b { font-size: 14px; display: block; }
+    .ck2-item small { color: var(--muted); font-size: 12px; }
+    .ck2-item .qty { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .ck2-item .qty button { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,.08); border: none; color: #fff; cursor: pointer; }
+    .ck2-item .price { text-align: right; font-weight: 700; }
+    .ck2-rows { padding-top: 12px; }
+    .ck2-r { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13.5px; color: var(--muted); }
+    .ck2-r.total { border-top: 1px solid rgba(255,255,255,.1); margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 700; color: #fff; }
+    .ck2-r.total span:last-child { color: #a78bfa; }
+    .ck2-r.discount-free span:last-child { color: #86efac; }
 
-    .ck-secure {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    /* Payment Methods */
+    .ck2-pay-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); margin-bottom: 8px; cursor: pointer; transition: .15s; }
+    .ck2-pay-opt:hover { background: rgba(255,255,255,.03); }
+    .ck2-pay-opt.on { border-color: #7c3aed; background: rgba(124,58,237,.08); }
+    .ck2-pay-opt input[type="radio"] { width: 18px; height: 18px; accent-color: #7c3aed; }
+    .ck2-pay-opt .ico { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; }
+    .ck2-pay-opt .info { flex: 1; }
+    .ck2-pay-opt .info b { font-size: 14px; }
+    .ck2-pay-opt .info small { color: var(--muted); display: block; font-size: 11.5px; }
+    .ck2-pay-opt .tag { font-size: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(124,58,237,.15); color: #a78bfa; font-weight: 600; }
 
-    .ck-msg {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      display: none;
+    .ck2-paynow {
+      width: 100%; padding: 16px; border-radius: 12px; border: none; margin-top: 14px;
+      background: linear-gradient(135deg,#7c3aed,#4c1d95); color: #fff; font-weight: 700; font-size: 15px;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
     }
-    .ck-msg.err { display: block; background: rgba(255,59,92,.12); border: 1px solid rgba(255,59,92,.35); color: #ff8fa3; }
-    .ck-msg.ok { display: block; background: rgba(34,255,136,.1); border: 1px solid rgba(34,255,136,.3); color: #22ff88; }
-    .ck-msg.info { display: block; background: rgba(0,240,255,.08); border: 1px solid rgba(0,240,255,.25); color: var(--cyan); }
+    .ck2-paynow:disabled { opacity: .6; cursor: wait; }
+    .ck2-paynow .amt { font-size: 18px; }
 
-    /* Status panel after submit */
-    .ck-status {
-      display: none;
-      text-align: center;
-      padding: 32px 20px;
-    }
-    .ck-status.show { display: block; }
-    .ck-status .spin {
-      width: 48px; height: 48px;
-      border: 3px solid rgba(0,240,255,.2);
-      border-top-color: var(--cyan);
-      border-radius: 50%;
-      margin: 0 auto 16px;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .ck-status h3 { margin-bottom: 8px; color: #fff; }
-    .ck-status p { color: var(--muted); font-size: 14px; }
-    .ck-status .order-ref {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 14px;
-      background: rgba(139,92,255,.15);
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 13px;
-      color: var(--glow);
-    }
+    .ck2-trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+    @media (max-width: 700px) { .ck2-trust { grid-template-columns: repeat(2, 1fr); } }
+    .ck2-trust div { padding: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 10px; font-size: 11px; }
+    .ck2-trust div b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 2px; }
+    .ck2-trust div span { color: var(--muted); }
 
-    .ck-hint {
-      font-size: 12px;
-      color: var(--dim);
-      margin-top: 4px;
-    }
+    .ck2-msg { padding: 12px; border-radius: 10px; font-size: 13px; margin-top: 12px; display: none; }
+    .ck2-msg.on { display: block; }
+    .ck2-msg.err { background: rgba(239,68,68,.1); color: #fca5a5; border: 1px solid rgba(239,68,68,.2); }
+    .ck2-msg.ok  { background: rgba(34,197,94,.1); color: #86efac; border: 1px solid rgba(34,197,94,.2); }
+    .ck2-msg.wait { background: rgba(59,130,246,.1); color: #93c5fd; border: 1px solid rgba(59,130,246,.2); }
   </style>
 </head>
 <body>
 <div class="main">
-  <div class="ck-wrap">
-    <header class="zp-page-head">
-      <div class="zp-ph-ic">💳</div>
+  <div class="ck2-wrap">
+
+    <header class="ck2-head">
+      <a class="ck2-back" href="cart.html" aria-label="Rudi kwenye kikapu">←</a>
       <div>
-        <h1 data-i18n="pay.title">Malipo Salama</h1>
-        <p data-i18n="pay.subtitle">ClickPesa • M-Pesa, Airtel, Mix by YAS, Halo & Card + PayPal</p>
+        <h1>Checkout</h1>
+        <p>Kamilisha ununuzi wako kwa usalama na urahisi.</p>
       </div>
-      <div class="zp-ph-side">
-        <a class="zp-btn ghost sm" href="cart.html" data-i18n="cart.back">← Rudi Cart</a>
+      <div class="ck2-steps">
+        <div class="ck2-step on"><b>1</b> Shipping Address</div>
+        <div class="ck2-line"></div>
+        <div class="ck2-step"><b>2</b> Payment Method</div>
+        <div class="ck2-line"></div>
+        <div class="ck2-step"><b>3</b> Confirmation</div>
       </div>
     </header>
 
-    <div class="ck-grid" id="checkoutForm">
-      <!-- LEFT: Payment form -->
-      <div class="ck-card">
-        <h2 data-i18n="pay.step1">1. Chagua Njia ya Malipo</h2>
-        <div class="ck-methods" id="payMethods">
-          <div class="ck-method on" data-method="mpesa" data-provider="Mpesa">
-            <img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/0/0b/M-PESA.png" alt="M-Pesa" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">📱</span>
-            <span>M-Pesa</span>
-            <small>Vodacom</small>
+    <div id="empty" hidden>
+      <div class="ck2-card" style="text-align:center;padding:40px">
+        <h3>Kikapu chako ni tupu</h3>
+        <p style="color:var(--muted)">Ongeza bidhaa kwanza kisha urudi hapa kulipa.</p>
+        <a class="zp-btn" href="shop.html">Nenda Dukani</a>
+      </div>
+    </div>
+
+    <div class="ck2-grid" id="layout" hidden>
+
+      <!-- LEFT: FORMS -->
+      <div>
+        <div class="ck2-card">
+          <div class="ck2-card-h">
+            <i>🛍️</i>
+            <div><h2>Billing Information</h2><p>Taarifa zako za malipo na usafirishaji.</p></div>
           </div>
-          <div class="ck-method" data-method="airtel" data-provider="Airtel">
-            <img class="logo" src="https://i.postimg.cc/KY31yY9V/Airtel-Money-Uganda-Logo-PNG-Vector-(PDF)-Free-Download.jpg" alt="Airtel Money" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">📲</span>
-            <span>Airtel Money</span>
-            <small>Airtel</small>
+
+          <h3 class="ck2-h3">1. Personal Information</h3>
+          <div class="ck2-row">
+            <div class="ck2-f"><label>Full Name <span>*</span></label><input type="text" id="fullname" placeholder="Kelvin Fred" autocomplete="name"></div>
+            <div class="ck2-f"><label>Email Address <span>*</span></label><input type="email" id="email" placeholder="kelvin@example.com" autocomplete="email"></div>
           </div>
-          <div class="ck-method" data-method="tigo" data-provider="Tigo">
-            <img class="logo" src="https://i.postimg.cc/6QZpmm3F/Mixx-By-YAS-Logo-PNG-Vector-(AI)-Free-Download.jpg" alt="Mix by YAS" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">💚</span>
-            <span>Mix by YAS</span>
-            <small>YAS (Tigo)</small>
+          <div class="ck2-f"><label>Phone Number <span>*</span></label><input type="tel" id="phone" placeholder="+255 712 345 678" autocomplete="tel"></div>
+
+          <!-- ====== SHIPPING OPTION (CHECKBOX) ====== -->
+          <h3 class="ck2-h3" style="margin-top:20px">2. Shipping (Optional)</h3>
+          <label class="ck2-check">
+            <input type="checkbox" id="wantShipping">
+            Nataka bidhaa zisafirishwe nyumbani (Shipping: TZS 5,000)
+          </label>
+
+          <!-- Shipping details — hidden by default, on when checkbox checked -->
+          <div class="ck2-ship-box" id="shipBox">
+            <h3 class="ck2-h3">Shipping Address</h3>
+            <div class="ck2-row">
+              <div class="ck2-f"><label>Address <span>*</span></label><input type="text" id="address" placeholder="Dar es Salaam, Tanzania"></div>
+              <div class="ck2-f"><label>City <span>*</span></label><input type="text" id="city" placeholder="Dar es Salaam"></div>
+            </div>
+            <div class="ck2-row">
+              <div class="ck2-f"><label>Region <span>*</span></label>
+                <select id="region">
+                  <option value="">Chagua mkoa...</option>
+                  <option>Dar es Salaam</option>
+                  <option>Arusha</option>
+                  <option>Mwanza</option>
+                  <option>Dodoma</option>
+                  <option>Mbeya</option>
+                  <option>Tanga</option>
+                  <option>Morogoro</option>
+                  <option>Zanzibar</option>
+                  <option>Nyingine</option>
+                </select>
+              </div>
+              <div class="ck2-f"><label>Postal Code (Optional)</label><input type="text" id="postal" placeholder="14112"></div>
+            </div>
+            <label class="ck2-check"><input type="checkbox" id="saveAddr" checked> Tumia anwani hii kwa risiti</label>
           </div>
-          <div class="ck-method" data-method="halo" data-provider="Halopesa">
-            <img class="logo" src="https://i.postimg.cc/bJHNzSQP/Halo-Pesa-Tanzania-Logo-PNG-Vector-(AI)-Free-Download.jpg" alt="HaloPesa" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">🔵</span>
-            <span>HaloPesa</span>
-            <small>Halotel</small>
+
+          <h3 class="ck2-h3" style="margin-top:20px">3. Additional Notes (Optional)</h3>
+          <div class="ck2-f"><textarea id="notes" placeholder="Maelezo yoyote ya ziada..."></textarea></div>
+        </div>
+
+        <div class="ck2-card">
+          <div class="ck2-card-h">
+            <i>💳</i>
+            <div><h2>Payment Method</h2><p>Chagua njia ya malipo unayokufaa.</p></div>
           </div>
-          <div class="ck-method" data-method="card" data-provider="Card">
-            <img class="logo" src="https://i.postimg.cc/28j3SGcG/6f1d21de-5e93-4ae0-9a4b-943de7557a9f.jpg" alt="Mastercard" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">💳</span>
-            <span>Card</span>
-            <small>Visa / Mastercard</small>
+
+          <div id="payMethods">
+            <label class="ck2-pay-opt on">
+              <input type="radio" name="payMethod" value="Mpesa" checked>
+              <span class="ico" style="background:rgba(239,68,68,.15)">📱</span>
+              <span class="info"><b>M-Pesa</b><small>Lipa kwa M-Pesa (Tanzania)</small></span>
+              <span class="tag">Fast &amp; Secure</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Airtel">
+              <span class="ico" style="background:rgba(220,38,38,.15)">🔴</span>
+              <span class="info"><b>Airtel Money</b><small>Lipa kwa Airtel Money</small></span>
+              <span class="tag">Fast &amp; Secure</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Tigo">
+              <span class="ico" style="background:rgba(59,130,246,.15)">🔵</span>
+              <span class="info"><b>Tigo Pesa</b><small>Lipa kwa Tigo Pesa</small></span>
+              <span class="tag">Fast &amp; Secure</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Halopesa">
+              <span class="ico" style="background:rgba(34,197,94,.15)">🟢</span>
+              <span class="info"><b>HaloPesa</b><small>Lipa kwa HaloPesa</small></span>
+              <span class="tag">Fast &amp; Secure</span>
+            </label>
+            <label class="ck2-pay-opt">
+              <input type="radio" name="payMethod" value="Manual">
+              <span class="ico" style="background:rgba(245,158,11,.15)">💵</span>
+              <span class="info"><b>Malipo ya Manual</b><small>Tuma pesa kisha uthibitishe</small></span>
+              <span class="tag">Refundable</span>
+            </label>
           </div>
-          <div class="ck-method" data-method="paypal" data-provider="PayPal">
-            <img class="logo" src="https://i.postimg.cc/SRkR8fys/Graphic-Designer-Replaces-Wordmarks-In-30-Famous-Logos-With-The-Fonts-They-Use.jpg" alt="PayPal" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span class="icon" style="display:none">🅿️</span>
-            <span>PayPal</span>
-            <small>International</small>
+
+          <p class="ck2-msg" id="payStatus" role="status"></p>
+          <button class="ck2-paynow" id="payBtn" type="button">
+            <span>🔒 Pay Now</span>
+            <span class="amt" id="payAmt">Tsh 0</span>
+          </button>
+
+          <!-- Manual section (hidden by default) -->
+          <div id="manualSection" hidden style="margin-top:16px;padding:16px;border-radius:12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2)">
+            <h3 style="margin:0 0 10px;font-size:15px">Lipa Moja kwa Moja</h3>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Tuma <strong>kiasi kamili</strong> cha <strong id="manualTotal" style="color:#fbbf24">Tsh 0</strong> kwenye mojawapo ya namba hizi, kisha jaza taarifa za malipo hapa chini:</p>
+            <div id="payNums"></div>
+            <div id="manualForm">
+              <div class="ck2-f"><label>Jina Kamili</label><input type="text" id="manualName" placeholder="Juma Juma" autocomplete="name"></div>
+              <div class="ck2-f"><label>Mtandao uliotumia kulipa</label><select id="manualNet"></select></div>
+              <div class="ck2-f"><label>Namba ya simu uliyotumia kulipa</label><input type="tel" id="manualPhone" placeholder="0786095758" autocomplete="tel"></div>
+              <div class="ck2-f"><label>Kiasi ulicholipa (TZS)</label><input type="text" id="manualPaid" inputmode="numeric" placeholder="mfano: 10000"></div>
+              <div class="ck2-f"><label>Namba ya Muamala (Tx Ref) — kwenye SMS ya malipo</label><input type="text" id="manualTxRef" placeholder="mfano: MP240816.1234.A12345" autocomplete="off"></div>
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:8px 0"><input type="checkbox" id="manualOk" style="margin-top:3px"> Nimethibitisha nimetuma kiasi kamili kwenye namba iliyo juu, na taarifa nilizojaza ni sahihi.</label>
+              <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">⏳ Admin atahakiki malipo yako (kwa kawaida ndani ya saa chache). Ukishathibitishwa, download yako itaonekana kwenye <b>My Orders</b>. Usilipe mara mbili.</p>
+            </div>
+            <button class="ck2-paynow" id="manualPayBtn" type="button" style="background:linear-gradient(135deg,#f59e0b,#b45309)">
+              <span>📤 Tuma Ripoti ya Malipo</span>
+            </button>
+            <p class="ck2-msg" id="manualStatus"></p>
           </div>
         </div>
 
-        <h2 data-i18n="pay.step2">2. Taarifa Zako</h2>
-        <div class="ck-fields">
-          <div class="ck-field" id="ckPhoneField">
-            <label for="ckPhone" data-i18n="pay.phone">Namba ya Simu</label>
-            <input type="tel" id="ckPhone" placeholder="07XX XXX XXX" inputmode="tel" autocomplete="tel">
-            <div class="ck-hint" id="ckPhoneHint">Tumia namba iliyosajiliwa kwenye mtandao uliochagua</div>
-          </div>
-          <div class="ck-row2">
-            <div class="ck-field">
-              <label for="ckName" data-i18n="pay.name">Jina Kamili</label>
-              <input type="text" id="ckName" placeholder="Jina lako" autocomplete="name" required>
-            </div>
-            <div class="ck-field">
-              <label for="ckEmail" data-i18n="pay.email">Email</label>
-              <input type="email" id="ckEmail" placeholder="juma@email.com" autocomplete="email">
-            </div>
-          </div>
+        <div class="ck2-trust">
+          <div>🛡️ <b>Usalama wa Malipo</b><span>Taarifa zako zinalindwa</span></div>
+          <div>✅ <b>100% Original</b><span>Bidhaa halisi za kidijitali</span></div>
+          <div>🎧 <b>Msaada 24/7</b><span>Tuko hapa kukusaidia</span></div>
+          <div>💸 <b>Rudisha Pesa</b><span>Sera ya kurejesha</span></div>
         </div>
-
-        <div class="ck-msg" id="ckMsg"></div>
-
-        <button type="button" class="ck-pay-btn" id="ckPayBtn" data-i18n="pay.now">
-          🔒 <span data-i18n="pay.now">Lipa Sasa</span>
-        </button>
-        <div class="ck-secure" id="ckSecureText">🔒 Malipo yanalindwa na ClickPesa • SSL Encryption</div>
       </div>
 
-      <!-- RIGHT: Order summary -->
+      <!-- RIGHT: ORDER SUMMARY -->
       <aside>
-        <div class="ck-card">
-          <h3 data-i18n="pay.summary">Muhtasari wa Oda</h3>
-          <div id="ckItems"></div>
-          <div class="ck-total">
-            <span data-i18n="pay.total">Jumla</span>
-            <span id="ckTotal">TZS 0</span>
+        <div class="ck2-card">
+          <div class="ck2-sum-h">
+            <h3>🛍️ Order Summary</h3>
+            <a class="ck2-edit" href="cart.html">Edit Cart ✏️</a>
           </div>
-        </div>
-        <div class="ck-card" style="margin-top:14px">
-          <h3 style="font-size:15px" data-i18n="pay.benefits">✅ Unachopata</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7">
-            <li data-i18n="pay.benefit1">Delivery ya papo hapo baada ya malipo</li>
-            <li data-i18n="pay.benefit2">Download links / Account credentials</li>
-            <li data-i18n="pay.benefit3">Oda inaonekana kwenye My Orders</li>
-            <li data-i18n="pay.benefit4">Support 24/7 kama kuna tatizo</li>
-          </ul>
+          <div id="items"></div>
+
+          <div class="ck2-rows">
+            <div class="ck2-r"><span>Subtotal</span><span id="subtotal">Tsh 0</span></div>
+            <div class="ck2-r"><span>Discount</span><span id="discount">- Tsh 0</span></div>
+            <div class="ck2-r" id="shippingRow"><span>Shipping</span><span id="shippingBox">Tsh 0</span></div>
+            <div class="ck2-r total"><span>Total</span><span id="totalBox">Tsh 0</span></div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <input type="text" id="couponInput" placeholder="Discount code" style="flex:1;padding:10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:13px">
+            <button type="button" class="zp-btn ghost sm" id="applyCouponBtn">Tumia</button>
+          </div>
+          <p class="ck2-msg" id="couponMsg"></p>
         </div>
       </aside>
     </div>
 
-    <!-- Status after payment request -->
-    <div class="ck-card ck-status" id="ckStatus">
-      <div class="spin" id="ckSpin"></div>
-      <h3 id="ckStatusTitle">Inatuma ombi la malipo...</h3>
-      <p id="ckStatusDesc">Angalia simu yako na weka PIN kukamilisha.</p>
-      <div class="order-ref" id="ckOrderRef" hidden></div>
-      <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <a class="zp-btn" href="myorders.html" id="ckGoOrders" hidden data-i18n="pay.view.orders">Angalia Oda Zangu</a>
-        <button class="zp-btn ghost" id="ckRetry" hidden type="button" data-i18n="pay.retry">Jaribu Tena</button>
-      </div>
-    </div>
   </div>
 </div>
 
-<script src="zp-i18n.js"></script>
 <script src="zoneplay-shell.js"></script>
+<script src="zp-catalog.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
 <script>
-(function () {
-  'use strict';
+(function(){
+  var esc = ZP.esc;
 
-  function i18n(key, fallback) {
-    if (window.ZPi18n && window.ZPi18n.t) return window.ZPi18n.t(key);
-    return fallback || key;
+  /* ============ ORDER DATA ============ */
+  var isQuickBuy = new URLSearchParams(location.search).get('quick') === '1';
+  var quickItem = isQuickBuy ? JSON.parse(localStorage.getItem('gamehubQuickBuy') || 'null') : null;
+  var cart = {}; try { cart = JSON.parse(localStorage.getItem('gamehubCart') || '{}') || {}; } catch(e){}
+  var items = quickItem ? [quickItem] : Object.values(cart);
+  var user = null; try { user = JSON.parse(localStorage.getItem('gamehubUser') || 'null'); } catch(e){}
+  var token = localStorage.getItem('gamehubToken');
+
+  var baseTotal = 0, discount = 0, couponCode = '', SHIPPING = 5000, wantsShipping = false;
+  function money(n){ return 'Tsh ' + Number(n||0).toLocaleString(); }
+  function finalTotal(){
+    var sub = Math.max(0, baseTotal - discount);     // discount = kiasi cha TZS kinachohesabiwa na server
+    return sub + (wantsShipping ? SHIPPING : 0);
+  }
+  function discountedItems(){
+    return discount ? items.map(function(i){ return Object.assign({}, i, { num: Math.round(i.num * (1 - discount/100)) }); }) : items;
   }
 
-  var selectedMethod = 'mpesa';
-  var selectedProvider = 'Mpesa';
-  var cartItems = [];
-  var totalAmount = 0;
-  var pollTimer = null;
-  var orderRef = null;
+  if (!items.length) { document.getElementById('empty').hidden = false; return; }
+  document.getElementById('layout').hidden = false;
 
-  function money(n) {
-    return 'TZS ' + Number(n || 0).toLocaleString('en-TZ');
+  /* ============ PREFILL ============ */
+  if (user && user.name) { document.getElementById('fullname').value = user.name; document.getElementById('manualName').value = user.name; }
+  if (user && user.email) { document.getElementById('email').value = user.email; }
+
+  /* ============ RENDER ITEMS ============ */
+  var itemsBox = document.getElementById('items');
+  itemsBox.innerHTML = items.map(function(i){
+    var lineTotal = (Number(i.num)||0) * (Number(i.qty)||1);
+    baseTotal += lineTotal;
+    var art = ZP.art ? ZP.art(i.name) : 'linear-gradient(135deg,#7c3aed,#4c1d95)';
+    return '<div class="ck2-item">' +
+      '<span class="art" style="background:' + art + '">' + esc(i.emoji || '🎮') + '</span>' +
+      '<div>' +
+        '<b>' + esc(i.name) + '</b>' +
+        '<small>' + esc(i.type || 'Game') + '</small>' +
+        '<div class="qty">' +
+          '<button type="button" data-act="dec" data-id="' + esc(i.id) + '">−</button>' +
+          '<span>' + (i.qty||1) + '</span>' +
+          '<button type="button" data-act="inc" data-id="' + esc(i.id) + '">+</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="price">' + money(lineTotal) + '</div>' +
+    '</div>';
+  }).join('');
+
+  function renderTotals(){
+    document.getElementById('subtotal').textContent = money(baseTotal);
+    document.getElementById('discount').textContent = discount > 0 ? '- ' + money(discount) : '- Tsh 0';
+    document.getElementById('shippingBox').textContent = wantsShipping ? money(SHIPPING) : 'Tsh 0';
+    document.getElementById('totalBox').textContent = money(finalTotal());
+    document.getElementById('payAmt').textContent = money(finalTotal());
+    document.getElementById('manualTotal').textContent = money(finalTotal());
   }
+  renderTotals();
 
-  function getCart() {
-    try {
-      var raw = JSON.parse(localStorage.getItem('gamehubCart') || '{}');
-      var list = Array.isArray(raw) ? raw : Object.values(raw || {});
-      return list.map(function (item, i) {
-        return {
-          id: String(item.id || item.productId || 'item-' + i),
-          name: String(item.name || item.title || 'Bidhaa'),
-          price: Number(item.num || item.price || 0) || 0,
-          qty: Math.max(1, Number(item.qty || item.quantity || 1) || 1),
-          downloadLink: item.downloadLink || '',
-          accountUser: item.accountUser || '',
-          accountPassword: item.accountPassword || ''
-        };
-      });
-    } catch (e) { return []; }
-  }
+  /* ============ SHIPPING CHECKBOX ============ */
+  var wantShip = document.getElementById('wantShipping');
+  var shipBox = document.getElementById('shipBox');
+  wantShip.addEventListener('change', function(){
+    wantsShipping = wantShip.checked;
+    shipBox.classList.toggle('on', wantsShipping);
+    renderTotals();
+  });
 
-  function renderSummary() {
-    cartItems = getCart();
-    totalAmount = cartItems.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
-    var box = document.getElementById('ckItems');
-    if (!cartItems.length) {
-      box.innerHTML = '<p style="color:var(--muted);font-size:14px">Kikapu ni tupu. <a href="games.html">Rudi dukani</a></p>';
-      document.getElementById('ckPayBtn').disabled = true;
-      return;
-    }
-    box.innerHTML = cartItems.map(function (i) {
-      return '<div class="ck-summary-item"><div><b>' + esc(i.name) + '</b><br><small style="color:var(--muted)">× ' + i.qty + '</small></div><span>' + money(i.price * i.qty) + '</span></div>';
-    }).join('');
-    document.getElementById('ckTotal').textContent = money(totalAmount);
-  }
+  /* ============ PAYMENT METHOD SELECTION ============ */
+  var payMethods = document.querySelectorAll('input[name="payMethod"]');
+  var manualSection = document.getElementById('manualSection');
+  var payBtn = document.getElementById('payBtn');
 
-  function esc(s) {
-    return String(s || '').replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  payMethods.forEach(function(r){
+    r.addEventListener('change', function(){
+      document.querySelectorAll('.ck2-pay-opt').forEach(function(el){ el.classList.remove('on'); });
+      r.closest('.ck2-pay-opt').classList.add('on');
+      if (r.value === 'Manual') {
+        manualSection.hidden = false;
+        payBtn.style.display = 'none';
+      } else {
+        manualSection.hidden = true;
+        payBtn.style.display = 'flex';
+      }
     });
-  }
-
-  function showMsg(type, text) {
-    var el = document.getElementById('ckMsg');
-    el.className = 'ck-msg ' + type;
-    el.textContent = text;
-  }
-
-  function clearMsg() {
-    var el = document.getElementById('ckMsg');
-    el.className = 'ck-msg';
-    el.textContent = '';
-  }
-
-  function normalizePhone(phone) {
-    var p = String(phone || '').replace(/\s+/g, '').replace(/[^0-9+]/g, '');
-    if (p.startsWith('+')) p = p.slice(1);
-    if (p.startsWith('0') && p.length === 10) p = '255' + p.slice(1);
-    if (p.length === 9) p = '255' + p;
-    return p;
-  }
-
-  function detectNetwork(phone) {
-    var clean = phone.replace(/[^0-9]/g, '');
-    var prefix = '';
-    if (clean.startsWith('255')) prefix = clean.substring(3, 5);
-    else if (clean.startsWith('0')) prefix = clean.substring(1, 3);
-    else prefix = clean.substring(0, 2);
-
-    if (['65', '67', '71', '68'].indexOf(prefix) >= 0) return 'Tigo';
-    if (['74', '75', '76', '79'].indexOf(prefix) >= 0) return 'Mpesa';
-    if (['78', '69'].indexOf(prefix) >= 0) return 'Airtel';
-    if (['62'].indexOf(prefix) >= 0) return 'Halopesa';
-    return selectedProvider;
-  }
-
-  // Method selection — update UI for PayPal vs mobile money
-  function updateMethodUI() {
-    var isPayPal = selectedMethod === 'paypal';
-    var isCard = selectedMethod === 'card';
-    var phoneField = document.getElementById('ckPhoneField');
-    var phoneHint = document.getElementById('ckPhoneHint');
-    var secureText = document.getElementById('ckSecureText');
-    var phoneInput = document.getElementById('ckPhone');
-    var emailInput = document.getElementById('ckEmail');
-
-    if (isPayPal) {
-      phoneField.style.opacity = '0.55';
-      phoneInput.required = false;
-      phoneHint.textContent = 'Si lazima kwa PayPal — email inatosha';
-      secureText.innerHTML = '🔒 Malipo yanalindwa na <b>PayPal</b> • SSL Encryption';
-      emailInput.required = true;
-    } else {
-      phoneField.style.opacity = '1';
-      phoneInput.required = true;
-      phoneHint.textContent = 'Tumia namba iliyosajiliwa kwenye mtandao uliochagua';
-      secureText.innerHTML = isCard
-        ? '🔒 Malipo ya kadi kupitia <b>ClickPesa</b> • SSL Encryption'
-        : '🔒 Malipo yanalindwa na <b>ClickPesa</b> • SSL Encryption';
-      emailInput.required = false;
-    }
-  }
-
-  document.getElementById('payMethods').addEventListener('click', function (e) {
-    var m = e.target.closest('.ck-method');
-    if (!m) return;
-    document.querySelectorAll('.ck-method').forEach(function (el) { el.classList.remove('on'); });
-    m.classList.add('on');
-    selectedMethod = m.dataset.method;
-    selectedProvider = m.dataset.provider;
-    updateMethodUI();
   });
 
-  // Pay button
-  document.getElementById('ckPayBtn').addEventListener('click', async function () {
-    clearMsg();
-    var phone = normalizePhone(document.getElementById('ckPhone').value);
-    var name = document.getElementById('ckName').value.trim();
-    var email = document.getElementById('ckEmail').value.trim();
-    var isPayPal = selectedMethod === 'paypal';
+  /* ============ COUPON ============ */
+  document.getElementById('applyCouponBtn').addEventListener('click', function(){
+    var code = document.getElementById('couponInput').value.trim();
+    var msg = document.getElementById('couponMsg');
+    msg.className = 'ck2-msg'; msg.textContent = '';
+    if (!code) { msg.className = 'ck2-msg err on'; msg.textContent = 'Andika kodi kwanza.'; return; }
 
-    if (!cartItems.length) {
-      showMsg('err', i18n('pay.empty.cart', 'Kikapu ni tupu.'));
-      return;
-    }
-    if (!name) {
-      showMsg('err', i18n('pay.need.name', 'Weka jina lako kamili.'));
-      return;
-    }
-    if (isPayPal) {
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showMsg('err', i18n('pay.need.email', 'Weka email sahihi kwa malipo ya PayPal.'));
-        return;
+    if (!token) { msg.className = 'ck2-msg err on'; msg.textContent = 'Ingia kwanza kutumia kodi ya punguzo.'; return; }
+    fetch('/api/coupons/check', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': token },
+      body: JSON.stringify({ code: code, items: items, shipping: wantsShipping })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.success) {
+        discount = Number(d.discountAmount) || 0; couponCode = d.code;
+        msg.className = 'ck2-msg ok on'; msg.textContent = 'Kodi "' + d.code + '" imetumika — punguzo la ' + money(discount) + (d.appliesTo ? ' (' + d.appliesTo + ')' : '') + '!';
+        renderTotals();
+      } else {
+        msg.className = 'ck2-msg err on'; msg.textContent = d.error || 'Kodi si sahihi';
       }
-    } else {
-      if (!phone || phone.length < 12) {
-        showMsg('err', i18n('pay.need.phone', 'Weka namba ya simu sahihi (mf. 07XX XXX XXX).'));
-        return;
-      }
-    }
-
-    // Auto-detect network for mobile money only
-    if (!isPayPal && selectedMethod !== 'card') {
-      selectedProvider = detectNetwork(phone);
-    }
-
-    var btn = document.getElementById('ckPayBtn');
-    btn.disabled = true;
-    btn.textContent = isPayPal ? ('⏳ ' + i18n('pay.paypal.opening', 'Inafungua PayPal...')) : ('⏳ ' + i18n('pay.processing', 'Inatuma ombi...'));
-
-    try {
-      var token = localStorage.getItem('gamehubToken') || '';
-      var headers = {
-        'Content-Type': 'application/json'
-      };
-      if (token) headers['Authorization'] = 'Bearer ' + token;
-
-      var payload = {
-        amount: totalAmount,
-        phone: phone || undefined,
-        provider: selectedProvider,
-        method: selectedMethod,
-        name: name,
-        email: email || undefined,
-        items: cartItems,
-        returnUrl: window.location.origin + '/success.html',
-        cancelUrl: window.location.origin + '/checkout.html'
-      };
-
-      // PayPal uses its own endpoint; mobile money / card use ClickPesa
-      var apiUrl = isPayPal ? '/api/paypal/pay' : '/api/clickpesa/pay';
-      // Fallback aliases some backends use
-      var altUrls = isPayPal
-        ? ['/api/paypal-pay', '/api/paypal/create-order']
-        : ['/api/clickpesa/pay'];
-
-      var res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(payload)
-      });
-
-      // Try alternate routes if 404
-      if (res.status === 404 && altUrls.length) {
-        for (var i = 0; i < altUrls.length; i++) {
-          if (altUrls[i] === apiUrl) continue;
-          res = await fetch(altUrls[i], {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify(payload)
-          });
-          if (res.status !== 404) break;
-        }
-      }
-
-      var data = await res.json().catch(function () { return {}; });
-
-      if (!res.ok || (!data.success && !data.approveUrl && !data.approvalUrl && !data.links)) {
-        showMsg('err', data.error || data.message || 'Hitilafu imetokea. Jaribu tena.');
-        btn.disabled = false;
-        btn.textContent = '🔒 <span data-i18n="pay.now">Lipa Sasa</span>';
-        return;
-      }
-
-      // ---- PayPal: redirect to approval URL ----
-      if (isPayPal) {
-        var approveUrl = data.approveUrl || data.approvalUrl || data.redirectUrl || data.url;
-        if (!approveUrl && data.links && Array.isArray(data.links)) {
-          var link = data.links.find(function (l) {
-            return l.rel === 'approve' || l.rel === 'approval_url' || l.rel === 'payer-action';
-          });
-          if (link) approveUrl = link.href;
-        }
-        if (approveUrl) {
-          // Backup cart, then redirect to PayPal
-          localStorage.setItem('gamehubCartBackup', localStorage.getItem('gamehubCart') || '[]');
-          localStorage.setItem('gamehubPayPalOrder', JSON.stringify({
-            orderId: data.orderId || data.id || data.orderReference || '',
-            amount: totalAmount,
-            at: Date.now()
-          }));
-          localStorage.removeItem('gamehubCart');
-          if (window.ZP && ZP.updateCartBadge) ZP.updateCartBadge();
-          window.location.href = approveUrl;
-          return;
-        }
-        showMsg('err', 'PayPal haijarudi link ya malipo. Angalia keys kwenye Render.');
-        btn.disabled = false;
-        btn.textContent = '🔒 <span data-i18n="pay.now">Lipa Sasa</span>';
-        return;
-      }
-
-      // ---- ClickPesa (mobile money / card): status panel + polling ----
-      orderRef = data.orderReference || data.orderId || data.reference || data.id;
-      document.getElementById('checkoutForm').style.display = 'none';
-      var statusEl = document.getElementById('ckStatus');
-      statusEl.classList.add('show');
-      document.getElementById('ckStatusTitle').textContent = '📲 Ombi limetumwa kwenye simu yako';
-      document.getElementById('ckStatusDesc').textContent =
-        selectedMethod === 'card'
-          ? 'Fuata maelekezo ya malipo ya kadi.'
-          : 'Weka PIN yako kwenye simu (' + phone + ') kukamilisha malipo.';
-      if (orderRef) {
-        var refEl = document.getElementById('ckOrderRef');
-        refEl.textContent = 'Order: ' + orderRef;
-        refEl.hidden = false;
-      }
-
-      localStorage.setItem('gamehubCartBackup', localStorage.getItem('gamehubCart') || '[]');
-      localStorage.removeItem('gamehubCart');
-      if (window.ZP && ZP.updateCartBadge) ZP.updateCartBadge();
-
-      startPolling(orderRef);
-
-    } catch (err) {
-      console.error('Payment error:', err);
-      showMsg('err', i18n('pay.network.error', 'Hitilafu ya mtandao.'));
-      btn.disabled = false;
-      btn.textContent = '🔒 <span data-i18n="pay.now">Lipa Sasa</span>';
-    }
+    })
+    .catch(function(){ msg.className = 'ck2-msg err on'; msg.textContent = 'Hitilafu ya mtandao.'; });
   });
 
-  function startPolling(ref) {
-    if (!ref) {
-      // No ref — just show orders button
-      document.getElementById('ckSpin').style.display = 'none';
-      document.getElementById('ckStatusTitle').textContent = 'Ombi limetumwa';
-      document.getElementById('ckStatusDesc').textContent = 'Angalia My Orders kwa hali ya malipo.';
-      document.getElementById('ckGoOrders').hidden = false;
-      return;
-    }
+  /* ============ AUTO PAYMENT (ClickPesa) ============ */
+  var pStatus = document.getElementById('payStatus');
+  var poll = null;
 
-    var attempts = 0;
-    var maxAttempts = 60; // ~3 min at 3s interval
+  payBtn.addEventListener('click', function(){
+    if (!token) { showStatus(pStatus, 'Ingia kwanza kulipa. Tunakurudisha kwenye login...', 'err'); setTimeout(function(){ location.href='login.html?return=checkout.html'; }, 900); return; }
 
-    pollTimer = setInterval(async function () {
-      attempts++;
-      try {
-        var res = await fetch('/api/clickpesa/status?ref=' + encodeURIComponent(ref));
-        var data = await res.json().catch(function () { return {}; });
+    var name = document.getElementById('fullname').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var provider = document.querySelector('input[name="payMethod"]:checked').value;
 
-        if (data.status === 'SUCCESS' || data.status === 'SETTLED' || data.status === 'paid' || data.success === true) {
-          clearInterval(pollTimer);
-          document.getElementById('ckSpin').style.display = 'none';
-          document.getElementById('ckStatusTitle').textContent = '✅ Malipo yamefanikiwa!';
-          document.getElementById('ckStatusDesc').textContent = 'Bidhaa zako ziko tayari kwenye My Orders.';
-          document.getElementById('ckGoOrders').hidden = false;
-          localStorage.removeItem('gamehubCartBackup');
-          // Optional redirect
-          setTimeout(function () {
-            location.href = 'success.html?ref=' + encodeURIComponent(ref);
-          }, 2500);
-          return;
-        }
+    if (!name) { showStatus(pStatus, 'Andika jina lako kamili.', 'err'); return; }
+    var phoneFull = phone; if (!phoneFull.startsWith('255')) phoneFull = '255' + phoneFull.replace(/^0/, '');
+    if (!/^255\d{9}$/.test(phoneFull)) { showStatus(pStatus, 'Namba ya simu si sahihi. Tumia mfano 0786095758 au 255786095758.', 'err'); return; }
 
-        if (data.status === 'FAILED' || data.status === 'failed' || data.status === 'CANCELLED') {
-          clearInterval(pollTimer);
-          document.getElementById('ckSpin').style.display = 'none';
-          document.getElementById('ckStatusTitle').textContent = '❌ Malipo yameshindikana';
-          document.getElementById('ckStatusDesc').textContent = data.message || 'Jaribu tena au chagua njia nyingine.';
-          document.getElementById('ckRetry').hidden = false;
-          // Restore cart
-          var backup = localStorage.getItem('gamehubCartBackup');
-          if (backup) {
-            localStorage.setItem('gamehubCart', backup);
-            localStorage.removeItem('gamehubCartBackup');
-            if (window.ZP && ZP.updateCartBadge) ZP.updateCartBadge();
-          }
-          return;
-        }
-      } catch (e) { /* keep polling */ }
+    var total = finalTotal();
+    showStatus(pStatus, '');
+    payBtn.disabled = true;
+    document.querySelector('#payBtn span').textContent = '⏳ Inaandaa malipo...';
 
-      if (attempts >= maxAttempts) {
-        clearInterval(pollTimer);
-        document.getElementById('ckSpin').style.display = 'none';
-        document.getElementById('ckStatusTitle').textContent = '⏳ Tunangoja uthibitisho';
-        document.getElementById('ckStatusDesc').textContent = 'Malipo yanaweza kuchukua muda. Angalia My Orders baadaye.';
-        document.getElementById('ckGoOrders').hidden = false;
+    fetch('/api/clickpesa-pay', {
+      method: 'POST',
+      headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ total: total, phone: phoneFull, name: name, items: items, coupon: couponCode, shipping: wantsShipping })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (!data.success) {
+        showStatus(pStatus, data.error || 'Malipo hayakuanza. Jaribu tena.', 'err');
+        payBtn.disabled = false;
+        document.querySelector('#payBtn span').textContent = '🔒 Pay Now';
+        return;
       }
-    }, 3000);
+      var txRef = data.tx_ref, startedAt = Date.now(), finished = false;
+      // Hifadhi order mara moja: hata mteja akifunga ukurasa, My Orders/Success zitaendelea kufuatilia
+      localStorage.setItem('gamehubLastOrder', JSON.stringify({ tx_ref: txRef, items: items, total: total, date: new Date().toISOString() }));
+      localStorage.setItem('gamehubPendingPay', JSON.stringify({ tx_ref: txRef, t: startedAt }));
+      document.querySelector('#payBtn span').textContent = '⏳ Inasubiri uthibitisho...';
+      function resetPay(){ payBtn.disabled = false; document.querySelector('#payBtn span').textContent = '🔒 Pay Now'; }
+      function waitingMsg(){
+        var sec = Math.round((Date.now() - startedAt) / 1000);
+        if (sec < 60) return '📲 Umepokea ombi kwenye simu yako (' + phoneFull + '). Ingiza PIN yako kuthibitisha, kisha subiri hapa...';
+        if (sec < 180) return '⏳ Bado tunasubiri uthibitisho kutoka ClickPesa. Kama ulishaingiza PIN, subiri kidogo — usilipe tena.';
+        return '⏳ Inachukua muda kidogo. Kama pesa imekatwa, USILIPE TENA — download yako itaonekana kiotomatiki kwenye My Orders ikishathibitishwa. Unaweza kusubiri hapa au kuangalia My Orders.';
+      }
+      function paint(){ showStatus(pStatus, waitingMsg(), 'wait'); var x = document.getElementById('waitActions'); if (!x){ x = document.createElement('div'); x.id = 'waitActions'; x.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'; x.innerHTML = '<button type="button" class="zp-btn ghost sm" id="checkNowBtn">🔄 Angalia hali sasa</button><a class="zp-btn ghost sm" href="myorders.html">📦 My Orders</a>'; pStatus.parentNode.insertBefore(x, pStatus.nextSibling); document.getElementById('checkNowBtn').addEventListener('click', check); } }
+      function clearWait(){ var x = document.getElementById('waitActions'); if (x) x.remove(); }
+      function stop(){ finished = true; clearTimeout(poll); clearWait(); localStorage.removeItem('gamehubPendingPay'); }
+      function check(){
+        if (finished) return;
+        fetch('/api/clickpesa-check/' + txRef, { headers: { 'Authorization': token } })
+          .then(function(r){ return r.json(); })
+          .then(function(v){
+            if (finished) return;
+            if (v.success && v.status === 'successful') { stop(); clearOrder(); location.href = 'success.html'; }
+            else if (v.status === 'amount_mismatch') { stop(); showStatus(pStatus, 'Kiasi kilicholipwa hakikamilika sahihi. Wasiliana nasi WhatsApp na tx ref: ' + txRef, 'err'); resetPay(); }
+            else if (v.status === 'failed') { stop(); showStatus(pStatus, 'Malipo hayakufanikiwa (umekataa au muda umeisha). Hakuna pesa iliyokatwa. Jaribu tena.', 'err'); resetPay(); }
+            else paint();
+          }).catch(function(){});
+      }
+      function loop(){
+        if (finished) return;
+        var sec = (Date.now() - startedAt) / 1000;
+        if (sec > 600) { stop(); showStatus(pStatus, 'Bado hatujapata uthibitisho. Kama pesa imekatwa, USILIPE TENA — angalia My Orders baada ya dakika chache, au tuma ujumbe WhatsApp na tx ref: ' + txRef, 'err'); document.querySelector('#payBtn span').textContent = '🔒 Pay Now'; setTimeout(function(){ payBtn.disabled = false; }, 120000); return; }
+        check(); poll = setTimeout(loop, sec < 60 ? 3000 : 6000);
+      }
+      paint(); poll = setTimeout(loop, 2500);
+    })
+    .catch(function(){ showStatus(pStatus, 'Hitilafu ya mtandao. Jaribu tena.', 'err'); payBtn.disabled = false; document.querySelector('#payBtn span').textContent = '🔒 Pay Now'; });
+  });
+
+  /* ============ MANUAL PAYMENT ============ */
+  var mStatus = document.getElementById('manualStatus');
+  var manualNums = [];
+  function renderManualNumbers(list){
+    manualNums = (list || []).filter(function(m){ return m && m.network && m.number; });
+    var box = document.getElementById('payNums'), sel = document.getElementById('manualNet'), form = document.getElementById('manualForm'), btn = document.getElementById('manualPayBtn');
+    if (!manualNums.length){
+      box.innerHTML = '<p style="margin:0 0 12px;padding:12px;border-radius:10px;background:rgba(239,68,68,.1);color:#fca5a5;font-size:13px">Muuzaji bado hajaweka namba za malipo ya manual. Tafadhali tumia <b>Pay Now</b> (malipo ya moja kwa moja) au tuwasiliane kwa WhatsApp.</p>';
+      form.hidden = true; btn.hidden = true; return;
+    }
+    form.hidden = false; btn.hidden = false;
+    box.innerHTML = manualNums.map(function(m, i){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;background:rgba(0,0,0,.3);margin-bottom:8px"><div style="flex:1"><div style="font-size:12px;color:var(--muted)">' + ZP.esc(m.network) + (m.name ? ' • ' + ZP.esc(m.name) : '') + '</div><strong style="font-size:17px">' + ZP.esc(m.number) + '</strong></div><button class="zp-btn ghost sm" type="button" data-copy="' + i + '">📋 Nakili</button></div>';
+    }).join('');
+    sel.innerHTML = manualNums.map(function(m){ return '<option>' + ZP.esc(m.network) + '</option>'; }).join('');
+    document.getElementById('manualPaid').value = String(finalTotal());
+  }
+  document.getElementById('payNums').addEventListener('click', function(e){
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    var n = String((manualNums[+b.dataset.copy] || {}).number || '').replace(/\s/g, '');
+    if (navigator.clipboard) navigator.clipboard.writeText(n).then(function(){ b.textContent = '✓ Imenakiliwa'; setTimeout(function(){ b.textContent = '📋 Nakili'; }, 1500); });
+  });
+  fetch('/api/site-content').then(function(r){ return r.json(); }).then(function(d){ renderManualNumbers(((d.site || {}).payment || {}).manual); }).catch(function(){ renderManualNumbers([]); });
+
+  document.getElementById('manualPayBtn').addEventListener('click', function(){
+    if (!token) { showStatus(mStatus, 'Ingia kwanza kutuma ripoti ya malipo.', 'err'); setTimeout(function(){ location.href='login.html?return=checkout.html'; }, 1200); return; }
+    var name = document.getElementById('manualName').value.trim();
+    var phone = document.getElementById('manualPhone').value.trim();
+    var txRef = document.getElementById('manualTxRef').value.trim();
+    var paid = document.getElementById('manualPaid').value.replace(/[^\d]/g, '');
+    var total = finalTotal();
+    if (!name || !phone || !txRef || !paid) { showStatus(mStatus, 'Jaza taarifa zote.', 'err'); return; }
+    if (!/^[A-Za-z0-9._-]{5,40}$/.test(txRef)) { showStatus(mStatus, 'Tx Ref si sahihi. Ichukue kwenye SMS ya malipo (herufi/namba 5–40, bila nafasi).', 'err'); return; }
+    if (+paid < total) { showStatus(mStatus, 'Kiasi ulicholipa kiwe angalau ' + money(total) + '.', 'err'); return; }
+    if (!document.getElementById('manualOk').checked) { showStatus(mStatus, 'Tafadhali thibitisha kwa kubonyeza kisanduku cha uthibitisho.', 'err'); return; }
+
+    showStatus(mStatus, '');
+    var btn = this; btn.disabled = true; btn.querySelector('span').textContent = '⏳ Inatuma...';
+    fetch('/api/manual-pay', {
+      method: 'POST',
+      headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: items, txRef: txRef, phone: phone, paidAmount: paid, payNetwork: document.getElementById('manualNet').value, coupon: couponCode, shipping: wantsShipping })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.success) {
+        localStorage.setItem('gamehubLastOrder', JSON.stringify({ tx_ref: d.tx_ref, items: items, total: total, date: new Date().toISOString() }));
+        clearOrder(); showStatus(mStatus, d.message || 'Ripoti imepokelewa.', 'ok');
+        setTimeout(function(){ location.href = 'success.html'; }, 1800);
+      } else {
+        showStatus(mStatus, d.error || 'Hitilafu', 'err');
+        btn.disabled = false; btn.querySelector('span').textContent = '📤 Tuma Ripoti ya Malipo';
+      }
+    })
+    .catch(function(){ showStatus(mStatus, 'Hitilafu ya mtandao. Jaribu tena.', 'err'); btn.disabled = false; btn.querySelector('span').textContent = '📤 Tuma Ripoti ya Malipo'; });
+  });
+
+  /* ============ HELPERS ============ */
+  function showStatus(el, msg, cls) {
+    el.textContent = msg || '';
+    el.className = 'ck2-msg' + (msg ? ' on ' : '') + (cls || '');
+  }
+  function clearOrder() {
+    if (isQuickBuy) localStorage.removeItem('gamehubQuickBuy');
+    else localStorage.removeItem('gamehubCart');
   }
 
-  document.getElementById('ckRetry').addEventListener('click', function () {
-    location.reload();
-  });
+  /* ============ ONYO: MALIPO YANAYOSUBIRI (kuzuia kulipa mara mbili) ============ */
+  (function(){
+    var pend = null; try { pend = JSON.parse(localStorage.getItem('gamehubPendingPay') || 'null'); } catch(e) {}
+    if (!pend || Date.now() - pend.t > 600000) { localStorage.removeItem('gamehubPendingPay'); return; }
+    showStatus(pStatus, '⏳ Una malipo yanayosubiri uthibitisho (ref ' + pend.tx_ref + '). Kama tayari umelipa, USILIPE TENA — angalia My Orders.', 'wait');
+    var x = document.createElement('div'); x.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+    x.innerHTML = '<a class="zp-btn ghost sm" href="success.html">🔄 Angalia hali ya malipo</a><a class="zp-btn ghost sm" href="myorders.html">📦 My Orders</a>';
+    pStatus.parentNode.insertBefore(x, pStatus.nextSibling);
+    payBtn.addEventListener('click', function(e){ if (!confirm('Una malipo yanayosubiri uthibitisho. Una uhakika unataka kulipa tena?')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  })();
 
-  // Pre-fill from logged-in user
-  try {
-    var user = JSON.parse(localStorage.getItem('gamehubUser') || 'null');
-    if (user) {
-      if (user.name) document.getElementById('ckName').value = user.name;
-      if (user.email) document.getElementById('ckEmail').value = user.email;
-      if (user.phone) document.getElementById('ckPhone').value = user.phone;
-    }
-  } catch (e) {}
-
-  renderSummary();
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
 </body>
-</html>
+                </html>

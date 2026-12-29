@@ -177,5 +177,6 @@
   fetch('/api/movies').then(function(r){return r.json();}).then(function(d){all=(d&&d.movies)||[];renderFeature();render();var id=params.get('id');if(id)open(id,null);}).catch(function(){document.getElementById('grid').innerHTML='<div class="zp-empty"><h3>Imeshindikana kupakia movies</h3><p>Angalia mtandao kisha jaribu tena.</p><button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button></div>';});
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>
