@@ -1,4 +1,20 @@
 require('dotenv').config();
+// 🌐 Mtandao: IPv4 kwanza, jaribu tena (ISIPOKUWA kuanzisha malipo), na onyesha chanzo halisi cha "fetch failed"
+require('dns').setDefaultResultOrder('ipv4first');
+const _fetch = global.fetch;
+global.fetch = async (url, opts) => {
+  const u = String(url);
+  if (!/clickpesa\.com|paypal\.com/.test(u)) return _fetch(url, opts);
+  const tries = /initiate|capture/.test(u) ? 1 : 3;
+  for (let i = 1; ; i++) {
+    try { return await _fetch(url, { signal: AbortSignal.timeout(20000), ...opts }); }
+    catch (e) {
+      const why = e.cause?.code || e.cause?.message || e.name;
+      console.error('MTANDAO', new URL(u).host, new URL(u).pathname, why);
+      if (i >= tries) throw new Error('imeshindwa kuunganisha ' + new URL(u).host + ' (' + why + ')');
+    }
+  }
+};
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
