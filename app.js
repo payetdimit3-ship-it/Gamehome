@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const checkoutBtn = document.getElementById('payBtn');
-  if (checkoutBtn && !document.getElementById('ckPayBtn') && !paymentForm) {
+  if (checkoutBtn && !/checkout(\.html)?$/.test(location.pathname) && !document.getElementById('ckPayBtn') && !paymentForm) {
     if (!checkoutBtn.closest('a[href="checkout.html"]')) {
       checkoutBtn.addEventListener('click', processClickPesaCheckout);
     }

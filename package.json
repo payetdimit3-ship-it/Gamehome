@@ -11,7 +11,8 @@
     "express": "^4.19.2",
     "dotenv": "^16.4.5",
     "@supabase/supabase-js": "^2.45.0",
-    "multer": "^2.0.2"
+    "multer": "^2.0.2",
+    "mailparser": "^3.7.1"
   },
   "engines": {
     "node": ">=18"
