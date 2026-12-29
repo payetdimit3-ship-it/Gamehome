@@ -200,15 +200,15 @@
         <input type="text" id="pName" placeholder="Jina la bidhaa (mfano: FIFA 26)">
         <input type="number" id="pPrice" placeholder="Bei kwa TZS (mfano: 45000)">
         <div class="up-box" id="storageBox" style="border-style:solid">
-          <strong>📦 Chagua mahali pa kupakia files (Supabase au hifadhi kubwa: Tigris/R2)</strong>
-          <small style="color:#8f8faa;display:block">Chaguo lako linakumbukwa na linatumika kwa picha, video na files za game zote unazopakia hapa admin.</small>
+          <strong>📦 Chagua mahali pa kupakia files: <b>Supabase</b> au <b>Tigris</b></strong>
+          <small style="color:#8f8faa;display:block">Chagua <b>Supabase</b> (files ndogo, links za umma) au <b>Tigris</b> (files kubwa hadi GB, S3-compatible). Chaguo linakumbukwa.</small>
           <div class="prov-grid" id="provCards" role="radiogroup" aria-label="Hifadhi">
             <label class="prov-card" data-prov="supabase"><input type="radio" name="uploadProvider" value="supabase">
               <b>🟢 Supabase <span class="prov-badge" id="provBadge_supabase">…</span></b><small id="provNote_supabase">Inapakia hali…</small>
               <button type="button" class="btn-secondary" data-test="supabase">🔍 Chunguza Supabase</button></label>
             <label class="prov-card" data-prov="r2"><input type="radio" name="uploadProvider" value="r2">
-              <b>☁️ <span id="provName_r2">Hifadhi kubwa (Tigris/R2)</span> <span class="prov-badge" id="provBadge_r2">…</span></b><small id="provNote_r2">Inapakia hali…</small>
-              <button type="button" class="btn-secondary" data-test="r2" id="provTestBtn_r2">🔍 Chunguza hifadhi kubwa</button></label>
+              <b>☁️ <span id="provName_r2">Tigris (S3)</span> <span class="prov-badge" id="provBadge_r2">…</span></b><small id="provNote_r2">Inapakia hali…</small>
+              <button type="button" class="btn-secondary" data-test="r2" id="provTestBtn_r2">🔍 Chunguza Tigris</button></label>
           </div>
           <div id="provChosen" class="up-status" aria-live="polite"></div>
           <div id="storageTestOut" style="margin-top:8px;display:grid;gap:6px" aria-live="polite"></div>
@@ -763,7 +763,7 @@
     <!-- ═════════ 📁 FAILI (SUPABASE STORAGE) ═════════ -->
     <div class="tab-content" id="tab-storage" style="display:none;">
       <h2>📁 Faili — Upload kwenda Supabase</h2>
-      <p style="color:#8f8faa">Pakia games (zip/apk/iso), picha, video au faili yoyote. Faili zinaenda <b>moja kwa moja Supabase</b> (si kupitia server), kisha unapata link ya kuweka kwenye bidhaa, habari au tangazo.</p>
+      <p style="color:#8f8faa">Pakia games (zip/apk/iso), picha, video au faili yoyote. Chagua hifadhi juu ya fomu ya bidhaa: <b>Supabase</b> au <b>Tigris</b>, kisha unapata link ya kuweka kwenye bidhaa, habari au tangazo.</p>
       <div id="stStatus" class="admin-form" style="margin-bottom:12px"></div>
       <div class="admin-form" style="margin-bottom:14px">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><label>Folda <select id="stFolder" style="width:auto"></select></label><button class="btn-primary" id="stPick" type="button">📤 Chagua faili</button><input type="file" id="stFile" multiple style="display:none"></div>

@@ -4,145 +4,177 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Movies — LIFEISGAMETZ</title>
+  <meta name="description" content="Video library ya LIFEISGAMETZ — movies, trailers na video zilizopakiwa.">
   <link rel="stylesheet" href="zoneplay-full.css">
+  <style>
+    .mv-wrap { max-width: 1200px; margin: 0 auto; }
+    #feature:not([hidden]) { display: block; margin-bottom: 24px; }
+    .mv-feature {
+      position: relative; display: grid; grid-template-columns: 280px 1fr; gap: 0;
+      min-height: 220px; border-radius: 20px; overflow: hidden;
+      border: 1px solid rgba(0,240,255,.15); box-shadow: 0 12px 48px rgba(0,0,0,.45);
+      background: linear-gradient(135deg, #0e0a1f 0%, #12152a 50%, #0a1628 100%);
+    }
+    @media (max-width: 700px) { .mv-feature { grid-template-columns: 1fr; } }
+    .mv-feature-art {
+      position: relative; min-height: 200px;
+      background: var(--art, linear-gradient(140deg,#7c3aed,#0e7490));
+      display: grid; place-items: center;
+    }
+    .mv-feature-art img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .mv-feature-art .mv-big { font-size: 64px; opacity: .5; position: relative; z-index: 1; }
+    .mv-feature-body { padding: 24px 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .mv-feature-body h2 {
+      margin: 0; font-size: 26px;
+      background: linear-gradient(90deg,#fff,#00f0ff);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .mv-feature-body p {
+      margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .zp-slide-tag {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      background: linear-gradient(135deg,#ff2d95,#7c3aff); color: #fff;
+      font-size: 10px; font-weight: 800; letter-spacing: .08em; width: fit-content;
+    }
+    .zp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .zp-toolbar .zp-search { flex: 1; min-width: 180px; max-width: 320px; position: relative; }
+    .zp-toolbar .zp-search input {
+      width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--line2);
+      background: rgba(13,15,28,.9); color: var(--text); padding: 0 14px 0 38px; font-size: 14px;
+    }
+    .zp-toolbar .zp-search span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .6; width: 16px; height: 16px; }
+    .zp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .zp-chip {
+      padding: 7px 12px; border-radius: 99px; border: 1px solid rgba(42,51,88,.9);
+      background: rgba(13,15,28,.85); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .zp-chip:hover { border-color: rgba(0,240,255,.4); color: #fff; }
+    .zp-chip.active {
+      background: linear-gradient(135deg, rgba(139,92,255,.3), rgba(0,240,255,.12));
+      border-color: rgba(0,240,255,.45); color: #fff;
+    }
+    .zp-chip i { font-style: normal; opacity: .65; margin-left: 4px; font-size: 11px; }
+    .zp-count { font-size: 13px; color: var(--dim); margin: 0 0 14px; }
+    #sortSel {
+      height: 40px; border-radius: 12px; border: 1px solid var(--line2);
+      background: rgba(13,15,28,.9); color: var(--text); padding: 0 12px; font-size: 13px;
+    }
+    .mv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+    @media (min-width: 900px) { .mv-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+    .mv-card {
+      display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: transparent;
+      cursor: pointer; text-align: left; color: inherit; font: inherit; border-radius: 14px; transition: transform .2s;
+    }
+    .mv-card:hover { transform: translateY(-4px); }
+    .mv-card:hover .mv-poster { border-color: rgba(0,240,255,.45); box-shadow: 0 12px 36px rgba(139,92,255,.25); }
+    .mv-poster {
+      position: relative; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden;
+      background: var(--art, linear-gradient(145deg,#1a1040,#0a1a2e));
+      border: 1px solid rgba(42,51,88,.85); display: grid; place-items: center;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .mv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mv-emoji { font-size: 42px; opacity: .45; position: relative; z-index: 1; }
+    .mv-tag {
+      position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 8px; border-radius: 6px;
+      background: rgba(5,5,10,.75); backdrop-filter: blur(6px); font-size: 10px; font-weight: 700; color: var(--cyan);
+    }
+    .mv-play {
+      position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.35);
+      opacity: 0; transition: opacity .2s; z-index: 2; color: #fff;
+    }
+    .mv-play svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }
+    .mv-card:hover .mv-play { opacity: 1; }
+    .mv-card h3 {
+      margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .mv-card small { font-size: 12px; color: var(--dim); }
+    .mv-modal {
+      position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.82); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .mv-modal.on { opacity: 1; pointer-events: auto; }
+    .mv-box {
+      width: min(920px, 100%); background: linear-gradient(160deg, #12152a, #0a0b14);
+      border: 1px solid rgba(42,51,88,.9); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.6);
+    }
+    .mv-stage { position: relative; aspect-ratio: 16/9; background: #000; }
+    .mv-stage iframe, .mv-stage video { width: 100%; height: 100%; border: 0; display: block; }
+    .mv-close {
+      position: absolute; top: 10px; right: 10px; z-index: 5; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.6); color: #fff; cursor: pointer; display: grid; place-items: center;
+    }
+    .mv-close:hover { background: rgba(255,59,92,.4); }
+    .mv-info { padding: 18px 20px; }
+    .mv-info h2 { margin: 8px 0 6px; font-size: 20px; color: #fff; }
+    .mv-info p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.55; }
+    .cr-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ls-pill {
+      padding: 3px 10px; border-radius: 99px; background: rgba(139,92,255,.2);
+      border: 1px solid rgba(139,92,255,.35); font-size: 11px; font-weight: 700; color: var(--glow);
+    }
+    .cr-none { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
+    body.mv-open { overflow: hidden; }
+  </style>
 </head>
 <body>
 <div class="main">
-
-  <header class="zp-page-head">
-    <div class="zp-ph-ic" data-ic="film"></div>
-    <div><h1>Movies</h1><p>Video library ya LIFEISGAMETZ — chagua movie na uangalie hapa hapa.</p></div>
-  </header>
-
-  <section id="feature" hidden></section>
-
-  <div class="zp-toolbar">
-    <label class="zp-search"><span data-ic="search"></span><input type="search" id="q" placeholder="Tafuta movie..." autocomplete="off" aria-label="Tafuta movie"></label>
-    <div class="zp-chips" id="genres" role="group" aria-label="Aina ya movie"></div>
-    <select id="sortSel" aria-label="Panga" style="height:36px;padding:0 12px;margin-left:auto">
-      <option value="new">Mpya kwanza</option>
-      <option value="az">A – Z</option>
-      <option value="year">Mwaka</option>
-    </select>
+  <div class="mv-wrap">
+    <header class="zp-page-head">
+      <div class="zp-ph-ic" data-ic="film"></div>
+      <div><h1 data-i18n="movies.title">Movies</h1><p data-i18n="movies.subtitle">Video library — chagua movie na uangalie hapa hapa.</p></div>
+    </header>
+    <section id="feature" hidden></section>
+    <div class="zp-toolbar">
+      <label class="zp-search"><span data-ic="search"></span><input type="search" id="q" placeholder="Tafuta movie..." data-i18n-placeholder="movies.search" autocomplete="off" aria-label="Tafuta movie"></label>
+      <div class="zp-chips" id="genres" role="group" aria-label="Aina ya movie"></div>
+      <select id="sortSel" aria-label="Panga">
+        <option value="new" data-i18n="movies.sort.new">Mpya kwanza</option>
+        <option value="az" data-i18n="movies.sort.az">A – Z</option>
+        <option value="year" data-i18n="movies.sort.year">Mwaka</option>
+      </select>
+    </div>
+    <p class="zp-count" id="count" aria-live="polite"></p>
+    <section class="mv-grid" id="grid"><div class="zp-empty"><p>Inapakia movies...</p></div></section>
   </div>
-  <p class="zp-count" id="count" aria-live="polite"></p>
-  <section class="mv-grid" id="grid"><div class="zp-empty"><p>Inapakia movies...</p></div></section>
 </div>
-
 <div class="mv-modal" id="modal" role="dialog" aria-modal="true" aria-label="Movie player" hidden>
   <div class="mv-box">
     <div class="mv-stage" id="stage"><button class="mv-close" id="closeBtn" type="button" aria-label="Funga"></button></div>
     <div class="mv-info" id="mInfo"></div>
   </div>
 </div>
-
 <script src="zoneplay-shell.js"></script>
 <script src="zp-catalog.js"></script>
 <script src="app.js"></script>
 <script src="chat.js"></script>
 <script>
 (function(){
-  var esc=ZP.esc;
-  document.querySelectorAll('[data-ic]').forEach(function(el){ el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic)); });
-  document.getElementById('closeBtn').innerHTML=ZP.icon('x');
-
-  var all=[], genre='', q='', sort='new', opener=null;
+  var esc=(window.ZP&&ZP.esc)?ZP.esc:function(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var icon=(window.ZP&&ZP.icon)?ZP.icon:function(){return '';};
+  var art=(window.ZP&&ZP.art)?ZP.art:function(){return 'linear-gradient(145deg,#1a1040,#0a1a2e)';};
+  document.querySelectorAll('[data-ic]').forEach(function(el){if(!el.innerHTML.trim())el.insertAdjacentHTML('afterbegin',icon(el.dataset.ic));});
+  document.getElementById('closeBtn').innerHTML=icon('close')||'✕';
+  var all=[],genre='',q='',sort='new',opener=null;
   var params=new URLSearchParams(location.search);
-
-  function safeUrl(u){ u=String(u||'').trim(); return /^(https?:\/\/|\/)/i.test(u) ? u : ''; }
-  function idNum(m){ var n=parseInt(String(m.id||'').replace(/\D/g,''),10); return isNaN(n)?0:n; }
-  function ytId(u){
-    try{ var x=new URL(u), id='';
-      if (x.hostname.indexOf('youtu.be')>-1) id=x.pathname.slice(1);
-      else if (x.searchParams.get('v')) id=x.searchParams.get('v');
-      else { var z=x.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/); if(z) id=z[1]; }
-      return /youtube\.com|youtu\.be/.test(x.hostname) ? id : '';
-    }catch(e){ return ''; }
-  }
-  function poster(m,big){
-    var p=safeUrl(m.poster);
-    return '<span class="'+(big?'mv-big':'mv-emoji')+'" aria-hidden="true">🎬</span>'+(p?'<img src="'+esc(p)+'" alt="" loading="lazy" onerror="this.remove()">':'');
-  }
-
-  function renderFeature(){
-    var box=document.getElementById('feature'), m=all.slice().sort(function(a,b){ return idNum(b)-idNum(a); })[0];
-    if (!m){ box.hidden=true; return; }
-    box.hidden=false;
-    box.innerHTML='<div class="mv-feature" style="--art:'+ZP.art(m.title)+'">'+poster(m,true)+
-      '<div class="mv-feature-body"><span class="zp-slide-tag">MPYA</span><h2>'+esc(m.title)+'</h2>'+(m.description?'<p>'+esc(m.description)+'</p>':'')+
-      '<button class="zp-btn" type="button" data-play="'+esc(m.id)+'">'+ZP.icon('play')+'Tazama Sasa</button></div></div>';
-  }
-
-  function renderGenres(){
-    var gs=[]; all.forEach(function(m){ var g=(m.genre||'Movie').trim(); if(gs.indexOf(g)<0) gs.push(g); });
-    var el=document.getElementById('genres'); el.hidden=gs.length<2;
-    if (genre && gs.indexOf(genre)<0) genre='';
-    el.innerHTML='<button type="button" class="zp-chip'+(genre?'':' active')+'" data-g="">Zote <i>'+all.length+'</i></button>'+gs.map(function(g){
-      var n=all.filter(function(m){ return (m.genre||'Movie').trim()===g; }).length;
-      return '<button type="button" class="zp-chip'+(g===genre?' active':'')+'" data-g="'+esc(g)+'">'+esc(g)+' <i>'+n+'</i></button>';
-    }).join('');
-  }
-
-  function render(){
-    renderGenres();
-    var term=q.trim().toLowerCase();
-    var list=all.filter(function(m){ return (!genre||(m.genre||'Movie').trim()===genre) && (!term||(m.title+' '+(m.genre||'')+' '+(m.description||'')).toLowerCase().indexOf(term)>-1); });
-    if (sort==='az') list.sort(function(a,b){ return String(a.title).localeCompare(String(b.title)); });
-    else if (sort==='year') list.sort(function(a,b){ return (parseInt(b.year,10)||0)-(parseInt(a.year,10)||0); });
-    else list.sort(function(a,b){ return idNum(b)-idNum(a); });
-    document.getElementById('count').textContent=all.length?list.length+' movies':'';
-    document.getElementById('grid').innerHTML=list.length?list.map(function(m){
-      return '<button type="button" class="mv-card" data-play="'+esc(m.id)+'" aria-label="Cheza '+esc(m.title)+'"><span class="mv-poster" style="--art:'+ZP.art(m.title)+'">'+poster(m,false)+
-        '<span class="mv-tag">'+esc(m.genre||'Movie')+'</span><span class="mv-play">'+ZP.icon('play')+'</span></span>'+
-        '<span><h3>'+esc(m.title)+'</h3><small>'+esc(m.year||'')+'</small></span></button>';
-    }).join(''):'<div class="zp-empty"><h3>'+(all.length?'Hakuna movie iliyopatikana':'Hakuna movie bado')+'</h3><p>'+(all.length?'Jaribu neno lingine au ondoa kichujio.':'Admin akipakia movie zitaonekana hapa.')+'</p></div>';
-  }
-
-  /* ---------- Player modal ---------- */
-  var modal=document.getElementById('modal'), stage=document.getElementById('stage');
-  function open(id,from){
-    var m=all.filter(function(x){ return String(x.id)===String(id); })[0]; if(!m) return;
-    opener=from||null;
-    var url=safeUrl(m.videoUrl), yt=ytId(url), media, needsClick=false;
-    if (!url) media='<div class="cr-none">'+ZP.icon('film')+'<h3>Video haipatikani</h3><p>Movie hii bado haina video.</p></div>';
-    else if (ZP.dataSaver()){ needsClick=true; media='<button type="button" class="zp-ds-play" id="mvPlayBtn" style="position:relative;width:100%;height:100%">'+ZP.icon('play')+'<span>Data Saver iko wazi — bonyeza kucheza</span></button>'; }
-    else if (yt) media='<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(yt)+'?autoplay=1&rel=0&playsinline=1" title="'+esc(m.title)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
-    else media='<video controls playsinline autoplay src="'+esc(url)+'"></video>';
-    stage.querySelectorAll('iframe,video,.cr-none,.zp-ds-play').forEach(function(n){ n.remove(); });
-    stage.insertAdjacentHTML('afterbegin',media);
-    if (needsClick){
-      document.getElementById('mvPlayBtn').addEventListener('click',function(){
-        var real=yt?'<iframe src="https://www.youtube.com/embed/'+encodeURIComponent(yt)+'?autoplay=1&rel=0&playsinline=1" title="'+esc(m.title)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>':'<video controls playsinline autoplay src="'+esc(url)+'"></video>';
-        stage.querySelectorAll('.zp-ds-play').forEach(function(n){ n.remove(); });
-        stage.insertAdjacentHTML('afterbegin',real);
-      });
-    }
-    document.getElementById('mInfo').innerHTML='<div class="cr-meta"><span class="ls-pill">'+esc((m.genre||'Movie').toUpperCase())+'</span>'+(m.year?'<span class="ls-pill">'+esc(m.year)+'</span>':'')+'</div><h2>'+esc(m.title)+'</h2>'+(m.description?'<p>'+esc(m.description)+'</p>':'');
-    modal.hidden=false; modal.classList.add('on'); document.body.style.overflow='hidden'; document.body.classList.add('mv-open');
-    var u=new URL(location.href); u.searchParams.set('id',m.id); history.replaceState(null,'',u.pathname+u.search);
-    document.getElementById('closeBtn').focus();
-  }
-  function close(){
-    stage.querySelectorAll('iframe,video,.cr-none').forEach(function(n){ n.remove(); });   // stops playback
-    modal.classList.remove('on'); modal.hidden=true; document.body.style.overflow=''; document.body.classList.remove('mv-open');
-    var u=new URL(location.href); u.searchParams.delete('id'); history.replaceState(null,'',u.pathname+u.search);
-    if (opener && opener.focus) opener.focus();
-  }
-  document.addEventListener('click',function(e){
-    var p=e.target.closest('[data-play]'); if(p){ open(p.dataset.play,p); return; }
-    if (e.target===modal || e.target.closest('#closeBtn')) { close(); return; }
-    var g=e.target.closest('#genres [data-g]'); if(g){ genre=g.dataset.g; render(); }
-  });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && modal.classList.contains('on')) close(); });
-  document.getElementById('q').addEventListener('input',function(e){ q=e.target.value; render(); });
-  document.getElementById('sortSel').addEventListener('change',function(e){ sort=e.target.value; render(); });
-
-  fetch('/api/movies').then(function(r){ return r.json(); }).then(function(d){
-    all=(d&&d.movies)||[]; renderFeature(); render();
-    var id=params.get('id'); if(id) open(id,null);
-  }).catch(function(){
-    document.getElementById('grid').innerHTML='<div class="zp-empty"><h3>Imeshindikana kupakia movies</h3><p>Angalia mtandao kisha jaribu tena.</p><button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button></div>';
-  });
+  function safeUrl(u){u=String(u||'').trim();return /^(https?:\/\/|\/)/i.test(u)?u:'';}
+  function idNum(m){var n=parseInt(String(m.id||'').replace(/\D/g,''),10);return isNaN(n)?0:n;}
+  function ytId(u){try{var x=new URL(u),id='';if(x.hostname.indexOf('youtu.be')>-1)id=x.pathname.slice(1);else if(x.searchParams.get('v'))id=x.searchParams.get('v');else{var z=x.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/);if(z)id=z[1];}return /youtube\.com|youtu\.be/.test(x.hostname)?id:'';}catch(e){return '';}}
+  function poster(m,big){var p=safeUrl(m.poster);return '<span class="'+(big?'mv-big':'mv-emoji')+'" aria-hidden="true">🎬</span>'+(p?'<img src="'+esc(p)+'" alt="" loading="lazy" onerror="this.remove()">':'');}
+  function renderFeature(){var box=document.getElementById('feature'),m=all.slice().sort(function(a,b){return idNum(b)-idNum(a);})[0];if(!m){box.hidden=true;return;}box.hidden=false;box.innerHTML='<div class="mv-feature"><div class="mv-feature-art" style="--art:'+art(m.title)+'">'+poster(m,true)+'</div><div class="mv-feature-body"><span class="zp-slide-tag">MPYA</span><h2>'+esc(m.title)+'</h2>'+(m.description?'<p>'+esc(m.description)+'</p>':'')+'<button class="zp-btn" type="button" data-play="'+esc(m.id)+'">'+icon('play')+' Tazama Sasa</button></div></div>';}
+  function renderGenres(){var gs=[];all.forEach(function(m){var g=(m.genre||'Movie').trim();if(gs.indexOf(g)<0)gs.push(g);});var el=document.getElementById('genres');el.hidden=gs.length<2;if(genre&&gs.indexOf(genre)<0)genre='';el.innerHTML='<button type="button" class="zp-chip'+(genre?'':' active')+'" data-g="">Zote <i>'+all.length+'</i></button>'+gs.map(function(g){var n=all.filter(function(m){return (m.genre||'Movie').trim()===g;}).length;return '<button type="button" class="zp-chip'+(g===genre?' active':'')+'" data-g="'+esc(g)+'">'+esc(g)+' <i>'+n+'</i></button>';}).join('');}
+  function render(){renderGenres();var term=q.trim().toLowerCase();var list=all.filter(function(m){return(!genre||(m.genre||'Movie').trim()===genre)&&(!term||(m.title+' '+(m.genre||'')+' '+(m.description||'')).toLowerCase().indexOf(term)>-1);});if(sort==='az')list.sort(function(a,b){return String(a.title).localeCompare(String(b.title));});else if(sort==='year')list.sort(function(a,b){return(parseInt(b.year,10)||0)-(parseInt(a.year,10)||0);});else list.sort(function(a,b){return idNum(b)-idNum(a);});document.getElementById('count').textContent=all.length?(list.length+' movie'+(list.length!==1?'s':'')):'';document.getElementById('grid').innerHTML=list.length?list.map(function(m){return '<button type="button" class="mv-card" data-play="'+esc(m.id)+'" aria-label="Cheza '+esc(m.title)+'"><span class="mv-poster" style="--art:'+art(m.title)+'">'+poster(m,false)+'<span class="mv-tag">'+esc(m.genre||'Movie')+'</span><span class="mv-play">'+icon('play')+'</span></span><span><h3>'+esc(m.title)+'</h3><small>'+esc(m.year||'')+'</small></span></button>';}).join(''):'<div class="zp-empty"><h3>'+(all.length?'Hakuna movie iliyopatikana':'Hakuna movie bado')+'</h3><p>'+(all.length?'Jaribu neno lingine au ondoa kichujio.':'Admin akipakia movie zitaonekana hapa.')+'</p></div>';}
+  var modal=document.getElementById('modal'),stage=document.getElementById('stage');
+  function open(id,from){var m=all.filter(function(x){return String(x.id)===String(id);})[0];if(!m)return;opener=from||null;var url=safeUrl(m.videoUrl),yt=ytId(url),media,needsClick=false;if(!url)media='<div class="cr-none">'+icon('film')+'<h3>Video haipatikani</h3><p>Movie hii bado haina video.</p></div>';else if(window.ZP&&ZP.dataSaver&&ZP.dataSaver()){needsClick=true;media='<button type="button" class="zp-btn" id="mvPlayBtn" style="position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content">'+icon('play')+' Data Saver — bonyeza kucheza</button>';}else if(yt)media='<iframe src="https://www.youtube.com/embed/'+esc(yt)+'?autoplay=1&rel=0&playsinline=1" title="'+esc(m.title)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';else media='<video controls playsinline autoplay src="'+esc(url)+'"></video>';stage.querySelectorAll('iframe,video,.cr-none,#mvPlayBtn').forEach(function(n){n.remove();});stage.insertAdjacentHTML('afterbegin',media);if(needsClick){document.getElementById('mvPlayBtn').addEventListener('click',function(){var real=yt?'<iframe src="https://www.youtube.com/embed/'+esc(yt)+'?autoplay=1&rel=0&playsinline=1" title="'+esc(m.title)+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>':'<video controls playsinline autoplay src="'+esc(url)+'"></video>';stage.querySelectorAll('#mvPlayBtn').forEach(function(n){n.remove();});stage.insertAdjacentHTML('afterbegin',real);});}document.getElementById('mInfo').innerHTML='<div class="cr-meta"><span class="ls-pill">'+esc((m.genre||'Movie').toUpperCase())+'</span>'+(m.year?'<span class="ls-pill">'+esc(m.year)+'</span>':'')+'</div><h2>'+esc(m.title)+'</h2>'+(m.description?'<p>'+esc(m.description)+'</p>':'');modal.hidden=false;modal.classList.add('on');document.body.classList.add('mv-open');var u=new URL(location.href);u.searchParams.set('id',m.id);history.replaceState(null,'',u.pathname+u.search);document.getElementById('closeBtn').focus();}
+  function close(){stage.querySelectorAll('iframe,video,.cr-none,#mvPlayBtn').forEach(function(n){n.remove();});modal.classList.remove('on');modal.hidden=true;document.body.classList.remove('mv-open');var u=new URL(location.href);u.searchParams.delete('id');history.replaceState(null,'',u.pathname+u.search);if(opener&&opener.focus)opener.focus();}
+  document.addEventListener('click',function(e){var p=e.target.closest('[data-play]');if(p){open(p.dataset.play,p);return;}if(e.target===modal||e.target.closest('#closeBtn')){close();return;}var g=e.target.closest('#genres [data-g]');if(g){genre=g.dataset.g;render();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('on'))close();});
+  document.getElementById('q').addEventListener('input',function(e){q=e.target.value;render();});
+  document.getElementById('sortSel').addEventListener('change',function(e){sort=e.target.value;render();});
+  fetch('/api/movies').then(function(r){return r.json();}).then(function(d){all=(d&&d.movies)||[];renderFeature();render();var id=params.get('id');if(id)open(id,null);}).catch(function(){document.getElementById('grid').innerHTML='<div class="zp-empty"><h3>Imeshindikana kupakia movies</h3><p>Angalia mtandao kisha jaribu tena.</p><button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button></div>';});
 })();
 </script>
 </body>

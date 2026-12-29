@@ -4,103 +4,458 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Live Scores — LIFEISGAMETZ</title>
+  <meta name="description" content="Matokeo ya mechi za mpira wa miguu kwa wakati halisi — Premier League, La Liga, Serie A, Champions League na zaidi.">
   <link rel="stylesheet" href="zoneplay-full.css">
+  <style>
+    .ls-wrap { max-width: 1100px; margin: 0 auto; }
+    .ls-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .ls-tab {
+      padding: 9px 16px;
+      border-radius: 99px;
+      border: 1px solid rgba(42,51,88,.9);
+      background: rgba(13,15,28,.85);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .ls-tab:hover { border-color: rgba(0,240,255,.4); color: #fff; }
+    .ls-tab.on {
+      background: linear-gradient(135deg, rgba(139,92,255,.3), rgba(0,240,255,.15));
+      border-color: rgba(0,240,255,.5);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(139,92,255,.2);
+    }
+    .ls-tab .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-right: 6px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    .ls-league {
+      margin-bottom: 22px;
+    }
+    .ls-league-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 4px;
+    }
+    .ls-league-head img {
+      width: 24px; height: 24px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .ls-league-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: .02em;
+    }
+    .ls-league-head span {
+      font-size: 11px;
+      color: var(--dim);
+      margin-left: auto;
+    }
+
+    .ls-match {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 14px 16px;
+      background: linear-gradient(160deg, rgba(18,21,42,.95), rgba(10,12,24,.98));
+      border: 1px solid rgba(42,51,88,.8);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .ls-match:hover {
+      border-color: rgba(0,240,255,.3);
+      box-shadow: 0 4px 24px rgba(0,0,0,.3);
+    }
+    .ls-match.live {
+      border-color: rgba(255,59,92,.4);
+      box-shadow: 0 0 0 1px rgba(255,59,92,.15), 0 4px 20px rgba(255,59,92,.08);
+    }
+    .ls-team {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ls-team.away { flex-direction: row-reverse; text-align: right; }
+    .ls-team img {
+      width: 28px; height: 28px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .ls-team span {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ls-score {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 70px;
+    }
+    .ls-score b {
+      font-family: var(--font-d);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .04em;
+    }
+    .ls-score .status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .ls-score .status.live {
+      background: rgba(255,59,92,.2);
+      color: #ff6b8a;
+    }
+    .ls-score .status.ht {
+      background: rgba(255,193,74,.15);
+      color: var(--gold);
+    }
+    .ls-score .status.ft {
+      background: rgba(139,149,184,.15);
+      color: var(--muted);
+    }
+    .ls-score .status.ns {
+      background: rgba(0,240,255,.1);
+      color: var(--cyan);
+    }
+
+    .ls-loading, .ls-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .ls-loading .spin {
+      width: 40px; height: 40px;
+      border: 3px solid rgba(0,240,255,.15);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .ls-refresh {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--dim);
+      margin-bottom: 12px;
+    }
+    .ls-refresh button {
+      background: none;
+      border: 1px solid var(--line2);
+      color: var(--cyan);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ls-refresh button:hover { border-color: var(--cyan); }
+
+    .ls-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .ls-filters select {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--line2);
+      background: rgba(13,15,28,.9);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      min-width: 140px;
+    }
+  </style>
 </head>
 <body>
 <div class="main">
+  <div class="ls-wrap">
+    <header class="zp-page-head">
+      <div class="zp-ph-ic">⚽</div>
+      <div>
+        <h1 data-i18n="scores.title">Live Scores</h1>
+        <p data-i18n="scores.subtitle">Matokeo ya mechi kwa wakati halisi</p>
+      </div>
+      <div class="zp-ph-side">
+        <a class="zp-btn ghost sm" href="index.html">← <span data-i18n="common.home">Home</span></a>
+      </div>
+    </header>
 
-  <header class="zp-page-head">
-    <div class="zp-ph-ic" data-ic="trophy"></div>
-    <div><h1>Live Scores</h1><p>Matokeo ya mechi yanayosasishwa na admin. Ukurasa unajisasisha wenyewe kila sekunde 30.</p></div>
-    <div class="zp-ph-side">
-      <span class="ls-pill live" id="liveCount" hidden><i class="ls-dot"></i><span></span></span>
-      <a class="zp-btn ghost" href="sports-tv.html"><span data-ic="tv"></span>Sports TV</a>
+    <div class="ls-tabs" id="lsTabs">
+      <button class="ls-tab on" data-filter="live"><span class="dot"></span data-i18n="scores.live">Live</button>
+      <button class="ls-tab" data-filter="today">Leo</button>
+      <button class="ls-tab" data-filter="upcoming">Zinazokuja</button>
+      <button class="ls-tab" data-filter="finished">Zimeisha</button>
     </div>
-  </header>
 
-  <nav class="zp-tabs" id="statusTabs" aria-label="Hali ya mechi"></nav>
-  <div class="zp-chips nowrap-m" id="leagueChips" style="margin-bottom:16px" hidden></div>
+    <div class="ls-filters">
+      <select id="lsLeague">
+        <option value="" data-i18n="scores.all.leagues">Ligi Zote</option>
+        <option value="39">Premier League</option>
+        <option value="140">La Liga</option>
+        <option value="135">Serie A</option>
+        <option value="78">Bundesliga</option>
+        <option value="61">Ligue 1</option>
+        <option value="2">Champions League</option>
+        <option value="3">Europa League</option>
+        <option value="253">Major League Soccer</option>
+        <option value="88">Eredivisie</option>
+        <option value="94">Primeira Liga</option>
+      </select>
+    </div>
 
-  <div id="scores" aria-live="polite"><div class="ls-skel"></div><div class="ls-skel"></div><div class="ls-skel"></div></div>
-  <p class="zp-count" id="updated"></p>
+    <div class="ls-refresh">
+      <span id="lsUpdated">Inapakia...</span>
+      <button type="button" id="lsRefreshBtn">🔄 <span data-i18n="scores.refresh">Refresh</span></button>
+    </div>
+
+    <div id="lsContent">
+      <div class="ls-loading"><div class="spin"></div><p data-i18n="scores.loading">Inapakia matokeo...</p></div>
+    </div>
+  </div>
 </div>
 
+<script src="zp-i18n.js"></script>
 <script src="zoneplay-shell.js"></script>
-<script src="zp-catalog.js"></script>
-<script src="app.js"></script>
-<script src="chat.js"></script>
 <script>
-(function(){
-  var esc = ZP.esc;
-  document.querySelectorAll('[data-ic]').forEach(function(el){ el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic)); });
+(function () {
+  'use strict';
 
-  var TABS = [['all','Zote'],['live','Live'],['upcoming','Ratiba'],['ended','Zimekwisha']];
-  var tab='all', league='', matches=[], loaded=false, failed=false;
+  var filter = 'live';
+  var leagueId = '';
+  var pollTimer = null;
+  var lastData = null;
 
-  var statusOf=ZP.match.status, teams=ZP.match.teams, badge=ZP.match.badge, hasScore=ZP.match.hasScore;
-
-  function row(m){
-    var st=statusOf(m), t=teams(m), live=st==='live';
-    var status = live ? '<b class="live"><i class="ls-dot"></i>LIVE</b>'+(m.minute?'<span>'+esc(m.minute)+'\'</span>':'')
-               : st==='ended' ? '<b>FT</b>'
-               : '<b>RATIBA</b>'+(m.startTime?'<span>'+esc(m.startTime)+'</span>':'');
-    var score = (live||st==='ended') && hasScore(m)
-      ? '<div class="ls-score"><span>'+esc(m.homeScore)+'</span><em>–</em><span>'+esc(m.awayScore)+'</span></div>'
-      : '<div class="ls-score pending">'+'vs'+'</div>';
-    var watch = (m.streamUrl||m.videoUrl) && st!=='ended' ? '<a class="zp-btn sm" target="_blank" rel="noopener" href="'+ZP.esc(m.streamUrl||m.videoUrl)+'">'+ZP.icon('play')+'<span class="lbl">Tazama</span></a>' : '';
-    return '<div class="ls-row'+(live?' is-live':'')+'">'+
-      '<div class="ls-status">'+status+'</div>'+
-      '<div class="ls-team home">'+(t[1]?'<span>'+esc(t[0])+'</span>'+badge(t[0]):'<span>'+esc(t[0])+'</span>')+'</div>'+
-      score+
-      (t[1]?'<div class="ls-team away">'+badge(t[1])+'<span>'+esc(t[1])+'</span></div>':'<div></div>')+
-      '<div class="ls-act">'+watch+'</div></div>';
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
-  function render(){
-    var box=document.getElementById('scores');
-    var counts={all:matches.length,live:0,upcoming:0,ended:0};
-    matches.forEach(function(m){ counts[statusOf(m)]++; });
-    var lc=document.getElementById('liveCount');
-    lc.hidden=!counts.live; lc.querySelector('span').textContent=counts.live+' LIVE';
-
-    document.getElementById('statusTabs').innerHTML=TABS.map(function(t){
-      return '<button type="button" class="zp-chip'+(t[0]===tab?' active':'')+'" data-t="'+t[0]+'">'+t[1]+' <i>'+counts[t[0]]+'</i></button>';
-    }).join('');
-
-    var leagues=[]; matches.forEach(function(m){ var l=m.league||'Football'; if(leagues.indexOf(l)<0) leagues.push(l); });
-    var lcEl=document.getElementById('leagueChips');
-    lcEl.hidden = leagues.length<2;
-    if (league && leagues.indexOf(league)<0) league='';
-    lcEl.innerHTML='<button type="button" class="zp-chip'+(league?'':' active')+'" data-l="">Ligi zote</button>'+leagues.map(function(l){ return '<button type="button" class="zp-chip'+(l===league?' active':'')+'" data-l="'+esc(l)+'">'+esc(l)+'</button>'; }).join('');
-
-    if (failed && !matches.length){
-      box.innerHTML='<div class="zp-empty"><h3>Live Scores haipatikani kwa sasa</h3><p>Angalia mtandao wako kisha jaribu tena.</p><button class="zp-btn" type="button" id="retry">Jaribu tena</button></div>';
-      document.getElementById('retry').addEventListener('click',load); return;
+  function statusLabel(m) {
+    var s = (m.status || m.statusShort || '').toUpperCase();
+    if (s === 'LIVE' || s === '1H' || s === '2H' || s === 'ET' || s === 'BT' || s === 'P' || s === 'HT') {
+      var min = m.elapsed || m.minute || '';
+      return { cls: s === 'HT' ? 'ht' : 'live', text: s === 'HT' ? 'HT' : (min ? min + "'" : 'LIVE') };
     }
-    var list=matches.filter(function(m){ return (tab==='all'||statusOf(m)===tab) && (!league || (m.league||'Football')===league); });
-    if (!list.length){
-      box.innerHTML='<div class="zp-empty"><h3>'+(matches.length?'Hakuna mechi kwenye kundi hili':'Hakuna mechi kwa sasa')+'</h3><p>'+(matches.length?'Chagua kundi lingine hapo juu.':'Mechi zinaonekana hapa admin akiziweka. Angalia pia mashindano ya GameHub.')+'</p><a class="zp-btn ghost" href="tournaments.html">Tournaments</a></div>';
+    if (s === 'FT' || s === 'AET' || s === 'PEN') return { cls: 'ft', text: 'FT' };
+    if (s === 'NS' || s === 'TBD' || s === 'PST') {
+      var t = m.time || m.kickoff || '';
+      return { cls: 'ns', text: t || 'Soon' };
+    }
+    return { cls: 'ft', text: s || '—' };
+  }
+
+  function isLive(m) {
+    var s = (m.status || m.statusShort || '').toUpperCase();
+    return ['LIVE', '1H', '2H', 'ET', 'BT', 'P', 'HT'].indexOf(s) >= 0;
+  }
+
+  function isFinished(m) {
+    var s = (m.status || m.statusShort || '').toUpperCase();
+    return ['FT', 'AET', 'PEN', 'AWD', 'WO'].indexOf(s) >= 0;
+  }
+
+  function isUpcoming(m) {
+    var s = (m.status || m.statusShort || '').toUpperCase();
+    return ['NS', 'TBD', 'PST', 'SUSP'].indexOf(s) >= 0 || !s;
+  }
+
+  function render(matches) {
+    var box = document.getElementById('lsContent');
+    if (!matches || !matches.length) {
+      box.innerHTML = '<div class="ls-empty"><h3>Hakuna mechi</h3><p>Hakuna mechi zinazolingana na chaguo lako sasa hivi. Jaribu filter nyingine au refresh.</p></div>';
       return;
     }
-    var order={live:0,upcoming:1,ended:2};
-    list.sort(function(a,b){ return order[statusOf(a)]-order[statusOf(b)]; });
-    var groups={}, names=[];
-    list.forEach(function(m){ var l=m.league||'Football'; if(!groups[l]){ groups[l]=[]; names.push(l); } groups[l].push(m); });
-    box.innerHTML=names.map(function(l){
-      return '<section class="ls-league"><header>'+ZP.icon('ball')+'<h3>'+esc(l)+'</h3><small>'+groups[l].length+(groups[l].length===1?' mechi':' mechi')+'</small></header>'+groups[l].map(row).join('')+'</section>';
-    }).join('');
-    document.getElementById('updated').textContent='Imesasishwa '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+    // Group by league
+    var groups = {};
+    matches.forEach(function (m) {
+      var key = m.leagueId || m.league || 'Other';
+      if (!groups[key]) groups[key] = { name: m.leagueName || m.league || 'Other', logo: m.leagueLogo || '', country: m.country || '', matches: [] };
+      groups[key].matches.push(m);
+    });
+
+    var html = '';
+    Object.keys(groups).forEach(function (key) {
+      var g = groups[key];
+      html += '<div class="ls-league">';
+      html += '<div class="ls-league-head">';
+      if (g.logo) html += '<img src="' + esc(g.logo) + '" alt="" onerror="this.style.display=\'none\'">';
+      html += '<h3>' + esc(g.name) + '</h3>';
+      if (g.country) html += '<span>' + esc(g.country) + '</span>';
+      html += '</div>';
+
+      g.matches.forEach(function (m) {
+        var st = statusLabel(m);
+        var liveCls = isLive(m) ? ' live' : '';
+        var homeScore = m.homeScore != null ? m.homeScore : (m.goals && m.goals.home != null ? m.goals.home : '—');
+        var awayScore = m.awayScore != null ? m.awayScore : (m.goals && m.goals.away != null ? m.goals.away : '—');
+        if (isUpcoming(m) && homeScore === '—' && awayScore === '—') {
+          homeScore = '';
+          awayScore = '';
+        }
+
+        html += '<div class="ls-match' + liveCls + '">';
+        html += '<div class="ls-team home">';
+        if (m.homeLogo) html += '<img src="' + esc(m.homeLogo) + '" alt="" onerror="this.style.display=\'none\'">';
+        html += '<span>' + esc(m.homeTeam || m.home || 'Home') + '</span></div>';
+
+        html += '<div class="ls-score">';
+        if (homeScore !== '' || awayScore !== '') {
+          html += '<b>' + homeScore + ' – ' + awayScore + '</b>';
+        } else {
+          html += '<b style="font-size:14px;color:var(--muted)">vs</b>';
+        }
+        html += '<span class="status ' + st.cls + '">' + esc(st.text) + '</span>';
+        html += '</div>';
+
+        html += '<div class="ls-team away">';
+        if (m.awayLogo) html += '<img src="' + esc(m.awayLogo) + '" alt="" onerror="this.style.display=\'none\'">';
+        html += '<span>' + esc(m.awayTeam || m.away || 'Away') + '</span></div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    });
+
+    box.innerHTML = html;
   }
 
-  function load(){
-    fetch('/api/live-streams').then(function(r){ return r.json(); }).then(function(d){
-      matches=(d&&d.streams)||[]; failed=false; loaded=true; render();
-    }).catch(function(){ failed=true; render(); });
+  function applyFilter(matches) {
+    if (!matches) return [];
+    return matches.filter(function (m) {
+      if (filter === 'live') return isLive(m);
+      if (filter === 'finished') return isFinished(m);
+      if (filter === 'upcoming') return isUpcoming(m);
+      return true; // today = all
+    });
   }
-  document.getElementById('statusTabs').addEventListener('click',function(e){ var b=e.target.closest('[data-t]'); if(b){ tab=b.dataset.t; render(); } });
-  document.getElementById('leagueChips').addEventListener('click',function(e){ var b=e.target.closest('[data-l]'); if(b){ league=b.dataset.l; render(); } });
+
+  async function load() {
+    var box = document.getElementById('lsContent');
+    if (!lastData) {
+      box.innerHTML = '<div class="ls-loading"><div class="spin"></div><p>Inapakia matokeo...</p></div>';
+    }
+
+    try {
+      var url = '/api/livescores?filter=' + encodeURIComponent(filter);
+      if (leagueId) url += '&league=' + encodeURIComponent(leagueId);
+
+      var res = await fetch(url);
+      var data = await res.json().catch(function () { return {}; });
+
+      if (!res.ok) {
+        // Fallback: try alternate endpoint
+        var res2 = await fetch('/api/sports/livescores');
+        data = await res2.json().catch(function () { return {}; });
+      }
+
+      var matches = data.matches || data.fixtures || data.response || data.data || [];
+      // Normalize if API-Football style
+      if (matches.length && matches[0].fixture) {
+        matches = matches.map(function (r) {
+          return {
+            id: r.fixture && r.fixture.id,
+            status: r.fixture && r.fixture.status && (r.fixture.status.short || r.fixture.status.long),
+            elapsed: r.fixture && r.fixture.status && r.fixture.status.elapsed,
+            time: r.fixture && r.fixture.date ? new Date(r.fixture.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+            homeTeam: r.teams && r.teams.home && r.teams.home.name,
+            awayTeam: r.teams && r.teams.away && r.teams.away.name,
+            homeLogo: r.teams && r.teams.home && r.teams.home.logo,
+            awayLogo: r.teams && r.teams.away && r.teams.away.logo,
+            homeScore: r.goals && r.goals.home,
+            awayScore: r.goals && r.goals.away,
+            leagueId: r.league && r.league.id,
+            leagueName: r.league && r.league.name,
+            leagueLogo: r.league && r.league.logo,
+            country: r.league && r.league.country
+          };
+        });
+      }
+
+      lastData = matches;
+      render(applyFilter(matches));
+
+      var now = new Date();
+      document.getElementById('lsUpdated').textContent =
+        'Imesasishwa: ' + now.toLocaleTimeString() + (data.source ? ' • ' + data.source : '');
+    } catch (err) {
+      console.error('Livescores error:', err);
+      if (!lastData) {
+        box.innerHTML = '<div class="ls-empty"><h3>Imeshindikana kupakia</h3><p>Hakikisha backend ina API key ya livescores na route <code>/api/livescores</code>. Keys zipo kwenye Render.</p><button class="zp-btn" id="lsRetry" style="margin-top:12px">Jaribu Tena</button></div>';
+        document.getElementById('lsRetry') && document.getElementById('lsRetry').addEventListener('click', load);
+      }
+      document.getElementById('lsUpdated').textContent = 'Hitilafu ya mtandao';
+    }
+  }
+
+  // Tabs
+  document.getElementById('lsTabs').addEventListener('click', function (e) {
+    var tab = e.target.closest('.ls-tab');
+    if (!tab) return;
+    document.querySelectorAll('.ls-tab').forEach(function (t) { t.classList.remove('on'); });
+    tab.classList.add('on');
+    filter = tab.dataset.filter;
+    if (lastData) render(applyFilter(lastData));
+    else load();
+  });
+
+  document.getElementById('lsLeague').addEventListener('change', function () {
+    leagueId = this.value;
+    lastData = null;
+    load();
+  });
+
+  document.getElementById('lsRefreshBtn').addEventListener('click', function () {
+    lastData = null;
+    load();
+  });
+
+  // Auto-refresh every 45s for live
   load();
-  setInterval(function(){ if(!document.hidden) load(); },30000);
+  pollTimer = setInterval(function () {
+    if (filter === 'live' || filter === 'today') load();
+  }, 45000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') load();
+  });
 })();
 </script>
 </body>
