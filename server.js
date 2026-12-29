@@ -589,7 +589,7 @@ app.get('/api/auth/promote', (req, res) => {
 
 // 💰 WALLET (Mpila Yangu): salio linatokana na zawadi za mechi/mashindano. Kutoa pesa = ombi linalothibitishwa na admin.
 const MIN_WITHDRAW = Math.max(1000, Number(process.env.MIN_WITHDRAW_TZS) || 5000);
-const WITHDRAW_NETWORKS = ['M-Pesa', 'Tigo Pesa', 'Airtel Money', 'HaloPesa'];
+const WITHDRAW_NETWORKS = ['M-Pesa', 'Mix by Yas', 'Airtel Money', 'HaloPesa'];
 app.get('/api/wallet', (req, res) => {
   const user = getUserByToken(req);
   if (!user) return res.status(401).json({ error: 'Ingia kwanza' });
@@ -732,6 +732,7 @@ const S3_MAX_MB = Math.max(10, Number(process.env.UPLOAD_MAX_MB_S3) || 5120);
 const UPLOAD_KINDS = {
   game: { exts: ['.zip', '.rar', '.7z', '.iso', '.cso', '.bin', '.apk', '.xapk', '.obb', '.exe', '.msi', '.pkg', '.gz', '.tar', '.001', '.nsp', '.xci', '.rpx'], folder: 'games', priv: true, maxMb: () => S3_MAX_MB, serverMaxMb: () => GAME_MAX_MB },
   image: { exts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'], folder: 'images', priv: false, maxMb: () => 8, serverMaxMb: () => 8 },
+  movie: { exts: ['.mp4', '.webm', '.mov', '.m4v'], folder: 'files', priv: true, maxMb: () => S3_MAX_MB, serverMaxMb: () => 1024 },
   video: { exts: ['.mp4', '.webm', '.mov', '.m4v'], folder: 'news', priv: false, maxMb: () => Math.min(S3_MAX_MB, 2048), serverMaxMb: () => 1024 }
 };
 // Hifadhi mbili za kuchagua: Supabase (bure ~50MB, link ya umma) au Cloudflare R2 (GB, faragha, link ya muda mfupi)
@@ -1496,6 +1497,7 @@ async function queryClickPesa(orderRef) {
 function classifyPayment(attempts, order) {
   if (!attempts.length) return { state: 'pending', note: 'ClickPesa bado haijaona malipo.' };
   const need = Number(order.amount) || 0;
+  if (order.cardUsd) { const c = attempts.find(a => CP_OK.includes(a.status) && a.amount >= order.cardUsd - 0.01 && a.amount < order.cardUsd + 1); if (c) return { state: 'success', note: '', ref: c.ref }; }
   const okA = attempts.filter(a => CP_OK.includes(a.status));
   if (okA.length) {
     const good = okA.find(a => Number.isNaN(a.amount) || a.amount >= need - 5);
@@ -2090,7 +2092,7 @@ ${productList}
 
 Cloud Gaming: ni bidhaa za kununua zilizo kwenye category ya Cloud Gaming (angalia orodha ya bidhaa hapo juu) — mteja anacheza kwenye simu/PC yoyote kwa internet nzuri, bila kupakua.
 
-Malipo: M-Pesa, Tigo Pesa, Airtel Money, HaloPesa kupitia ClickPesa au Malipo Manual.
+Malipo: M-Pesa, Mix by Yas, Airtel Money, HaloPesa kupitia ClickPesa au Malipo Manual.
 
 ${transcript}Jibu swali hili la sasa HIVI: "${message}"
 
@@ -2861,10 +2863,7 @@ app.delete('/api/admin/courses/:id/videos/:videoId', (req,res)=>{
 });
 
 // ═══════════ MOVIES ═══════════
-app.get('/api/movies',(req,res)=>{
-  const movies=readJson('movies.json',[]);
-  res.json({success:true,movies:movies.filter(m=>m.status!=='hidden')});
-});
+app.get('/api/movies',(req,res)=>{ res.json({success:true,movies:readJson('movies.json',[]).map(m=>({...m,videoUrl:resolveFileUrl(m.videoUrl)}))}); });
 
 app.post('/api/admin/movies/upload', requireAdmin, upload.single('video'), async (req,res)=>{
   const user=getUserByToken(req); if(!user||!user.isAdmin) return res.status(403).json({error:'Wewe si admin'});
@@ -2992,6 +2991,57 @@ const PRESENCE = require('./zppresence')({ app, crypto, readJson, writeJson, get
 const ADS = require('./zpads')({ requireLogin: () => AIC.requireLogin(), app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
 const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, configuredProviders, getUserByToken, cleanPublicText, cleanBody, buildAdminBriefing, readNews, readChannels, usersFile, supabaseOn: !!supabase, AIC, PRESENCE, ADS });
+
+// 💳 PayPal na Mastercard/Visa. Bei inahesabiwa na server; USD_TZS_RATE = TZS kwa dola 1.
+const usdOf = tzs => { const r = Number(process.env.USD_TZS_RATE); return r > 0 ? (Math.ceil(tzs / r * 100) / 100).toFixed(2) : null; };
+const PP_BASE = String(process.env.PAYPAL_MODE).toLowerCase() === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+async function ppCall(path, body) {
+  const auth = Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_CLIENT_SECRET).toString('base64');
+  const t = await (await fetch(PP_BASE + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' })).json();
+  if (!t.access_token) throw new Error('PayPal keys si sahihi');
+  const r = await fetch(PP_BASE + path, { method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+app.post('/api/pay/:how', async (req, res) => {
+  const user = getUserByToken(req); if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
+  try {
+    const how = req.params.how; if (how !== 'paypal' && how !== 'card') return res.status(404).json({ error: 'Njia haipo' });
+    const calc = priceCart(req.body.items, req.body.coupon); if (calc.error) return res.status(400).json({ error: calc.error });
+    const usd = usdOf(calc.total); if (!usd) return res.status(503).json({ error: 'USD_TZS_RATE haijawekwa kwenye Render' });
+    if (how === 'paypal' && !(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)) return res.status(503).json({ error: 'PayPal haijawekwa' });
+    const ref = 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase();
+    const order = { tx_ref: ref, customer: user.email, customerName: user.name, amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, items: calc.items, date: new Date().toISOString() };
+    const base = (process.env.PUBLIC_URL || 'https://' + req.get('host')).replace(/\/+$/, '');
+    let url;
+    if (how === 'paypal') {
+      const d = await ppCall('/v2/checkout/orders', { intent: 'CAPTURE', purchase_units: [{ reference_id: ref, amount: { currency_code: 'USD', value: usd } }], application_context: { return_url: base + '/api/paypal/return?ref=' + ref, cancel_url: base + '/checkout.html' } });
+      url = ((d.links || []).find(l => l.rel === 'approve') || {}).href;
+      Object.assign(order, { provider: 'PayPal', status: 'pending_paypal', paypalId: d.id, usd });
+    } else {
+      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: await getClickPesaToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
+      url = d.cardPaymentLink; if (!url) console.error('ClickPesa card:', d);
+      Object.assign(order, { provider: 'ClickPesa', status: 'pending_clickpesa', cardUsd: Number(usd) });
+    }
+    if (!url) return res.status(400).json({ error: 'Malipo hayakuanza. Angalia keys na logs za Render.' });
+    const orders = readJson('orders.json', []); orders.push(order); await writeJson('orders.json', orders); await useCoupon(calc.couponCode);
+    res.json({ success: true, url, usd });
+  } catch (e) { console.error('pay:', e.message); res.status(500).json({ error: 'Malipo yameshindikana: ' + e.message }); }
+});
+app.get('/api/paypal/return', async (req, res) => {
+  try {
+    const o = readJson('orders.json', []).find(x => x.tx_ref === req.query.ref && x.provider === 'PayPal');
+    if (!o || o.paypalId !== req.query.token) return res.redirect('/checkout.html');
+    if (o.status !== 'successful') {
+      const d = await ppCall('/v2/checkout/orders/' + encodeURIComponent(o.paypalId) + '/capture');
+      const c = d.purchase_units?.[0]?.payments?.captures?.[0];
+      if (!c || c.status !== 'COMPLETED' || c.amount.currency_code !== 'USD' || Number(c.amount.value) < Number(o.usd)) return res.redirect('/myorders.html');
+      const all = readJson('orders.json', []); const x = all.find(a => a.tx_ref === o.tx_ref);
+      Object.assign(x, { status: 'successful', confirmedAt: new Date().toISOString(), confirmedVia: 'paypal', paypalCapture: c.id });
+      await writeJson('orders.json', all);
+    }
+    res.redirect('/success.html?ref=' + encodeURIComponent(o.tx_ref));
+  } catch (e) { console.error('paypal return:', e.message); res.redirect('/myorders.html'); }
+});
 
 // 🌐 Tafsiri kwa AI (cache). Inakubali maandishi yaliyomo kwenye tovuti au bidhaa TU, ili isitumiwe vibaya.
 let _siteText = null; const _trHits = new Map();
