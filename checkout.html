@@ -204,25 +204,13 @@
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Tigo">
               <span class="ico" style="background:rgba(59,130,246,.15)">🔵</span>
-              <span class="info"><b>Tigo Pesa</b><small>Lipa kwa Tigo Pesa</small></span>
+              <span class="info"><b>Mix by Yas</b><small>Lipa kwa Mix by Yas</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
               <input type="radio" name="payMethod" value="Halopesa">
               <span class="ico" style="background:rgba(34,197,94,.15)">🟢</span>
               <span class="info"><b>HaloPesa</b><small>Lipa kwa HaloPesa</small></span>
-              <span class="tag">Fast &amp; Secure</span>
-            </label>
-            <label class="ck2-pay-opt">
-              <input type="radio" name="payMethod" value="Hosted">
-              <span class="ico" style="background:rgba(59,130,246,.15)">🏦</span>
-              <span class="info"><b>Benki / Njia Nyingine</b><small>Lipa kwenye ukurasa salama wa AzamPay</small></span>
-              <span class="tag">Fast &amp; Secure</span>
-            </label>
-            <label class="ck2-pay-opt">
-              <input type="radio" name="payMethod" value="PayPal">
-              <span class="ico" style="background:rgba(59,130,246,.15)">💳</span>
-              <span class="info"><b>PayPal / Visa / MasterCard</b><small>Kwa walio nje ya nchi (USD)</small></span>
               <span class="tag">Fast &amp; Secure</span>
             </label>
             <label class="ck2-pay-opt">
@@ -413,7 +401,7 @@
     .catch(function(){ msg.className = 'ck2-msg err on'; msg.textContent = 'Hitilafu ya mtandao.'; });
   });
 
-  /* ============ AUTO PAYMENT (AzamPay) ============ */
+  /* ============ AUTO PAYMENT (ClickPesa) ============ */
   var pStatus = document.getElementById('payStatus');
   var poll = null;
 
@@ -426,18 +414,17 @@
 
     if (!name) { showStatus(pStatus, 'Andika jina lako kamili.', 'err'); return; }
     var phoneFull = phone; if (!phoneFull.startsWith('255')) phoneFull = '255' + phoneFull.replace(/^0/, '');
-    var online = provider === 'PayPal' || provider === 'Hosted';
-    if (!online && !/^255\d{9}$/.test(phoneFull)) { showStatus(pStatus, 'Namba ya simu si sahihi. Tumia mfano 0786095758 au 255786095758.', 'err'); return; }
+    if (!/^255\d{9}$/.test(phoneFull)) { showStatus(pStatus, 'Namba ya simu si sahihi. Tumia mfano 0786095758 au 255786095758.', 'err'); return; }
 
     var total = finalTotal();
     showStatus(pStatus, '');
     payBtn.disabled = true;
     document.querySelector('#payBtn span').textContent = '⏳ Inaandaa malipo...';
 
-    fetch(provider === 'PayPal' ? '/api/paypal-pay' : '/api/azampay-pay', {
+    fetch('/api/clickpesa-pay', {
       method: 'POST',
       headers: { 'Authorization': token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: provider, total: total, phone: phoneFull, name: name, items: items, coupon: couponCode, shipping: wantsShipping })
+      body: JSON.stringify({ total: total, phone: phoneFull, name: name, items: items, coupon: couponCode, shipping: wantsShipping })
     })
     .then(function(r){ return r.json(); })
     .then(function(data){
@@ -446,10 +433,6 @@
         payBtn.disabled = false;
         document.querySelector('#payBtn span').textContent = '🔒 Pay Now';
         return;
-      }
-      if (data.redirectUrl) {
-        localStorage.setItem('gamehubLastOrder', JSON.stringify({ tx_ref: data.tx_ref, items: items, total: total, date: new Date().toISOString() }));
-        location.href = data.redirectUrl; return;
       }
       var txRef = data.tx_ref, startedAt = Date.now(), finished = false;
       // Hifadhi order mara moja: hata mteja akifunga ukurasa, My Orders/Success zitaendelea kufuatilia
@@ -460,7 +443,7 @@
       function waitingMsg(){
         var sec = Math.round((Date.now() - startedAt) / 1000);
         if (sec < 60) return '📲 Umepokea ombi kwenye simu yako (' + phoneFull + '). Ingiza PIN yako kuthibitisha, kisha subiri hapa...';
-        if (sec < 180) return '⏳ Bado tunasubiri uthibitisho kutoka AzamPay. Kama ulishaingiza PIN, subiri kidogo — usilipe tena.';
+        if (sec < 180) return '⏳ Bado tunasubiri uthibitisho kutoka ClickPesa. Kama ulishaingiza PIN, subiri kidogo — usilipe tena.';
         return '⏳ Inachukua muda kidogo. Kama pesa imekatwa, USILIPE TENA — download yako itaonekana kiotomatiki kwenye My Orders ikishathibitishwa. Unaweza kusubiri hapa au kuangalia My Orders.';
       }
       function paint(){ showStatus(pStatus, waitingMsg(), 'wait'); var x = document.getElementById('waitActions'); if (!x){ x = document.createElement('div'); x.id = 'waitActions'; x.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'; x.innerHTML = '<button type="button" class="zp-btn ghost sm" id="checkNowBtn">🔄 Angalia hali sasa</button><a class="zp-btn ghost sm" href="myorders.html">📦 My Orders</a>'; pStatus.parentNode.insertBefore(x, pStatus.nextSibling); document.getElementById('checkNowBtn').addEventListener('click', check); } }
@@ -468,7 +451,7 @@
       function stop(){ finished = true; clearTimeout(poll); clearWait(); localStorage.removeItem('gamehubPendingPay'); }
       function check(){
         if (finished) return;
-        fetch('/api/pay-check/' + txRef, { headers: { 'Authorization': token } })
+        fetch('/api/clickpesa-check/' + txRef, { headers: { 'Authorization': token } })
           .then(function(r){ return r.json(); })
           .then(function(v){
             if (finished) return;
@@ -569,5 +552,7 @@
 
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
+<script src="/zp-pay.js" defer></script>
 </body>
                 </html>

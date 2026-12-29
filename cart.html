@@ -70,6 +70,7 @@
     .ct2-box .zp-btn { padding: 10px 16px; font-size: 13px; }
     .ct2-pay-icons { display: flex; gap: 8px; flex-wrap: wrap; }
     .ct2-pay-icons span { padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 11px; color: #fff; font-weight: 600; }
+    .ct2-pay-logos img { height: 28px; width: auto; max-width: 72px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px 6px; border: 1px solid rgba(255,255,255,.12); }
     .ct2-premium { background: linear-gradient(135deg,rgba(124,58,237,.15),rgba(76,29,149,.15)); border: 1px solid rgba(124,58,237,.3); }
     .ct2-premium h4 { color: #ffd700; }
 
@@ -144,7 +145,7 @@
           <div class="ct2-sum-row total"><span>Jumla Kuu</span><span id="totalBox">TSh 0</span></div>
 
           <!-- BUTTON ILIYOREKEBISHWA — inaenda checkout.html moja kwa moja -->
-          <a class="ct2-pay-cta" href="checkout.html" id="payBtn" onclick="return goCheckout(event)">🔒 Endelea Kulipa →</a>
+          <a class="ct2-pay-cta" href="checkout.html" id="payBtn" onclick="return goCheckout(event)">🔒 <span data-i18n="cart.checkout">Endelea Kulipa</span> →</a>
           <div class="ct2-ssl">🔒 Malipo Salama • Inatumia SSL Encryption</div>
         </div>
 
@@ -156,10 +157,15 @@
 
         <div class="ct2-box">
           <h4>💳 Vifaa vya Kulipa</h4>
-          <div class="ct2-pay-icons">
-            <span>VISA</span><span>Mastercard</span><span>M-PESA</span><span>Airtel Money</span><span>Tigo Pesa</span>
+          <div class="ct2-pay-icons ct2-pay-logos">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/M-PESA.png" alt="M-Pesa" title="M-Pesa">
+            <img src="https://i.postimg.cc/KY31yY9V/Airtel-Money-Uganda-Logo-PNG-Vector-(PDF)-Free-Download.jpg" alt="Airtel Money" title="Airtel Money">
+            <img src="https://i.postimg.cc/6QZpmm3F/Mixx-By-YAS-Logo-PNG-Vector-(AI)-Free-Download.jpg" alt="Mix by YAS" title="Mix by YAS">
+            <img src="https://i.postimg.cc/bJHNzSQP/Halo-Pesa-Tanzania-Logo-PNG-Vector-(AI)-Free-Download.jpg" alt="HaloPesa" title="HaloPesa">
+            <img src="https://i.postimg.cc/28j3SGcG/6f1d21de-5e93-4ae0-9a4b-943de7557a9f.jpg" alt="Mastercard" title="Mastercard">
+            <img src="https://i.postimg.cc/SRkR8fys/Graphic-Designer-Replaces-Wordmarks-In-30-Famous-Logos-With-The-Fonts-They-Use.jpg" alt="PayPal" title="PayPal">
           </div>
-          <p style="margin-top:12px">Tunakubali njia zote za malipo maarufu.</p>
+          <p style="margin-top:12px">Malipo salama: <b>ClickPesa</b> + <b>PayPal</b> — automatic confirmation.</p>
         </div>
 
         <div class="ct2-box ct2-premium">
@@ -324,5 +330,6 @@
 })();
 </script>
 
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

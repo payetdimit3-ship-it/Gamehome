@@ -144,12 +144,12 @@ module.exports = function init(ctx) {
     add(lag > 1500 ? 'bad' : lag > 300 ? 'warn' : 'ok', 'server', 'Server', `Imewaka ${Math.round(process.uptime() / 60)} dk • memory ${rss} MB • ucheleweshaji ${lag} ms`, lag > 300 ? 'Server imezidiwa — ongeza resources au weka Cloudflare mbele ya website.' : '');
     add(supabaseOn ? 'ok' : 'bad', 'persist', 'Hifadhi ya data (Supabase)', supabaseOn ? 'Imeunganishwa — data haipotei deploy mpya.' : 'HAIJAWEKWA — data inaweza kupotea kila deploy.', supabaseOn ? '' : 'Weka SUPABASE_URL na SUPABASE_SERVICE_ROLE_KEY kwenye Render.');
     const aiNames = AIC.providers(); add(aiNames.length ? (AIC.visionOk() ? 'ok' : 'warn') : 'bad', 'ai', 'AI', aiNames.length ? 'Zilizounganishwa: ' + aiNames.join(', ') + (AIC.visionOk() ? ' • picha zinasomwa' : ' • hakuna AI inayosoma picha') : 'Hakuna AI key.', aiNames.length ? (AIC.visionOk() ? '' : 'Weka GOOGLE_GENERATIVE_AI_API_KEY au GROQ_API_KEY ili picha zisomwe.') : 'Weka angalau GROQ_API_KEY.');
-    const cp = !!(process.env.AZAMPAY_CLIENT_ID && process.env.AZAMPAY_CLIENT_SECRET); add(cp ? 'ok' : 'warn', 'pay', 'Malipo (AzamPay)', cp ? 'Imewekwa.' : 'Haijawekwa — malipo ya manual tu.', cp ? '' : 'Weka CLICKPESA_* kwenye Render.');
+    const cp = !!(process.env.CLICKPESA_CLIENT_ID && process.env.CLICKPESA_API_KEY); add(cp ? 'ok' : 'warn', 'pay', 'Malipo (ClickPesa)', cp ? 'Imewekwa.' : 'Haijawekwa — malipo ya manual tu.', cp ? '' : 'Weka CLICKPESA_* kwenye Render.');
     const orders = readJson('orders.json', []) || [];
-    const stuck = orders.filter(o => o.status === 'pending_azampay' && now - Date.parse(o.date || 0) > 2 * 3600e3);
+    const stuck = orders.filter(o => o.status === 'pending_clickpesa' && now - Date.parse(o.date || 0) > 2 * 3600e3);
     const manual = orders.filter(o => o.status === 'pending_manual');
     const oldManual = manual.filter(o => now - Date.parse(o.date || 0) > 24 * 3600e3);
-    add(stuck.length ? 'warn' : 'ok', 'stuck', 'Malipo yaliyokwama', stuck.length ? `${stuck.length} oda za AzamPay zimesubiri zaidi ya saa 2.` : 'Hakuna oda iliyokwama.', stuck.length ? 'Fungua tab ya Orders uangalie kama malipo yalifika.' : '');
+    add(stuck.length ? 'warn' : 'ok', 'stuck', 'Malipo yaliyokwama', stuck.length ? `${stuck.length} oda za ClickPesa zimesubiri zaidi ya saa 2.` : 'Hakuna oda iliyokwama.', stuck.length ? 'Fungua tab ya Orders uangalie kama malipo yalifika.' : '');
     add(oldManual.length ? 'bad' : manual.length ? 'warn' : 'ok', 'manual', 'Oda za malipo ya manual', manual.length ? `${manual.length} zinasubiri uthibitisho${oldManual.length ? ' (' + oldManual.length + ' zaidi ya saa 24 — wateja wanasubiri!)' : ''}.` : 'Hakuna zinazosubiri.', manual.length ? 'Thibitisha au kataa kwenye tab ya Orders.' : '');
     const prods = Object.values(readJson('products.json', {}) || {}), live = prods.filter(p => (p.status || 'live') === 'live' && (!p.section || p.section === 'shop'));
     const noPrice = live.filter(p => !p.free && !(Number(p.price) > 0)), noImg = live.filter(p => !p.imageUrl), freeNoLink = live.filter(p => p.free && !p.downloadLink && !(p.links || []).length);
