@@ -1,179 +1,356 @@
-/* LIFEISGAMETZ — Full working language switch (SW / EN)
- * Not a demo: changes header, search, sidebar, bottom nav, data-i18n nodes.
- * localStorage: zp_lang = 'sw' | 'en'
- */
+/* ============================================================
+   LIFEISGAMETZ — zp-i18n.js (V33.1)
+   Language switcher SW | EN — kamili kwa pages muhimu
+   ============================================================ */
 (function () {
-  var KEY = 'zp_lang';
-  var lang = (function () {
-    try {
-      var v = (localStorage.getItem(KEY) || 'sw').toLowerCase();
-      return v === 'en' || v === 'sw' ? v : 'sw';
-    } catch (e) { return 'sw'; }
-  })();
+  'use strict';
 
-  var NAV_SW = {
-    'Home': 'Nyumbani', 'Store': 'Duka', 'Games': 'Games',
-    'PSP Gaming': 'PSP Gaming', 'PS2 Gaming': 'PS2 Gaming', 'PS3 Gaming': 'PS3 Gaming',
-    'Nintendo Switch': 'Nintendo Switch', 'Android Gaming': 'Android Gaming', 'PC Gaming': 'PC Gaming',
-    'Winlator & GameHub': 'Winlator & GameHub', 'Free Games': 'Games za Bure',
-    'Sports News': 'Habari za Michezo', 'Sports TV': 'Sports TV', 'Trailers': 'Trailers',
-    'Movies': 'Filamu', 'Live Scores': 'Matokeo Live', 'Academy / Courses': 'Academy / Kozi',
-    'Cloud Gaming': 'Cloud Gaming', 'Community / Chat': 'Jamii / Chat', 'Health Assistant': 'Msaidizi wa Afya',
-    'AI Assistant': 'Msaidizi AI', 'Game Advisor (AI)': 'Mshauri wa Game (AI)',
-    'Wallet / Mpila': 'Pochi / Mpila', 'Marketplace': 'Marketplace', 'Wishlist': 'Wishlist',
-    'Cart': 'Kikapu', 'My Games / Library': 'Games Zangu', 'Profile': 'Wasifu',
-    'Steam Accounts': 'Akaunti za Steam', 'Tournaments': 'Mashindano',
-    'Youth Opportunities': 'Fursa za Vijana', 'Community Help': 'Msaada wa Jamii',
-    'My Orders': 'Oda Zangu', 'Game Requests': 'Maombi ya Game', 'Recommendations': 'Mapendekezo',
-    'Contact': 'Wasiliana', 'FAQ': 'Maswali', 'Terms & Refund': 'Sheria & Refund', 'Settings': 'Mipangilio',
-    'Ingia': 'Ingia', 'Sign in': 'Ingia', 'Toka': 'Toka', 'Log out': 'Toka',
-    'Admin Dashboard': 'Dashibodi ya Admin', 'Dashboard': 'Dashibodi', 'Command Center': 'Command Center',
-    'Mauzo': 'Mauzo', 'Payments': 'Malipo', 'Public Chat': 'Chat ya Umma', 'Wateja': 'Wateja',
-    'Bidhaa': 'Bidhaa', 'Hero Studio': 'Hero Studio', 'Requests': 'Maombi', 'Coupons': 'Kuponi',
-    'Usalama': 'Usalama', 'Web Content': 'Maudhui ya Web', 'Withdraw': 'Toa Pesa', 'Habari': 'Habari',
-    'Kelvin Gaming Agent': 'Kelvin Gaming Agent', 'AI Center': 'AI Center', 'Wageni (Live)': 'Wageni (Live)',
-    'Zana (Tools)': 'Zana', 'Faili (Storage)': 'Faili', 'Matangazo (Ads)': 'Matangazo',
-    'Timu / Admins': 'Timu / Admins', 'Mafunzo (Video)': 'Mafunzo', 'Media & Live': 'Media & Live', 'AI Builder': 'AI Builder'
-  };
-
-  var DICT = {
+  const DICT = {
     sw: {
-      'search.ph': 'Tafuta game, gift card, top-up...',
-      'home.platforms': 'Chagua Platform', 'home.popular': 'Games Maarufu', 'home.viewAll': 'Angalia Zote',
-      'home.trailers': '🎬 Trailers za Games Zote', 'home.more': 'Zaidi ya Gaming',
-      'home.ai': 'Msaidizi wa AI', 'home.ai.title': 'Uliza Chochote — Jibu Papo Hapo',
-      'home.ai.desc': 'AI inajua bei, bidhaa na mfumo wa malipo. Inakusaidia kununua au kutatua tatizo.',
-      'home.pay': 'Njia za Malipo',
-      'home.pay.desc': 'Lipa kwa simu (ClickPesa), Visa/Mastercard, PayPal, au scan QR — malipo yanathibitishwa automatically.',
-      'trl.loading': 'Inapakia trailers…', 'trl.empty': 'Bado hakuna trailers',
-      'trl.empty.hint': 'Admin akiweka Trailer URL kwenye game, zitaonekana hapa.',
-      'trl.cinema': 'Sinema →', 'trl.retry': '↻ Jaribu tena'
+      /* Nav */
+      'nav.home': 'Home',
+      'nav.games': 'Duka la Games',
+      'nav.free': 'Games za Bure',
+      'nav.cloud': 'Cloud Gaming',
+      'nav.scores': 'Live Scores',
+      'nav.movies': 'Movies',
+      'nav.trailers': 'Trailers',
+      'nav.tournaments': 'Mashindano',
+      'nav.orders': 'Oda Zangu',
+      'nav.wallet': 'Wallet',
+      'nav.wishlist': 'Wishlist',
+      'nav.profile': 'Wasifu',
+      'nav.academy': 'Academy',
+      'nav.ai': 'AI Assistant',
+      'nav.community': 'Jumuiya',
+      'nav.help': 'Msaada & FAQ',
+      'nav.cart': 'Kikapu',
+      'sec.kuu': 'Kuu',
+      'sec.burudani': 'Burudani',
+      'sec.akaunti': 'Akaunti',
+      'sec.zaidi': 'Zaidi',
+      'search.placeholder': 'Tafuta games, movies...',
+
+      /* Cart */
+      'cart.title': 'Kikapu Chako',
+      'cart.subtitle': 'Angalia bidhaa kisha uendelee kulipa.',
+      'cart.checkout': 'Endelea Kulipa',
+      'cart.empty': 'Kikapu chako ni tupu',
+      'cart.empty.hint': 'Ongeza games, top-up au muda wa kucheza, kisha urudi hapa kulipa.',
+      'cart.shop': 'Nenda Dukani',
+      'cart.continue': 'Endelea kununua',
+      'cart.summary': 'Muhtasari',
+      'cart.total': 'Jumla',
+      'cart.secure': 'Malipo Salama • SSL Encryption',
+      'cart.methods': 'Njia za Kulipa',
+      'cart.back': 'Rudi Cart',
+
+      /* Checkout / Pay */
+      'pay.title': 'Malipo Salama',
+      'pay.subtitle': 'ClickPesa • M-Pesa, Airtel, Mix by YAS, Halo & Card + PayPal',
+      'pay.step1': '1. Chagua Njia ya Malipo',
+      'pay.step2': '2. Taarifa Zako',
+      'pay.phone': 'Namba ya Simu',
+      'pay.phone.hint': 'Tumia namba iliyosajiliwa kwenye mtandao uliochagua',
+      'pay.phone.paypal': 'Si lazima kwa PayPal — email inatosha',
+      'pay.name': 'Jina Kamili',
+      'pay.email': 'Email',
+      'pay.method': 'Njia ya Malipo',
+      'pay.now': 'Lipa Sasa',
+      'pay.processing': 'Inatuma ombi...',
+      'pay.paypal.opening': 'Inafungua PayPal...',
+      'pay.success': 'Malipo yamefanikiwa!',
+      'pay.pending': 'Subiri uthibitisho...',
+      'pay.failed': 'Malipo yameshindikana',
+      'pay.secure.clickpesa': 'Malipo yanalindwa na ClickPesa • SSL Encryption',
+      'pay.secure.paypal': 'Malipo yanalindwa na PayPal • SSL Encryption',
+      'pay.secure.card': 'Malipo ya kadi kupitia ClickPesa • SSL Encryption',
+      'pay.summary': 'Muhtasari wa Oda',
+      'pay.total': 'Jumla',
+      'pay.benefits': 'Unachopata',
+      'pay.benefit1': 'Delivery ya papo hapo baada ya malipo',
+      'pay.benefit2': 'Download links / Account credentials',
+      'pay.benefit3': 'Oda inaonekana kwenye My Orders',
+      'pay.benefit4': 'Support 24/7 kama kuna tatizo',
+      'pay.sent': 'Ombi limetumwa kwenye simu yako',
+      'pay.pin': 'Weka PIN yako kwenye simu kukamilisha malipo.',
+      'pay.card.follow': 'Fuata maelekezo ya malipo ya kadi.',
+      'pay.view.orders': 'Angalia Oda Zangu',
+      'pay.retry': 'Jaribu Tena',
+      'pay.empty.cart': 'Kikapu ni tupu.',
+      'pay.need.phone': 'Weka namba ya simu sahihi (mf. 07XX XXX XXX).',
+      'pay.need.name': 'Weka jina lako kamili.',
+      'pay.need.email': 'Weka email sahihi kwa malipo ya PayPal.',
+      'pay.network.error': 'Hitilafu ya mtandao. Hakikisha una internet na jaribu tena.',
+
+      /* Orders */
+      'orders.title': 'My Orders',
+      'orders.subtitle': 'Bidhaa ulizonunua, hali ya malipo, download na credentials.',
+      'orders.all': 'Zote',
+      'orders.ok': 'Zilizothibitishwa',
+      'orders.wait': 'Zinazosubiri',
+      'orders.bad': 'Zenye tatizo',
+      'orders.total.orders': 'Oda zote',
+      'orders.confirmed': 'Zilizothibitishwa',
+      'orders.pending': 'Zinazosubiri',
+      'orders.spent': 'Jumla uliyolipa',
+      'orders.login': 'Ingia kwanza',
+      'orders.login.hint': 'Oda na download zinaonekana baada ya kuingia.',
+      'orders.empty': 'Hujawahi kununua bado',
+      'orders.empty.hint': 'Bidhaa ulizonunua zitaonekana hapa baada ya malipo.',
+      'orders.go.shop': 'Nenda Dukani',
+      'orders.refresh': 'Refresh',
+      'orders.show.account': 'Onyesha Account',
+      'orders.download': 'Download',
+      'orders.copy': 'Nakili',
+      'orders.copied': 'Imenakiliwa',
+      'orders.show': 'Onyesha',
+      'orders.hide': 'Ficha',
+      'orders.note.wait': 'Malipo bado yanathibitishwa. Ukurasa unasasisha kiotomatiki — usilipie tena.',
+      'orders.note.manual': 'Admin anathibitisha malipo yako. Subiri kidogo.',
+      'orders.note.fail': 'Malipo hayakufanikiwa. Unaweza kujaribu tena dukani.',
+
+      /* Success */
+      'success.checking': 'Tunahakiki malipo yako...',
+      'success.checking.hint': 'Subiri kidogo — usifunge ukurasa.',
+      'success.ok': 'Malipo yamefanikiwa!',
+      'success.ok.hint': 'Asante. Bidhaa zako ziko tayari kwenye My Orders.',
+      'success.fail': 'Malipo hayajakamilika',
+      'success.fail.hint': 'Jaribu tena au chagua njia nyingine ya malipo.',
+      'success.wait.long': 'Bado tunangoja uthibitisho',
+      'success.wait.long.hint': 'Angalia My Orders baadaye — oda itaonekana automatic ikithibitishwa.',
+      'success.open.orders': 'Fungua My Orders',
+      'success.continue': 'Endelea kununua',
+      'success.retry': 'Jaribu tena',
+      'success.step.next': 'Hatua zinazofuata',
+
+      /* Movies */
+      'movies.title': 'Movies',
+      'movies.subtitle': 'Video library — chagua movie na uangalie hapa hapa.',
+      'movies.search': 'Tafuta movie...',
+      'movies.all': 'Zote',
+      'movies.sort.new': 'Mpya kwanza',
+      'movies.sort.az': 'A – Z',
+      'movies.sort.year': 'Mwaka',
+      'movies.watch': 'Tazama Sasa',
+      'movies.new': 'MPYA',
+      'movies.empty': 'Hakuna movie bado',
+      'movies.empty.search': 'Hakuna movie iliyopatikana',
+      'movies.error': 'Imeshindikana kupakia movies',
+      'movies.retry': 'Jaribu tena',
+      'movies.none.video': 'Video haipatikani',
+
+      /* Scores */
+      'scores.title': 'Live Scores',
+      'scores.subtitle': 'Matokeo ya mechi kwa wakati halisi',
+      'scores.live': 'Live',
+      'scores.today': 'Leo',
+      'scores.upcoming': 'Zinazokuja',
+      'scores.ended': 'Zimeisha',
+      'scores.loading': 'Inapakia matokeo...',
+      'scores.empty': 'Hakuna mechi',
+      'scores.empty.hint': 'Hakuna mechi zinazolingana na chaguo lako sasa hivi.',
+      'scores.refresh': 'Refresh',
+      'scores.all.leagues': 'Ligi Zote',
+      'scores.updated': 'Imesasishwa',
+
+      /* Common */
+      'common.home': 'Home',
+      'common.login': 'Ingia',
+      'common.shop': 'Duka',
+      'common.loading': 'Inapakia...',
+      'common.error.network': 'Hitilafu ya mtandao',
+      'common.back': 'Rudi'
     },
+
     en: {
-      'search.ph': 'Search games, gift cards, top-up...',
-      'home.platforms': 'Choose Platform', 'home.popular': 'Popular Games', 'home.viewAll': 'View All',
-      'home.trailers': '🎬 Game Trailers', 'home.more': 'More than Gaming',
-      'home.ai': 'AI Assistant', 'home.ai.title': 'Ask Anything — Instant Answers',
-      'home.ai.desc': 'AI knows prices, products and payments. It helps you buy or fix issues.',
-      'home.pay': 'Payment Methods',
-      'home.pay.desc': 'Pay by mobile money (ClickPesa), Visa/Mastercard, PayPal, or scan QR — payments confirm automatically.',
-      'trl.loading': 'Loading trailers…', 'trl.empty': 'No trailers yet',
-      'trl.empty.hint': 'Trailers appear when admin adds a Trailer URL on a game.',
-      'trl.cinema': 'Cinema →', 'trl.retry': '↻ Retry'
+      /* Nav */
+      'nav.home': 'Home',
+      'nav.games': 'Games Store',
+      'nav.free': 'Free Games',
+      'nav.cloud': 'Cloud Gaming',
+      'nav.scores': 'Live Scores',
+      'nav.movies': 'Movies',
+      'nav.trailers': 'Trailers',
+      'nav.tournaments': 'Tournaments',
+      'nav.orders': 'My Orders',
+      'nav.wallet': 'Wallet',
+      'nav.wishlist': 'Wishlist',
+      'nav.profile': 'Profile',
+      'nav.academy': 'Academy',
+      'nav.ai': 'AI Assistant',
+      'nav.community': 'Community',
+      'nav.help': 'Help & FAQ',
+      'nav.cart': 'Cart',
+      'sec.kuu': 'Main',
+      'sec.burudani': 'Entertainment',
+      'sec.akaunti': 'Account',
+      'sec.zaidi': 'More',
+      'search.placeholder': 'Search games, movies...',
+
+      /* Cart */
+      'cart.title': 'Your Cart',
+      'cart.subtitle': 'Review items then proceed to pay.',
+      'cart.checkout': 'Proceed to Pay',
+      'cart.empty': 'Your cart is empty',
+      'cart.empty.hint': 'Add games, top-ups or playtime, then come back to pay.',
+      'cart.shop': 'Go to Store',
+      'cart.continue': 'Continue shopping',
+      'cart.summary': 'Summary',
+      'cart.total': 'Total',
+      'cart.secure': 'Secure Payment • SSL Encryption',
+      'cart.methods': 'Payment methods',
+      'cart.back': 'Back to Cart',
+
+      /* Checkout / Pay */
+      'pay.title': 'Secure Payment',
+      'pay.subtitle': 'ClickPesa • M-Pesa, Airtel, Mix by YAS, Halo & Card + PayPal',
+      'pay.step1': '1. Choose Payment Method',
+      'pay.step2': '2. Your Details',
+      'pay.phone': 'Phone Number',
+      'pay.phone.hint': 'Use the number registered on the selected network',
+      'pay.phone.paypal': 'Optional for PayPal — email is enough',
+      'pay.name': 'Full Name',
+      'pay.email': 'Email',
+      'pay.method': 'Payment Method',
+      'pay.now': 'Pay Now',
+      'pay.processing': 'Sending request...',
+      'pay.paypal.opening': 'Opening PayPal...',
+      'pay.success': 'Payment successful!',
+      'pay.pending': 'Waiting for confirmation...',
+      'pay.failed': 'Payment failed',
+      'pay.secure.clickpesa': 'Secured by ClickPesa • SSL Encryption',
+      'pay.secure.paypal': 'Secured by PayPal • SSL Encryption',
+      'pay.secure.card': 'Card payment via ClickPesa • SSL Encryption',
+      'pay.summary': 'Order Summary',
+      'pay.total': 'Total',
+      'pay.benefits': 'What you get',
+      'pay.benefit1': 'Instant delivery after payment',
+      'pay.benefit2': 'Download links / Account credentials',
+      'pay.benefit3': 'Order appears in My Orders',
+      'pay.benefit4': '24/7 support if anything goes wrong',
+      'pay.sent': 'Request sent to your phone',
+      'pay.pin': 'Enter your PIN on the phone to complete payment.',
+      'pay.card.follow': 'Follow the card payment instructions.',
+      'pay.view.orders': 'View My Orders',
+      'pay.retry': 'Try Again',
+      'pay.empty.cart': 'Cart is empty.',
+      'pay.need.phone': 'Enter a valid phone number (e.g. 07XX XXX XXX).',
+      'pay.need.name': 'Enter your full name.',
+      'pay.need.email': 'Enter a valid email for PayPal.',
+      'pay.network.error': 'Network error. Check your connection and try again.',
+
+      /* Orders */
+      'orders.title': 'My Orders',
+      'orders.subtitle': 'Purchases, payment status, downloads and credentials.',
+      'orders.all': 'All',
+      'orders.ok': 'Confirmed',
+      'orders.wait': 'Pending',
+      'orders.bad': 'Issues',
+      'orders.total.orders': 'All orders',
+      'orders.confirmed': 'Confirmed',
+      'orders.pending': 'Pending',
+      'orders.spent': 'Total paid',
+      'orders.login': 'Sign in first',
+      'orders.login.hint': 'Orders and downloads appear after you sign in.',
+      'orders.empty': 'No purchases yet',
+      'orders.empty.hint': 'Items you buy will show up here after payment.',
+      'orders.go.shop': 'Go to Store',
+      'orders.refresh': 'Refresh',
+      'orders.show.account': 'Show Account',
+      'orders.download': 'Download',
+      'orders.copy': 'Copy',
+      'orders.copied': 'Copied',
+      'orders.show': 'Show',
+      'orders.hide': 'Hide',
+      'orders.note.wait': 'Payment is still being confirmed. This page auto-refreshes — do not pay again.',
+      'orders.note.manual': 'An admin is confirming your payment. Please wait.',
+      'orders.note.fail': 'Payment did not succeed. You can try again in the store.',
+
+      /* Success */
+      'success.checking': 'Verifying your payment...',
+      'success.checking.hint': 'Please wait — do not close this page.',
+      'success.ok': 'Payment successful!',
+      'success.ok.hint': 'Thank you. Your items are ready in My Orders.',
+      'success.fail': 'Payment not completed',
+      'success.fail.hint': 'Try again or choose another payment method.',
+      'success.wait.long': 'Still waiting for confirmation',
+      'success.wait.long.hint': 'Check My Orders later — the order will appear automatically when confirmed.',
+      'success.open.orders': 'Open My Orders',
+      'success.continue': 'Continue shopping',
+      'success.retry': 'Try again',
+      'success.step.next': 'Next steps',
+
+      /* Movies */
+      'movies.title': 'Movies',
+      'movies.subtitle': 'Video library — pick a movie and watch here.',
+      'movies.search': 'Search movies...',
+      'movies.all': 'All',
+      'movies.sort.new': 'Newest first',
+      'movies.sort.az': 'A – Z',
+      'movies.sort.year': 'Year',
+      'movies.watch': 'Watch Now',
+      'movies.new': 'NEW',
+      'movies.empty': 'No movies yet',
+      'movies.empty.search': 'No movies found',
+      'movies.error': 'Failed to load movies',
+      'movies.retry': 'Try again',
+      'movies.none.video': 'Video not available',
+
+      /* Scores */
+      'scores.title': 'Live Scores',
+      'scores.subtitle': 'Live football results in real time',
+      'scores.live': 'Live',
+      'scores.today': 'Today',
+      'scores.upcoming': 'Upcoming',
+      'scores.ended': 'Finished',
+      'scores.loading': 'Loading scores...',
+      'scores.empty': 'No matches',
+      'scores.empty.hint': 'No matches match your current filters.',
+      'scores.refresh': 'Refresh',
+      'scores.all.leagues': 'All leagues',
+      'scores.updated': 'Updated',
+
+      /* Common */
+      'common.home': 'Home',
+      'common.login': 'Sign in',
+      'common.shop': 'Store',
+      'common.loading': 'Loading...',
+      'common.error.network': 'Network error',
+      'common.back': 'Back'
     }
   };
 
-  function t(key) {
-    var d = DICT[lang] || DICT.sw;
-    if (d[key] != null) return d[key];
-    if (DICT.sw[key] != null) return DICT.sw[key];
-    return key;
+  function t(key, lang) {
+    const L = lang || localStorage.getItem('zp_lang') || 'sw';
+    const dict = DICT[L] || DICT.sw;
+    return dict[key] != null ? dict[key] : (DICT.sw[key] != null ? DICT.sw[key] : key);
   }
 
-  function navLabel(englishName) {
-    if (lang === 'en') return englishName;
-    return NAV_SW[englishName] != null ? NAV_SW[englishName] : englishName;
-  }
-
-  function translateNavSpans(root) {
-    root = root || document;
-    root.querySelectorAll('.zp-nav-item span, .zp-bottom-nav a span, .zp-side-foot a span').forEach(function (span) {
-      var en = span.getAttribute('data-en') || span.textContent.trim();
-      if (!span.getAttribute('data-en')) span.setAttribute('data-en', en);
-      span.textContent = navLabel(en);
+  function apply(lang) {
+    const L = lang || localStorage.getItem('zp_lang') || 'sw';
+    const dict = DICT[L] || DICT.sw;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] != null) el.textContent = dict[key];
     });
-    root.querySelectorAll('.zp-menu a').forEach(function (a) {
-      var span = a.childNodes;
-      // text node after icon
-      a.childNodes.forEach(function (n) {
-        if (n.nodeType === 3 && n.textContent.trim()) {
-          var en = a.getAttribute('data-en') || n.textContent.trim();
-          if (!a.getAttribute('data-en')) a.setAttribute('data-en', en);
-          n.textContent = navLabel(en);
-        }
-      });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (dict[key] != null) el.placeholder = dict[key];
     });
-    root.querySelectorAll('a.zp-btn span.lbl, .zp-btn .lbl').forEach(function (el) {
-      var en = el.getAttribute('data-en') || el.textContent.trim();
-      if (!el.getAttribute('data-en')) el.setAttribute('data-en', en);
-      if (lang === 'en') el.textContent = (en === 'Ingia' ? 'Sign in' : en);
-      else el.textContent = (en === 'Sign in' ? 'Ingia' : navLabel(en));
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      if (dict[key] != null) el.title = dict[key];
     });
+    // option elements
+    document.querySelectorAll('option[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] != null) el.textContent = dict[key];
+    });
+    document.documentElement.lang = L;
+    try { localStorage.setItem('zp_lang', L); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('zp:lang', { detail: { lang: L } }));
   }
 
-  function apply(root) {
-    root = root || document;
-    root.querySelectorAll('[data-i18n]').forEach(function (el) {
-      var k = el.getAttribute('data-i18n');
-      if (k) el.textContent = t(k);
-    });
-    root.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
-      var k = el.getAttribute('data-i18n-placeholder');
-      if (k) el.setAttribute('placeholder', t(k));
-    });
-    var search = document.getElementById('zpGlobalSearch');
-    if (search) search.setAttribute('placeholder', t('search.ph'));
-    translateNavSpans(root);
-    document.documentElement.lang = lang === 'en' ? 'en' : 'sw';
-    document.querySelectorAll('.zp-lang-btn').forEach(function (b) {
-      var on = b.getAttribute('data-lang') === lang;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
-  function setLang(next) {
-    next = (next || 'sw').toLowerCase();
-    if (next !== 'en' && next !== 'sw') next = 'sw';
-    lang = next;
-    try { localStorage.setItem(KEY, lang); } catch (e) {}
-    apply(document);
-    window.dispatchEvent(new CustomEvent('zp:lang', { detail: { lang: lang } }));
-  }
-
-  function ensureCss() {
-    if (document.getElementById('zp-i18n-css')) return;
-    var s = document.createElement('style');
-    s.id = 'zp-i18n-css';
-    s.textContent =
-      '.zp-lang-switch{display:inline-flex;align-items:center;gap:2px;background:rgba(8,12,28,.95);border:1px solid rgba(0,229,255,.35);border-radius:999px;padding:3px;flex-shrink:0;box-shadow:0 0 18px rgba(0,229,255,.12)}' +
-      '.zp-lang-btn{appearance:none;border:0;background:transparent;color:#9db0da;font:800 11px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer;letter-spacing:.08em;transition:all .15s}' +
-      '.zp-lang-btn.on{background:linear-gradient(135deg,#7c3aff,#00e5ff);color:#06060c;box-shadow:0 2px 14px rgba(0,229,255,.35)}' +
-      '.zp-lang-btn:hover:not(.on){color:#fff;background:rgba(255,255,255,.06)}';
-    (document.head || document.documentElement).appendChild(s);
-  }
-
-  function makeSwitch() {
-    ensureCss();
-    var box = document.createElement('div');
-    box.className = 'zp-lang-switch';
-    box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Language');
-    box.innerHTML =
-      '<button type="button" class="zp-lang-btn' + (lang === 'sw' ? ' on' : '') + '" data-lang="sw" title="Kiswahili">SW</button>' +
-      '<button type="button" class="zp-lang-btn' + (lang === 'en' ? ' on' : '') + '" data-lang="en" title="English">EN</button>';
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-lang]');
-      if (!b) return;
-      setLang(b.getAttribute('data-lang'));
-    });
-    return box;
-  }
-
-  function mountInHeader(actionsEl) {
-    if (!actionsEl) return;
-    if (actionsEl.querySelector('.zp-lang-switch')) { apply(document); return; }
-    actionsEl.insertBefore(makeSwitch(), actionsEl.firstChild);
-    apply(document);
-  }
-
-  window.ZPi18n = {
-    t: t, navLabel: navLabel, get lang() { return lang; },
-    setLang: setLang, apply: apply, makeSwitch: makeSwitch,
-    mountInHeader: mountInHeader, translateNavSpans: translateNavSpans
-  };
-
-  function boot() { ensureCss(); apply(document); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  window.ZPi18n = { apply, t, DICT };
 })();
