@@ -1,0 +1,2 @@
+function api(u,body){return fetch(u,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:localStorage.getItem('gamehubToken')||''},body:body?JSON.stringify(body):undefined}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||'Hitilafu');return d})}
+function el(tag,text,parent){const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.appendChild(e);if(tag==='button'){e.type='button';e.className='zp-btn'}return e}

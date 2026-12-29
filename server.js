@@ -25,7 +25,7 @@ app.get('/healthz', (req, res) => res.json({ ok: true, uptime: Math.round(proces
 app.get('/readyz', (req, res) => (_lagMs > 2000 ? res.status(503) : res).json({ ready: _lagMs <= 2000, eventLoopLagMs: _lagMs }));
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|zpvoice\.js|zpstorage\.js|s3sign\.js|kelvin\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example|sql))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|zpvoice\.js|zpstorage\.js|zpmail\.js|tools\/|s3sign\.js|kelvin\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example|sql))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -2994,21 +2994,37 @@ const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, co
 
 // 💳 PayPal na Mastercard/Visa. Bei inahesabiwa na server; USD_TZS_RATE = TZS kwa dola 1.
 const usdOf = tzs => { const r = Number(process.env.USD_TZS_RATE); return r > 0 ? (Math.ceil(tzs / r * 100) / 100).toFixed(2) : null; };
-const PP_BASE = String(process.env.PAYPAL_MODE).toLowerCase() === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+const ppSecret = () => String(process.env.PAYPAL_CLIENT_SECRET || process.env.PAYPAL_SECRET || '').trim();
+const ppId = () => String(process.env.PAYPAL_CLIENT_ID || '').trim();
+let ppBase = null;
+async function ppToken() { // PAYPAL_MODE isipowekwa, inatambua yenyewe kama keys ni live au sandbox
+  const mode = String(process.env.PAYPAL_MODE || '').toLowerCase().trim();
+  const live = 'https://api-m.paypal.com', sand = 'https://api-m.sandbox.paypal.com';
+  for (const base of mode === 'live' ? [live] : mode === 'sandbox' ? [sand] : [live, sand]) {
+    const t = await (await fetch(base + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(ppId() + ':' + ppSecret()).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' })).json();
+    if (t.access_token) { ppBase = base; return t.access_token; }
+  }
+  throw new Error('PayPal imekataa keys (hakiki CLIENT_ID, SECRET na PAYPAL_MODE)');
+}
 async function ppCall(path, body) {
-  const auth = Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_CLIENT_SECRET).toString('base64');
-  const t = await (await fetch(PP_BASE + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' })).json();
-  if (!t.access_token) throw new Error('PayPal keys si sahihi');
-  const r = await fetch(PP_BASE + path, { method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const token = await ppToken();
+  const r = await fetch(ppBase + path, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   return r.json();
 }
+app.get('/api/admin/pay-check', requireAdmin, async (req, res) => {
+  const out = {};
+  try { await getClickPesaToken(true); out.clickpesa = 'SAWA'; } catch (e) { out.clickpesa = e.message; }
+  try { if (!ppId() || !ppSecret()) throw new Error('PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET hazipo'); await ppToken(); out.paypal = 'SAWA (' + (ppBase.includes('sandbox') ? 'sandbox - majaribio' : 'live') + ')'; } catch (e) { out.paypal = e.message; }
+  out.usdRate = Number(process.env.USD_TZS_RATE) > 0 ? 'SAWA' : 'USD_TZS_RATE haipo (PayPal na kadi hazitafanya kazi)';
+  res.json(out);
+});
 app.post('/api/pay/:how', async (req, res) => {
   const user = getUserByToken(req); if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
   try {
     const how = req.params.how; if (how !== 'paypal' && how !== 'card') return res.status(404).json({ error: 'Njia haipo' });
     const calc = priceCart(req.body.items, req.body.coupon); if (calc.error) return res.status(400).json({ error: calc.error });
     const usd = usdOf(calc.total); if (!usd) return res.status(503).json({ error: 'USD_TZS_RATE haijawekwa kwenye Render' });
-    if (how === 'paypal' && !(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)) return res.status(503).json({ error: 'PayPal haijawekwa' });
+    if (how === 'paypal' && !(ppId() && ppSecret())) return res.status(503).json({ error: 'PayPal haijawekwa' });
     const ref = 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase();
     const order = { tx_ref: ref, customer: user.email, customerName: user.name, amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, items: calc.items, date: new Date().toISOString() };
     const base = (process.env.PUBLIC_URL || 'https://' + req.get('host')).replace(/\/+$/, '');
@@ -3018,7 +3034,7 @@ app.post('/api/pay/:how', async (req, res) => {
       url = ((d.links || []).find(l => l.rel === 'approve') || {}).href;
       Object.assign(order, { provider: 'PayPal', status: 'pending_paypal', paypalId: d.id, usd });
     } else {
-      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: await getClickPesaToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
+      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: cpAuth(await getClickPesaToken()), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
       url = d.cardPaymentLink; if (!url) console.error('ClickPesa card:', d);
       Object.assign(order, { provider: 'ClickPesa', status: 'pending_clickpesa', cardUsd: Number(usd) });
     }
@@ -3081,6 +3097,8 @@ app.use((err, req, res, next) => {
 });
 
 // ═══════════ START SERVER ═══════════
+require('./zpmail')(app, { readJson, writeJson, getUserByToken, requireAdmin });
+if (!TRACKED_FILES.includes('mail.json')) TRACKED_FILES.push('mail.json');
 restoreFromSupabase()
   .then(() => ensureMediaBucket())
   .catch(err => console.error('☁️ Imeshindwa kurudisha data kutoka Supabase:', err.message))

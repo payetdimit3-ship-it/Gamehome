@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Cloud Email</title><link rel="stylesheet" href="/zp-gaming-theme.css"><style>body{background:#0b0b1a;color:#fff;font-family:system-ui;max-width:640px;margin:auto;padding:16px}section{border:1px solid #334;border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}input,textarea{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px}button{margin:4px}video{width:100%}pre{white-space:pre-wrap}</style></head><body><a href="/cloud-gaming.html" style="color:#22d3ee">← Cloud Gaming</a><h1>📧 Free Cloud Email</h1><p id="msg"></p>
+<section id="act"></section><div id="boxes"></div><section><h3>Maelezo</h3><pre id="info"></pre><video id="vid" controls hidden></video></section>
+<script src="/zpmail-ui.js"></script><script>
+const $=i=>document.getElementById(i);let built=false,last='';
+function say(t){$('msg').textContent=t}
+function buy(id,name,price){localStorage.setItem('gamehubCart',JSON.stringify([{id,name,price,num:price,qty:1}]));location.href='/checkout.html'}
+function load(){api('/api/mail').then(d=>{
+ const r=d.rights,c=d.cfg;
+ if(!d.ready)say('Huduma bado haijawashwa.');
+ const sig=JSON.stringify([r,c]);
+ if(!built||sig!==last){built=true;last=sig;const a=$('act');a.textContent='';
+  el('p',r.unlimited?'⭐ Unlimited':r.free?'🎁 Una email 1 ya bure':'Email ulizobakiza: '+r.credits,a);
+  el('p','Kila email inakaa saa '+c.hours,a);
+  el('button','➕ Pata email mpya',a).onclick=()=>api('/api/mail/new',{}).then(load).catch(e=>say(e.message));
+  if(!r.unlimited){el('button','Nunua 1 — TZS '+c.price,a).onclick=()=>buy('mail-one','Cloud Email 1',c.price);
+   el('button','Unlimited — TZS '+c.unlimited,a).onclick=()=>buy('mail-unlimited','Cloud Email Unlimited',c.unlimited);
+   const i=el('input','',a);i.placeholder='Weka code ya bure';el('button','Tumia code',a).onclick=()=>api('/api/mail/redeem',{code:i.value}).then(load).catch(e=>say(e.message));}
+  $('info').textContent=c.info||'1. Bonyeza "Pata email mpya".\n2. Nakili email, iweke unapojisajili.\n3. Rudi hapa, code itatokea yenyewe.';
+  if(c.video){$('vid').src=c.video;$('vid').hidden=false}}
+ const box=$('boxes');box.textContent='';
+ d.boxes.forEach(b=>{const s=el('section','',box);el('h3',b.address,s);
+  el('button','📋 Nakili',s).onclick=()=>navigator.clipboard.writeText(b.address).then(()=>say('Imenakiliwa'));
+  el('p','Inaisha: '+new Date(b.exp).toLocaleString(),s);if(!b.msgs.length)el('p','⏳ Inasubiri barua...',s);
+  b.msgs.forEach(m=>{el('p',m.from+' — '+m.subject,s);if(m.code){el('h2','Code: '+m.code,s);el('button','Nakili code',s).onclick=()=>navigator.clipboard.writeText(m.code)}el('pre',m.text,s)})})
+}).catch(e=>{say(e.message);if(/Ingia/.test(e.message))location.href='/login.html'})}
+load();setInterval(()=>{if(!document.hidden)load()},7000);
+</script></body></html>
