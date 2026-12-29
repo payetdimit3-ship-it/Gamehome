@@ -56,7 +56,7 @@
             else { m.querySelector('#admErr').textContent = r.error || 'Imeshindwa. Jaribu tena.'; if (r.wait) { G.disabled = false; G.textContent = '⬇️ Jaribu tena'; } }
           }).catch(function () { m.querySelector('#admErr').textContent = 'Hitilafu ya mtandao.'; G.disabled = false; G.textContent = '⬇️ Jaribu tena'; });
         };
-      }).catch(function () { reject(new Error('Hitilafu ya mtandao — ads API haipatikani. Jaribu tena.')); });
+      }).catch(function () { reject(new Error('Hitilafu ya mtandao')); });
     });
   };
   ZP.unlockButton = function (p, cls) {

@@ -60,7 +60,7 @@
     root.innerHTML = '<section class="h3d" aria-label="Karibu LIFEISGAMETZ">' +
       '<div class="h3d-copy"><span class="h3d-eyebrow">DUKA LA GAMING TANZANIA</span>' +
       '<h1>Games zote. <em>Bei nafuu.</em> Papo hapo.</h1>' +
-      '<p>PC, PSP, PS2, Android, Switch na Cloud Gaming — pakua games za bure, nunua kwa M-Pesa, Mix by Yas na Airtel Money, na ufuate trailers mpya kila siku.</p>' +
+      '<p>PC, PSP, PS2, Android, Switch na Cloud Gaming — pakua games za bure, nunua kwa M-Pesa, Tigo Pesa na Airtel Money, na ufuate trailers mpya kila siku.</p>' +
       '<div class="h3d-cta"><a class="zp-btn" href="shop.html">Nunua Games</a><a class="zp-btn ghost" href="free-games.html">Games za Bure</a></div>' +
       '<div class="h3d-stats" id="h3dStats"><div><b>—</b><span>Games</span></div><div><b>—</b><span>Za bure</span></div><div><b>—</b><span>Trailers</span></div></div></div>' +
       '<div class="h3d-stage" id="h3dStage"><div class="h3d-scene" id="h3dScene"><div class="h3d-plate"></div>' +
