@@ -3044,17 +3044,19 @@ app.post('/api/pay/:how', async (req, res) => {
     const ref = 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase();
     const order = { tx_ref: ref, customer: user.email, customerName: user.name, amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, items: calc.items, date: new Date().toISOString() };
     const base = (process.env.PUBLIC_URL || 'https://' + req.get('host')).replace(/\/+$/, '');
-    let url;
+    let url, why = '';
     if (how === 'paypal') {
       const d = await ppCall('/v2/checkout/orders', { intent: 'CAPTURE', purchase_units: [{ reference_id: ref, amount: { currency_code: 'USD', value: usd } }], application_context: { return_url: base + '/api/paypal/return?ref=' + ref, cancel_url: base + '/checkout.html' } });
-      url = ((d.links || []).find(l => l.rel === 'approve') || {}).href;
+      url = ((d.links || []).find(l => l.rel === 'approve' || l.rel === 'payer-action') || {}).href;
+      if (!url) { why = 'PayPal: ' + (d.details?.[0]?.issue || d.name || d.error || 'hakuna jibu') + ' - ' + (d.details?.[0]?.description || d.message || d.error_description || ''); console.error(why); }
       Object.assign(order, { provider: 'PayPal', status: 'pending_paypal', paypalId: d.id, usd });
     } else {
-      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: cpAuth(await getClickPesaToken()), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
-      url = d.cardPaymentLink; if (!url) console.error('ClickPesa card:', d);
+      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: cpAuth(await getClickPesaToken()), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(req.body.phone || user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
+      url = d.cardPaymentLink;
+      if (!url) { why = 'ClickPesa kadi: ' + [].concat(d.message || d.error || 'hakuna jibu').join(', '); console.error(why); }
       Object.assign(order, { provider: 'ClickPesa', status: 'pending_clickpesa', cardUsd: Number(usd) });
     }
-    if (!url) return res.status(400).json({ error: 'Malipo hayakuanza. Angalia keys na logs za Render.' });
+    if (!url) return res.status(400).json({ error: String(why || 'Malipo hayakuanza.').slice(0, 300) });
     const orders = readJson('orders.json', []); orders.push(order); await writeJson('orders.json', orders); await useCoupon(calc.couponCode);
     res.json({ success: true, url, usd });
   } catch (e) { console.error('pay:', e.message); res.status(500).json({ error: 'Malipo yameshindikana: ' + e.message }); }
