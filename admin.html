@@ -1749,7 +1749,7 @@
     // 🌐 WEB CONTENT
     function addPayNumRow(n, num, name) {
       const row = document.createElement('div'); row.className = 'pn-row'; row.style.cssText = 'display:grid;grid-template-columns:1fr 1.2fr 1.2fr auto;gap:6px';
-      row.innerHTML = '<select class="pn-net"><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>HaloPesa</option><option>Benki</option></select><input class="pn-num" placeholder="Namba (mf. 0786 095 758)" inputmode="tel"><input class="pn-name" placeholder="Jina la akaunti" maxlength="40"><button type="button" class="btn-remove" aria-label="Ondoa">✖</button>';
+      row.innerHTML = '<select class="pn-net"><option>M-Pesa</option><option>Mix by Yas</option><option>Airtel Money</option><option>HaloPesa</option><option>Benki</option></select><input class="pn-num" placeholder="Namba (mf. 0786 095 758)" inputmode="tel"><input class="pn-name" placeholder="Jina la akaunti" maxlength="40"><button type="button" class="btn-remove" aria-label="Ondoa">✖</button>';
       row.querySelector('.pn-net').value = n || 'M-Pesa'; row.querySelector('.pn-num').value = num || ''; row.querySelector('.pn-name').value = name || '';
       row.querySelector('button').addEventListener('click', () => row.remove());
       document.getElementById('payNumRows').appendChild(row);
@@ -2897,5 +2897,6 @@
   <script src="zoneplay-shell.js"></script>
 <script src="zp-ai-upload.js"></script>
 <script src="/zp-translate.js" defer></script>
+<script src="/zp-movie-upload.js" defer></script>
 </body>
 </html>
