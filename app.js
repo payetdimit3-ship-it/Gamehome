@@ -1,6 +1,6 @@
-// ============ LIFEISGAMETZ APP.JS (ClickPesa + Cart + Auth State) V33 ============
+// ============ GAMEHUB APP.JS (AZAMPAY + ADMIN STATE) ============
 
-// 1. CART MANAGEMENT
+// 1. KUSIMAMIA CART (KIKAPU)
 function getCart() {
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem('gamehubCart') || '{}'); } catch (e) { raw = {}; }
@@ -10,9 +10,8 @@ function getCart() {
     name: String(item.name || item.title || 'Bidhaa'),
     emoji: item.emoji || '🎮',
     price: item.price ?? item.num ?? 0,
-    num: Number(item.num ?? item.priceNumber ?? (typeof item.price === 'number' ? item.price : String(item.price || 0).replace(/[^\d.]/g, ''))) || 0,
+    num: Number(item.num ?? item.priceNumber ?? (typeof item.price === 'number' ? item.price : String(item.price || 0).replace(/[^\d.]/g,''))) || 0,
     qty: Math.max(1, Number(item.qty ?? item.quantity ?? 1) || 1),
-    quantity: Math.max(1, Number(item.qty ?? item.quantity ?? 1) || 1),
     downloadLink: item.downloadLink || '',
     accountUser: item.accountUser || '',
     accountPassword: item.accountPassword || '',
@@ -27,44 +26,40 @@ function saveCart(cart) {
 
 function updateCartBadge() {
   const cart = getCart();
-  const count = cart.reduce((total, item) => total + Number(item.qty || item.quantity || 1), 0);
   const badge = document.getElementById('cartCount');
   if (badge) {
-    badge.textContent = count;
-    badge.hidden = count < 1;
-  }
-  if (window.ZP && typeof ZP.updateCartBadge === 'function') {
-    try { ZP.updateCartBadge(); } catch (e) {}
+    badge.textContent = cart.reduce((total, item) => total + Number(item.qty || item.quantity || 1), 0);
   }
 }
 
-// 2. ADMIN & USER LOGIN STATE
+// 2. KUSIMAMIA ADMIN & USER LOGIN STATE (LUDISHA SEHEMU YA ADMIN)
 function checkUserLoginState() {
-  let user = null;
-  try { user = JSON.parse(localStorage.getItem('gamehubUser') || 'null'); } catch (e) {}
+  const user = JSON.parse(localStorage.getItem('gamehubUser') || 'null');
   const loginBtn = document.getElementById('topLoginBtn');
 
   if (loginBtn) {
     if (user) {
       if (user.isAdmin || user.role === 'admin' || user.email === 'payetdimit3@gmail.com') {
-        loginBtn.title = 'Admin Panel (' + (user.name || 'Admin') + ')';
+        loginBtn.textContent = '⚙️ Admin Panel (' + (user.name || 'Kelvin') + ')';
         loginBtn.href = 'admin.html';
+        loginBtn.style.borderColor = '#ff3eb5';
+        loginBtn.style.color = '#ff3eb5';
       } else {
-        loginBtn.title = user.name || user.email || 'Account';
-        loginBtn.href = 'profile.html';
+        loginBtn.textContent = '👤 ' + user.name;
+        loginBtn.href = 'mygames.html';
       }
     } else {
-      loginBtn.title = 'Login / Sign Up';
+      loginBtn.textContent = '👤 Login / Sign Up';
       loginBtn.href = 'login.html';
     }
   }
 }
 
-// 3. NETWORK DETECTION (Tanzania mobile)
+// 3. KUTAMBUA MTANDAO WENYE NAMBA YA SIMU
 function detectNetwork(phone) {
-  const cleanPhone = String(phone || '').replace(/[^0-9]/g, '');
+  const cleanPhone = phone.replace(/[^0-9]/g, '');
   let prefix = '';
-
+  
   if (cleanPhone.startsWith('255')) {
     prefix = cleanPhone.substring(3, 5);
   } else if (cleanPhone.startsWith('0')) {
@@ -73,30 +68,26 @@ function detectNetwork(phone) {
     prefix = cleanPhone.substring(0, 2);
   }
 
-  if (['65', '67', '71', '68'].includes(prefix)) return 'Tigo';
-  if (['74', '75', '76', '79'].includes(prefix)) return 'Mpesa';
-  if (['78', '69'].includes(prefix)) return 'Airtel';
-  if (['62'].includes(prefix)) return 'Halopesa';
-  return 'Airtel';
+  if (['65', '67', '71', '68'].includes(prefix)) return 'tigo';
+  if (['74', '75', '76', '79'].includes(prefix)) return 'vodacom';
+  if (['78', '69'].includes(prefix)) return 'airtel';
+  if (['62'].includes(prefix)) return 'halotel';
+
+  return 'airtel';
 }
 
-// 4. CLICKPESA CHECKOUT
-async function processClickPesaCheckout(event) {
+// 4. AZAMPAY CHECKOUT FUNCTION
+async function processAzamPayCheckout(event) {
   if (event) event.preventDefault();
 
-  if (!document.getElementById('ckPayBtn') && !document.getElementById('checkoutPhone')) {
-    window.location.href = 'checkout.html';
-    return;
-  }
-
-  const phoneInput = document.getElementById('checkoutPhone') || document.getElementById('ckPhone');
-  const nameInput = document.getElementById('checkoutName') || document.getElementById('ckName');
-  const emailInput = document.getElementById('checkoutEmail') || document.getElementById('ckEmail');
-  const errorBox = document.getElementById('checkoutError') || document.getElementById('ckMsg') || document.querySelector('.error-msg');
-  const payBtn = document.getElementById('payBtn') || document.getElementById('ckPayBtn') || document.querySelector('.buy-btn');
+  const phoneInput = document.getElementById('checkoutPhone');
+  const nameInput = document.getElementById('checkoutName');
+  const emailInput = document.getElementById('checkoutEmail');
+  const errorBox = document.getElementById('checkoutError') || document.querySelector('.error-msg');
+  const payBtn = document.getElementById('payBtn') || document.querySelector('.buy-btn');
 
   if (!phoneInput || !phoneInput.value.trim()) {
-    showError('Tafadhali weka namba ya simu.', errorBox);
+    showError("Tafadhali weka namba ya simu.", errorBox);
     return;
   }
 
@@ -112,61 +103,50 @@ async function processClickPesaCheckout(event) {
   let items = [];
 
   if (cart.length > 0) {
-    amount = cart.reduce((sum, item) => sum + (Number(item.num || item.price) * (item.qty || item.quantity || 1)), 0);
+    amount = cart.reduce((sum, item) => sum + (Number(item.price) * (item.quantity || 1)), 0);
     items = cart;
   } else {
-    amount = window.currentProductPrice || 0;
-    items = [{ name: window.currentProductName || 'Purchase', price: amount }];
+    amount = window.currentProductPrice || 1000; 
+    items = [{ name: window.currentProductName || 'GameHub Purchase', price: amount }];
   }
 
-  if (amount <= 0) {
-    showError('Hakuna bidhaa za kulipia.', errorBox);
-    return;
-  }
-
-  const provider = detectNetwork(phone);
+  const network = detectNetwork(phone);
+  const providerMap = { vodacom: 'Mpesa', tigo: 'Tigo', airtel: 'Airtel', halotel: 'Halopesa' };
+  const provider = providerMap[network] || 'Airtel';
 
   if (payBtn) {
     payBtn.disabled = true;
     payBtn.textContent = '⏳ Inatuma ombi la PIN...';
   }
-  if (errorBox) {
-    errorBox.style.display = 'none';
-    errorBox.textContent = '';
-  }
+  if (errorBox) errorBox.style.display = 'none';
 
   try {
-    const token = localStorage.getItem('gamehubToken') || '';
-    const response = await fetch('/api/clickpesa/pay', {
+    const response = await fetch('/api/azampay-pay', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: 'Bearer ' + token } : {})
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         amount: amount,
         phone: phone,
         provider: provider,
         items: items,
-        name: nameInput ? nameInput.value : '',
-        email: emailInput ? emailInput.value : ''
+        name: nameInput ? nameInput.value : 'Kelvin',
+        email: emailInput ? emailInput.value : 'payetdimit3@gmail.com'
       })
     });
 
-    const data = await response.json().catch(() => ({}));
+    const data = await response.json();
 
     if (response.ok && data.success) {
-      alert('📲 Ombi la malipo limetumwa kwenye simu yako (' + phone + ')!\n\nWeka PIN yako kukamilisha muamala.');
+      alert("📲 Ombi la malipo limetumwa kwenye simu yako (" + phone + ")!\n\nWeka PIN yako kwenye simu kukamilisha muamala.");
       localStorage.removeItem('gamehubCart');
       updateCartBadge();
-      const ref = data.orderReference || data.orderId || data.reference || '';
-      window.location.href = ref ? ('myorders.html?ref=' + encodeURIComponent(ref)) : 'myorders.html';
+      window.location.href = 'myorders.html';
     } else {
-      showError(data.error || data.message || 'Hitilafu imetokea kwenye server.', errorBox);
+      showError(data.error || "Hitilafu imetokea kwenye server.", errorBox);
     }
   } catch (err) {
-    console.error('Payment Error:', err);
-    showError('Hitilafu ya mtandao. Hakikisha backend ina /api/clickpesa/pay route.', errorBox);
+    console.error("Payment Error:", err);
+    showError("Hitilafu ya mtandao. Hakikisha backend server ina /api/azampay/pay route.", errorBox);
   } finally {
     if (payBtn) {
       payBtn.disabled = false;
@@ -175,46 +155,41 @@ async function processClickPesaCheckout(event) {
   }
 }
 
-const processAzamPayCheckout = processClickPesaCheckout;
-
 function showError(msg, element) {
   if (element) {
-    element.textContent = '❌ ' + msg;
+    element.textContent = "❌ " + msg;
     element.style.display = 'block';
-    element.classList.add('err');
   } else {
-    alert('❌ ' + msg);
+    alert("❌ " + msg);
   }
 }
 
-// 5. INITIALIZE
+// 5. INITIALIZE ON PAGE LOAD
 document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   checkUserLoginState();
-
   const current = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  document.querySelectorAll('.menu a, .zp-nav-item').forEach(link => {
+  document.querySelectorAll('.menu a').forEach(link => {
     const href = (link.getAttribute('href') || '').split('?')[0].toLowerCase();
     if (href === current) link.classList.add('active');
   });
 
   const checkoutForm = document.getElementById('checkoutForm');
   const paymentForm = document.getElementById('paymentForm');
-  if (checkoutForm && checkoutForm.tagName === 'FORM') {
-    checkoutForm.addEventListener('submit', processClickPesaCheckout);
-  }
-  if (paymentForm) {
-    paymentForm.addEventListener('submit', processClickPesaCheckout);
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', processAzamPayCheckout);
   }
 
+  // checkout.html ina handler yake ya paymentForm; usi-add click handler ya pili,
+  // vinginevyo ombi la AzamPay linaweza kutumwa mara mbili.
   const checkoutBtn = document.getElementById('payBtn');
-  if (checkoutBtn && !document.getElementById('ckPayBtn') && !paymentForm) {
-    if (!checkoutBtn.closest('a[href="checkout.html"]')) {
-      checkoutBtn.addEventListener('click', processClickPesaCheckout);
-    }
+  if (checkoutBtn && document.getElementById('checkoutPhone') && !checkoutForm && !paymentForm) {
+    checkoutBtn.addEventListener('click', processAzamPayCheckout);
   }
 });
 
+
+/* Faili/links zote za bidhaa iliyolipiwa: kuu + za ziada, zenye lebo (mf. APK, Data) */
 window.ZPFiles = function (item) {
   var out = [];
   function ok(u) { return /^(https?:\/\/|\/uploads\/)/i.test(String(u || '').trim()); }
