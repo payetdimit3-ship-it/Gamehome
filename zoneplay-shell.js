@@ -361,3 +361,10 @@
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
+
+/* V34: muonekano mpya + lugha SW|EN juu ya vipengele vya zamani */
+(function(){
+  var l=document.createElement('link'); l.rel='stylesheet'; l.href='/zp-gaming-theme.css'; document.head.appendChild(l);
+  if(!window.ZPi18n){ var s=document.createElement('script'); s.src='/zp-i18n.js'; document.body.appendChild(s); }
+})();
+(function(){ if(!document.querySelector('script[src*="zp-translate"]')){ var s=document.createElement('script'); s.src='/zp-translate.js'; document.body.appendChild(s); } })();

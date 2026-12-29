@@ -25,13 +25,17 @@ app.get('/healthz', (req, res) => res.json({ ok: true, uptime: Math.round(proces
 app.get('/readyz', (req, res) => (_lagMs > 2000 ? res.status(503) : res).json({ ready: _lagMs <= 2000, eventLoopLagMs: _lagMs }));
 app.use(express.json({ limit: '10mb' }));
 // 🔒 Usitoe files za siri (code, data, nyaraka) hadharani
-const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|zpvoice\.js|zpstorage\.js|kelvin\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example))$/i;
+const BLOCKED_STATIC = /^\/(server\.js|aicenter\.js|zpads\.js|zppresence\.js|zpvoice\.js|zpstorage\.js|s3sign\.js|kelvin\.js|package(-lock)?\.json|tools(\/.*)?|k8s(\/.*)?|deploy(\/.*)?|Dockerfile|docker-compose\.ya?ml|uploads\/tmp(\/.*)?|[^/]+\.(json|md|py|log|env|ya?ml|sh|example|sql))$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
   if (BLOCKED_STATIC.test(p) || /(^|\/)\.[^/]/.test(p)) return res.status(404).send('Not found');
   next();
 });
+const ALIASES = { '/api/clickpesa/pay': '/api/clickpesa-pay', '/api/clickpesa/webhook': '/api/clickpesa-webhook' };
+app.use((req, res, next) => { if (ALIASES[req.path]) req.url = ALIASES[req.path]; next(); });
+app.get('/topup.html', (req, res) => res.redirect('/shop.html'));
+app.get('/content.html', (req, res) => res.redirect('/web-content.html'));
 app.use(express.static('.'));
 
 function requireStaff(req, res, next) {
@@ -271,6 +275,7 @@ async function restoreFromSupabase() {
 
 // 💬 PUBLIC COMMUNITY CHAT
 const publicChatRate = new Map();
+function cleanName(v) { return String(v || '').replace(/[<>"`\u0000-\u001F]/g, '').trim().slice(0, 80); }
 function cleanPublicText(value, max) {
   return String(value || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/<[^>]*>/g, '').trim().slice(0, max);
 }
@@ -411,7 +416,7 @@ app.use('/api', (req, res, next) => {
 function canAutoAdmin(email, verified, users) {
   const ae = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   if (!ae || email !== ae) return false;
-  return verified ? true : !Object.values(users || {}).some(u => u && u.isAdmin);
+  return !!verified;
 }
 
 // 👤 USERS + SESSIONS
@@ -428,7 +433,7 @@ function createSession(email) {
   return token;
 }
 function getUserByToken(req) {
-  const token = req.headers.authorization || (req.method === 'GET' ? req.query.token : '');
+  const token = String(req.headers.authorization || (req.method === 'GET' ? req.query.token : '') || '').replace(/^Bearer\s+/i, '');
   if (!token) return null;
   const sessions = readJsonShared(sessionsFile, {});
   const entry = sessions[token];
@@ -443,18 +448,18 @@ function getUserByToken(req) {
 app.post('/api/auth/register', (req, res) => {
   const { name, email, phone, password } = req.body;
   if (!name || !email || !password) return res.status(400).json({ error: 'Jaza jina, email na password' });
-  if (password.length < 4) return res.status(400).json({ error: 'Password iwe angalau herufi 4' });
+  if (String(password).length < 8) return res.status(400).json({ error: 'Password iwe angalau herufi 8' });
   const users = readJson(usersFile, {});
   const cleanEmail = email.trim().toLowerCase();
   if (users[cleanEmail]) return res.status(400).json({ error: 'Email hii tayari iko. Ingia badala yake.' });
   users[cleanEmail] = {
-    name: name.trim(), email: cleanEmail, phone: phone || '',
+    name: cleanName(name), email: cleanEmail, phone: cleanName(phone),
     password: hashPassword(password), isAdmin: canAutoAdmin(cleanEmail, false, users), isStaff: false,
     balance: 0, adminEarnings: 0, created: new Date().toISOString()
   };
   writeJson(usersFile, users);
   const token = createSession(cleanEmail);
-  res.json({ success: true, token, user: { name: name.trim(), email: cleanEmail, isAdmin: users[cleanEmail].isAdmin, isStaff: false } });
+  res.json({ success: true, token, user: { name: cleanName(name), email: cleanEmail, isAdmin: users[cleanEmail].isAdmin, isStaff: false } });
 });
 
 app.get('/api/auth/social/config', (req, res) => {
@@ -472,7 +477,7 @@ app.post('/api/auth/social/complete', async (req, res) => {
     const authUser = data.user;
     const email = String(authUser.email).trim().toLowerCase();
     const meta = authUser.user_metadata || {};
-    const displayName = String(meta.full_name || meta.name || [meta.first_name, meta.last_name].filter(Boolean).join(' ') || email.split('@')[0]).trim();
+    const displayName = cleanName(meta.full_name || meta.name || [meta.first_name, meta.last_name].filter(Boolean).join(' ') || email.split('@')[0]).trim();
     const users = readJson(usersFile, {});
     if (!users[email]) {
       users[email] = { name: displayName || 'LIFEISGAMETZ User', email, phone: '', password: null, authProvider: provider, providerId: authUser.id, isAdmin: canAutoAdmin(email, true, users), isStaff: false, balance: 0, adminEarnings: 0, created: new Date().toISOString() };
@@ -520,8 +525,8 @@ app.put('/api/auth/profile', (req, res) => {
   const email = String(user.email || '').trim().toLowerCase();
   const current = users[email];
   if (!current) return res.status(404).json({ error: 'Akaunti haikupatikana.' });
-  const name = String(req.body?.name || '').trim();
-  const phone = String(req.body?.phone || '').trim();
+  const name = cleanName(req.body?.name);
+  const phone = cleanName(req.body?.phone);
   if (name.length < 2) return res.status(400).json({ error: 'Jina liwe na angalau herufi 2.' });
   if (name.length > 80) return res.status(400).json({ error: 'Jina ni refu sana.' });
   if (phone.length > 30) return res.status(400).json({ error: 'Namba ya simu si sahihi.' });
@@ -539,7 +544,7 @@ app.post('/api/auth/change-password', (req, res) => {
   const confirmPassword = String(req.body?.confirmPassword || '');
   if (!oldPassword || !newPassword || !confirmPassword) return res.status(400).json({ error: 'Jaza password zote.' });
   if (!user.password || !verifyPassword(oldPassword, user.password)) return res.status(400).json({ error: 'Password ya sasa si sahihi.' });
-  if (newPassword.length < 6) return res.status(400).json({ error: 'Password mpya iwe na angalau herufi 6.' });
+  if (newPassword.length < 8) return res.status(400).json({ error: 'Password mpya iwe na angalau herufi 8.' });
   if (newPassword !== confirmPassword) return res.status(400).json({ error: 'Password mpya hazifanani.' });
   if (newPassword === oldPassword) return res.status(400).json({ error: 'Tumia password mpya tofauti na ya zamani.' });
   const users = readJson(usersFile, {});
@@ -564,7 +569,7 @@ app.post('/api/admin/users/staff', (req, res) => {
 });
 
 app.post('/api/auth/logout', (req, res) => {
-  const token = req.headers.authorization;
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (token) { const sessions = readJson(sessionsFile, {}); delete sessions[token]; writeJson(sessionsFile, sessions); }
   res.json({ success: true });
 });
@@ -584,7 +589,7 @@ app.get('/api/auth/promote', (req, res) => {
 
 // 💰 WALLET (Mpila Yangu): salio linatokana na zawadi za mechi/mashindano. Kutoa pesa = ombi linalothibitishwa na admin.
 const MIN_WITHDRAW = Math.max(1000, Number(process.env.MIN_WITHDRAW_TZS) || 5000);
-const WITHDRAW_NETWORKS = ['M-Pesa', 'Tigo Pesa', 'Airtel Money', 'HaloPesa'];
+const WITHDRAW_NETWORKS = ['M-Pesa', 'Mix by Yas', 'Airtel Money', 'HaloPesa'];
 app.get('/api/wallet', (req, res) => {
   const user = getUserByToken(req);
   if (!user) return res.status(401).json({ error: 'Ingia kwanza' });
@@ -727,6 +732,7 @@ const S3_MAX_MB = Math.max(10, Number(process.env.UPLOAD_MAX_MB_S3) || 5120);
 const UPLOAD_KINDS = {
   game: { exts: ['.zip', '.rar', '.7z', '.iso', '.cso', '.bin', '.apk', '.xapk', '.obb', '.exe', '.msi', '.pkg', '.gz', '.tar', '.001', '.nsp', '.xci', '.rpx'], folder: 'games', priv: true, maxMb: () => S3_MAX_MB, serverMaxMb: () => GAME_MAX_MB },
   image: { exts: ['.png', '.jpg', '.jpeg', '.webp', '.gif'], folder: 'images', priv: false, maxMb: () => 8, serverMaxMb: () => 8 },
+  movie: { exts: ['.mp4', '.webm', '.mov', '.m4v'], folder: 'files', priv: true, maxMb: () => S3_MAX_MB, serverMaxMb: () => 1024 },
   video: { exts: ['.mp4', '.webm', '.mov', '.m4v'], folder: 'news', priv: false, maxMb: () => Math.min(S3_MAX_MB, 2048), serverMaxMb: () => 1024 }
 };
 // Hifadhi mbili za kuchagua: Supabase (bure ~50MB, link ya umma) au Cloudflare R2 (GB, faragha, link ya muda mfupi)
@@ -1348,6 +1354,26 @@ app.get('/api/security/report', (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════
+// ⚡ CLICKPESA PAYMENTS
+// ═══════════════════════════════════════════════════════════════
+const CLICKPESA_BASE = 'https://api.clickpesa.com/third-parties';
+let clickpesaTokenCache = { token: null, expiresAt: 0 };
+
+async function getClickPesaToken(force) {
+  if (!force && clickpesaTokenCache.token && Date.now() < clickpesaTokenCache.expiresAt - 60_000) {
+    return clickpesaTokenCache.token;
+  }
+  if (!process.env.CLICKPESA_CLIENT_ID || !process.env.CLICKPESA_API_KEY) throw new Error('ClickPesa haijawekwa (CLICKPESA_CLIENT_ID / CLICKPESA_API_KEY)');
+  const r = await fetch(CLICKPESA_BASE + '/generate-token', {
+    method: 'POST',
+    headers: { 'client-id': process.env.CLICKPESA_CLIENT_ID, 'api-key': process.env.CLICKPESA_API_KEY }
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.token) throw new Error('ClickPesa: imeshindwa kupata token — ' + (data.message || ('HTTP ' + r.status)));
+  clickpesaTokenCache = { token: data.token, expiresAt: Date.now() + 55 * 60 * 1000 };
+  return clickpesaTokenCache.token;
+}
+
 // 💰 BEI HUHESABIWA NA SERVER — hatuamini bei/total kutoka kwa mteja
 const SHIPPING_FEE = 5000;
 const RENTAL_PACKAGES = { 20: 300, 50: 500, 120: 1000 };
@@ -1444,200 +1470,276 @@ async function useCoupon(code) {
   if (coupons[code]) { coupons[code].uses = (coupons[code].uses || 0) + 1; await writeJson('coupons.json', coupons); }
 }
 
-// ⚡ MALIPO YA AUTOMATIC: AZAMPAY (simu + hosted checkout) na PAYPAL (PayPal / kadi)
-const AZ_LIVE = () => process.env.AZAMPAY_ENV === 'live';
-const AZ_BASE = () => AZ_LIVE() ? 'https://checkout.azampay.co.tz' : 'https://sandbox.azampay.co.tz';
-const AZ_AUTH = () => (AZ_LIVE() ? 'https://authenticator.azampay.co.tz' : 'https://authenticator-sandbox.azampay.co.tz') + '/AppRegistration/GenerateToken';
-const PP_BASE = () => process.env.PAYPAL_ENV === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
-const azReady = () => !!(process.env.AZAMPAY_APP_NAME && process.env.AZAMPAY_CLIENT_ID && process.env.AZAMPAY_CLIENT_SECRET);
-const ppReady = () => !!(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET && Number(process.env.PAYPAL_TZS_PER_USD) > 0);
-const appUrl = req => (process.env.APP_URL || ((req.headers['x-forwarded-proto'] || req.protocol) + '://' + req.get('host'))).replace(/\/$/, '');
-let azToken = { token: null, expiresAt: 0 };
-async function payFetch(url, opts) {
-  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(30000) });
-  const text = await r.text(); let data; try { data = JSON.parse(text); } catch (e) { data = text; }
-  return { ok: r.ok, status: r.status, data };
+// ⚡ UTHIBITISHO WA MALIPO YA CLICKPESA (tabaka 3: webhook iliyosainiwa → kuuliza ClickPesa → admin kwa mkono)
+// Hali za ClickPesa: PROCESSING → SUCCESS/SETTLED au FAILED. Kuuliza kwa orderReference kunarudisha ORODHA ya majaribio.
+const CP_OK = ['SUCCESS', 'SETTLED', 'COMPLETED', 'PAID'];
+const CP_FAIL = ['FAILED', 'CANCELLED', 'CANCELED', 'REJECTED', 'EXPIRED'];
+const cpState = { lastQueryAt: 0, lastQueryError: '' };
+const cpAuth = t => (/^Bearer\s/i.test(String(t)) ? String(t) : 'Bearer ' + t);
+
+async function queryClickPesa(orderRef) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let token;
+    try { token = await getClickPesaToken(attempt > 0); } catch (e) { return { error: e.message }; }
+    let r;
+    try { r = await fetch(CLICKPESA_BASE + '/payments/' + encodeURIComponent(orderRef), { headers: { 'Authorization': cpAuth(token) } }); }
+    catch (e) { return { error: 'Mtandao: ' + e.message }; }
+    if ((r.status === 401 || r.status === 403) && attempt === 0) continue;       // token mpya kisha jaribu tena
+    const text = await r.text(); let data = null; try { data = JSON.parse(text); } catch (e) {}
+    if (r.status === 404) return { attempts: [], http: 404 };
+    if (!r.ok) return { error: 'ClickPesa HTTP ' + r.status + ': ' + String(text).slice(0, 120), http: r.status };
+    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.data) ? data.data : (data && data.data && typeof data.data === 'object' ? [data.data] : (data && typeof data === 'object' ? [data] : [])));
+    const attempts = arr.filter(x => x && typeof x === 'object' && x.status).map(x => ({ status: String(x.status).toUpperCase(), amount: x.collectedAmount != null ? Number(x.collectedAmount) : (x.amount != null ? Number(x.amount) : NaN), ref: x.paymentReference || x.id || '' }));
+    return { attempts, http: r.status };
+  }
+  return { error: 'ClickPesa: token imekataliwa' };
 }
-async function getAzamToken(force) {
-  if (!force && azToken.token && Date.now() < azToken.expiresAt) return azToken.token;
-  if (!azReady()) throw new Error('AzamPay haijawekwa (AZAMPAY_APP_NAME / AZAMPAY_CLIENT_ID / AZAMPAY_CLIENT_SECRET)');
-  const r = await payFetch(AZ_AUTH(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ appName: process.env.AZAMPAY_APP_NAME, clientId: process.env.AZAMPAY_CLIENT_ID, clientSecret: process.env.AZAMPAY_CLIENT_SECRET }) });
-  const t = r.data && r.data.data && r.data.data.accessToken;
-  if (!t) throw new Error('AzamPay: imeshindwa kupata token (HTTP ' + r.status + ')');
-  azToken = { token: t, expiresAt: Date.now() + 30 * 60 * 1000 };
-  return t;
+function classifyPayment(attempts, order) {
+  if (!attempts.length) return { state: 'pending', note: 'ClickPesa bado haijaona malipo.' };
+  const need = Number(order.amount) || 0;
+  if (order.cardUsd) { const c = attempts.find(a => CP_OK.includes(a.status) && a.amount >= order.cardUsd - 0.01 && a.amount < order.cardUsd + 1); if (c) return { state: 'success', note: '', ref: c.ref }; }
+  const okA = attempts.filter(a => CP_OK.includes(a.status));
+  if (okA.length) {
+    const good = okA.find(a => Number.isNaN(a.amount) || a.amount >= need - 5);
+    if (good) return { state: 'success', note: '', ref: good.ref };
+    return { state: 'mismatch', note: 'Kiasi kilicholipwa (' + okA[0].amount + ' TZS) ni kidogo kuliko ' + need + ' TZS.' };
+  }
+  if (attempts.every(a => CP_FAIL.includes(a.status))) return { state: 'failed', note: 'ClickPesa: ' + attempts[attempts.length - 1].status };
+  return { state: 'pending', note: 'ClickPesa: ' + attempts.map(a => a.status).join(', ') };
 }
-async function azamPost(path, body) {
-  const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await getAzamToken() };
-  if (process.env.AZAMPAY_API_KEY) headers['X-API-Key'] = process.env.AZAMPAY_API_KEY;
-  return payFetch(AZ_BASE() + path, { method: 'POST', headers, body: JSON.stringify(body) });
-}
-async function paypalCall(path, method, body, requestId) {
-  const auth = Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_CLIENT_SECRET).toString('base64');
-  const t = await payFetch(PP_BASE() + '/v1/oauth2/token', { method: 'POST', headers: { 'Authorization': 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' });
-  if (!t.data || !t.data.access_token) throw new Error('PayPal: imeshindwa kupata token (HTTP ' + t.status + ')');
-  const headers = { 'Authorization': 'Bearer ' + t.data.access_token, 'Content-Type': 'application/json' };
-  if (requestId) headers['PayPal-Request-Id'] = requestId;
-  return payFetch(PP_BASE() + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
-}
-async function updateOrder(ref, patch) {
-  const all = readJson('orders.json', []); const o = all.find(x => x.tx_ref === ref);
+// trusted = { status, amount } kutoka webhook iliyothibitishwa kwa checksum; force = admin anaangalia upya hata order iliyoshindwa
+async function settleClickPesaOrder(orderRef, ip, trusted, force) {
+  let order = readJson('orders.json', []).find(o => o.tx_ref === orderRef && o.provider === 'ClickPesa');
+  if (!order || order.status === 'successful') return order || null;
+  if (!force && order.status !== 'pending_clickpesa') return order;
+  let result, via;
+  if (trusted) { result = classifyPayment([{ status: String(trusted.status || '').toUpperCase(), amount: Number(trusted.amount) }], order); via = 'webhook'; }
+  else {
+    const q = await queryClickPesa(orderRef); via = 'api';
+    cpState.lastQueryAt = Date.now(); cpState.lastQueryError = q.error || '';
+    result = q.error ? { state: 'unknown', note: q.error } : classifyPayment(q.attempts, order);
+    result.attempts = q.attempts || [];
+  }
+  const all = readJson('orders.json', []); const o = all.find(x => x.tx_ref === orderRef);
   if (!o || o.status === 'successful') return o || null;
-  Object.assign(o, patch, { lastCheckedAt: new Date().toISOString() });
-  if (patch.status === 'successful') { o.confirmedAt = new Date().toISOString(); logSecurity('PAYMENT_CONFIRMED', o.provider + ' imethibitisha ' + ref, 'LOW', 'payment'); }
+  o.lastCheckedAt = new Date().toISOString(); o.checkCount = (o.checkCount || 0) + 1; o.verifyNote = result.note || ''; o.providerStatus = (result.attempts || []).map(a => a.status).join(',');
+  if (result.state === 'success') { o.status = 'successful'; o.confirmedAt = new Date().toISOString(); o.confirmedVia = via; o.clickpesaRef = result.ref || o.clickpesaRef || null; logSecurity('CLICKPESA_PAYMENT_CONFIRMED', 'Malipo yamethibitishwa (' + via + '): ' + orderRef, 'LOW', ip); }
+  else if (result.state === 'mismatch') o.status = 'amount_mismatch';
+  else if (result.state === 'failed') o.status = 'failed';
+  else if (result.state === 'unknown') logSecurity('CLICKPESA_UNVERIFIED', 'Imeshindwa kuthibitisha ' + orderRef + ': ' + result.note, 'MEDIUM', ip);
   await writeJson('orders.json', all);
   return o;
 }
-// PayPal: tunauliza PayPal wenyewe; ikiwa mteja ameidhinisha tunachukua pesa (capture)
-async function settlePayPal(order) {
-  if (!order || !order.paypalOrderId || order.status === 'successful' || !ppReady()) return order;
-  const path = '/v2/checkout/orders/' + encodeURIComponent(order.paypalOrderId);
-  let r = await paypalCall(path, 'GET');
-  if (r.ok && r.data.status === 'APPROVED') r = await paypalCall(path + '/capture', 'POST', {}, 'cap-' + order.tx_ref);
-  const unit = r.ok && r.data.purchase_units && r.data.purchase_units[0];
-  const cap = unit && unit.payments && (unit.payments.captures || [])[0];
-  if (!cap) return updateOrder(order.tx_ref, { providerStatus: String((r.data && r.data.status) || r.status) });
-  if (cap.status === 'COMPLETED') {
-    const paid = cap.amount.currency_code === 'USD' && Number(cap.amount.value) >= order.usdAmount - 0.01;
-    return updateOrder(order.tx_ref, { status: paid ? 'successful' : 'amount_mismatch', providerStatus: cap.status, paypalCaptureId: cap.id, confirmedVia: 'api' });
-  }
-  return updateOrder(order.tx_ref, { providerStatus: cap.status, status: ['DECLINED', 'FAILED'].includes(cap.status) ? 'failed' : order.status });
-}
-let ppBusy = false;
-async function reconcilePayPal() {
-  if (ppBusy || !ppReady()) return; ppBusy = true;
-  try {
-    const list = readJson('orders.json', []).filter(o => o.provider === 'PayPal' && o.status === 'pending_azampay' && Date.now() - new Date(o.date).getTime() < 6 * 3600e3 && Date.now() - new Date(o.lastCheckedAt || 0).getTime() > 60e3);
-    for (const o of list.slice(-10)) await settlePayPal(o);
-  } catch (e) { console.error('PayPal reconcile:', e.message); } finally { ppBusy = false; }
-}
-setInterval(reconcilePayPal, 60000).unref();
 
-async function createAutoOrder(req, res, provider, extra) {
+// 🔏 Checksum ya webhook (nyaraka za ClickPesa): ondoa checksum/checksumMethod, panga keys kwa alfabeti (recursive), JSON compact, HMAC-SHA256 hex
+function cpCanonical(o) {
+  if (o === null || typeof o !== 'object') return o;
+  if (Array.isArray(o)) return o.map(cpCanonical);
+  return Object.keys(o).sort().reduce((a, k) => { a[k] = cpCanonical(o[k]); return a; }, {});
+}
+function verifyCpChecksum(body) {   // true = sahihi, false = si sahihi, null = haikuweza kukaguliwa
+  const key = process.env.CLICKPESA_CHECKSUM_KEY;
+  if (!key || !body || typeof body.checksum !== 'string') return null;
+  if (body.checksumMethod && body.checksumMethod !== 'canonical') return null;
+  const { checksum, checksumMethod, ...rest } = body;
+  const expect = Buffer.from(crypto.createHmac('sha256', key).update(JSON.stringify(cpCanonical(rest))).digest('hex'));
+  const got = Buffer.from(String(checksum));
+  return expect.length === got.length && crypto.timingSafeEqual(expect, got);
+}
+
+// 🔄 Reconciler: kila sekunde 30 inakagua orders za ClickPesa zinazosubiri (hata mteja akifunga ukurasa au webhook isipofika)
+let cpReconciling = false;
+async function reconcileClickPesa() {
+  if (cpReconciling || !process.env.CLICKPESA_CLIENT_ID || !process.env.CLICKPESA_API_KEY) return;
+  cpReconciling = true;
+  try {
+    const now = Date.now(); let n = 0;
+    for (const o of readJson('orders.json', []).filter(x => x.provider === 'ClickPesa' && x.status === 'pending_clickpesa')) {
+      const age = now - new Date(o.date).getTime(); if (age > 7 * 86400e3) continue;
+      const last = o.lastCheckedAt ? new Date(o.lastCheckedAt).getTime() : 0;
+      const every = age < 2 * 3600e3 ? 40e3 : (age < 24 * 3600e3 ? 10 * 60e3 : 60 * 60e3);
+      if (now - last < every) continue;
+      if (++n > 15) break;
+      await settleClickPesaOrder(o.tx_ref, 'reconciler');
+    }
+  } catch (e) { console.error('ClickPesa reconcile error:', e.message); }
+  finally { cpReconciling = false; }
+}
+setInterval(() => { reconcileClickPesa(); }, 30000).unref();
+if (process.env.NODE_ENV === 'test') global.__zpTest = { reconcileClickPesa };
+
+app.post('/api/clickpesa-pay', async (req, res) => {
   const user = getUserByToken(req);
-  if (!user) { res.status(401).json({ error: 'Ingia kwanza kulipa' }); return null; }
-  const { items, name, coupon, shipping } = req.body || {};
-  const calc = priceCart(items, coupon, shipping);
-  if (calc.error) { res.status(400).json({ error: calc.error }); return null; }
-  const order = { tx_ref: 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase(), customer: user.email, customerName: cleanPublicText(name || user.name, 80), amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, shipping: calc.shipping, items: calc.items, provider, status: 'pending_azampay', date: new Date().toISOString(), ...extra };
-  const orders = readJson('orders.json', []); orders.push(order);
-  await writeJson('orders.json', orders);
-  return order;
-}
-async function startFailed(res, order, message) {
-  if (order) await updateOrder(order.tx_ref, { status: 'failed_to_start' });
-  res.status(400).json({ error: message });
-}
-
-app.post('/api/azampay-pay', async (req, res) => {
-  let order;
+  if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
   try {
-    const method = String(req.body.provider || '');
-    const hosted = method === 'Hosted';
-    if (!hosted && !['Mpesa', 'Tigo', 'Airtel', 'Halopesa', 'Azampesa'].includes(method)) return res.status(400).json({ error: 'Chagua njia ya malipo' });
-    if (!azReady() || (hosted && !(process.env.AZAMPAY_VENDOR_ID && process.env.AZAMPAY_VENDOR_NAME))) return res.status(503).json({ error: 'Njia hii bado haijawashwa. Tumia njia nyingine.' });
-    let phone = String(req.body.phone || '').replace(/\D/g, '');
-    if (!hosted) {
-      if (!phone.startsWith('255')) phone = '255' + phone.replace(/^0/, '');
-      if (phone.length !== 12) return res.status(400).json({ error: 'Namba ya simu si sahihi. Mfano: 0786095758' });
-      const user = getUserByToken(req);
-      const busy = user && readJson('orders.json', []).find(o => o.customer === user.email && o.customerPhone === phone && o.status === 'pending_azampay' && Date.now() - new Date(o.date).getTime() < 120000);
-      if (busy) return res.status(409).json({ error: 'Una malipo yanayoendelea. Subiri dakika 2, usilipe mara mbili.', tx_ref: busy.tx_ref });
+    const { items, phone, name, coupon, shipping } = req.body;
+    const calc = priceCart(items, coupon, shipping);
+    if (calc.error) return res.status(400).json({ error: calc.error });
+    if (!phone) return res.status(400).json({ error: 'Weka namba ya simu' });
+    let phoneFull = String(phone).replace(/\D/g, '');
+    if (!phoneFull.startsWith('255')) phoneFull = '255' + phoneFull.replace(/^0/, '');
+    if (phoneFull.length !== 12) return res.status(400).json({ error: 'Namba ya simu si sahihi. Mfano: 0786095758' });
+    const orderReference = 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase();
+    const orders = readJson('orders.json', []);
+    const inFlight = orders.find(o => o.customer === user.email && o.provider === 'ClickPesa' && o.status === 'pending_clickpesa' && Date.now() - new Date(o.date).getTime() < 120000);
+    if (inFlight) return res.status(409).json({ error: 'Una malipo yanayoendelea. Ingiza PIN kwenye simu yako, au subiri dakika 2 kabla ya kujaribu tena — usilipe mara mbili.', tx_ref: inFlight.tx_ref });
+    orders.push({ tx_ref: orderReference, customer: user.email, customerPhone: phoneFull, customerName: cleanPublicText(name || user.name, 80), amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, shipping: calc.shipping, items: calc.items, provider: 'ClickPesa', status: 'pending_clickpesa', date: new Date().toISOString() });
+    await writeJson('orders.json', orders);
+    await useCoupon(calc.couponCode);
+    const token = await getClickPesaToken();
+    const body = JSON.stringify({ amount: String(calc.total), currency: 'TZS', orderReference, phoneNumber: phoneFull });
+    const headers = { 'Authorization': token, 'Content-Type': 'application/json' };
+    const previewRes = await fetch(CLICKPESA_BASE + '/payments/preview-ussd-push-request', { method: 'POST', headers, body });
+    const previewData = await previewRes.json();
+    if (!previewRes.ok || previewData.success === false) { console.error('ClickPesa preview error:', previewData); return res.status(400).json({ error: 'ClickPesa: ' + (previewData.message || 'Malipo hayakuanza') }); }
+    const payRes = await fetch(CLICKPESA_BASE + '/payments/initiate-ussd-push-request', { method: 'POST', headers, body });
+    const payData = await payRes.json();
+    if (!payRes.ok || payData.success === false) {
+      console.error('ClickPesa payment error:', payData);
+      const all = readJson('orders.json', []);
+      const o = all.find(x => x.tx_ref === orderReference);
+      if (o) { o.status = 'failed_to_start'; await writeJson('orders.json', all); }
+      return res.status(400).json({ error: 'ClickPesa: ' + (payData.message || 'Malipo hayakuanza') });
     }
-    order = await createAutoOrder(req, res, 'AzamPay', { customerPhone: phone, payNetwork: method });
-    if (!order) return;
-    await useCoupon(order.coupon);
-    let r;
-    if (hosted) {
-      const base = appUrl(req);
-      r = await azamPost('/api/v1/Partner/PostCheckout', { appName: process.env.AZAMPAY_APP_NAME, clientId: process.env.AZAMPAY_CLIENT_ID, vendorId: process.env.AZAMPAY_VENDOR_ID, vendorName: process.env.AZAMPAY_VENDOR_NAME, language: 'sw', currency: 'TZS', amount: String(order.amount), externalId: order.tx_ref, requestOrigin: base, redirectSuccessURL: base + '/myorders.html', redirectFailURL: base + '/checkout.html', cart: { items: order.items.map(i => ({ name: i.name })) } });
-      const url = typeof r.data === 'string' ? r.data.replace(/^"|"$/g, '') : (r.data && (r.data.data || r.data.url));
-      if (!r.ok || !/^https:\/\//.test(url || '')) return startFailed(res, order, 'AzamPay: imeshindwa kufungua ukurasa wa malipo');
-      return res.json({ success: true, tx_ref: order.tx_ref, redirectUrl: url });
-    }
-    r = await azamPost('/azampay/mno/checkout', { accountNumber: phone, amount: String(order.amount), currency: 'TZS', externalId: order.tx_ref, provider: method });
-    if (!r.ok || !r.data || r.data.success === false) return startFailed(res, order, 'AzamPay: ' + ((r.data && r.data.message) || 'Malipo hayakuanza'));
-    res.json({ success: true, tx_ref: order.tx_ref, provider: 'AzamPay', amount: order.amount, transactionId: r.data.transactionId || null });
-  } catch (err) { console.error('AzamPay error:', err.message); await startFailed(res, order, 'AzamPay haipatikani kwa sasa. Jaribu tena.'); }
+    res.json({ success: true, tx_ref: orderReference, provider: 'ClickPesa', orderReference, amount: calc.total, transactionId: payData.id || null });
+  } catch (err) { console.error('ClickPesa error:', err); res.status(500).json({ error: 'Server error: ' + err.message }); }
 });
 
-// Callback ya AzamPay: inakubaliwa TU ikiwa ina siri sahihi (?key=) au saini sahihi ya RSA
-function azamTrusted(req) {
-  const secret = process.env.AZAMPAY_CALLBACK_SECRET, key = String(req.query.key || ''), b = req.body || {};
-  if (secret && key.length === secret.length && crypto.timingSafeEqual(Buffer.from(key), Buffer.from(secret))) return true;
-  const pem = (process.env.AZAMPAY_PUBLIC_KEY || '').replace(/\\n/g, '\n');
-  if (!pem || !b.signature) return false;
-  try { return crypto.verify('sha256', Buffer.from('' + b.utilityref + b.externalreference + b.transactionstatus + b.operator), pem, Buffer.from(String(b.signature), 'base64')); } catch (e) { return false; }
-}
-app.post(['/api/azampay-callback', '/api/v1/Checkout/Callback'], async (req, res) => {
+// Webhook ya ClickPesa. Ikiwa na checksum sahihi (CLICKPESA_CHECKSUM_KEY) inaaminiwa; vinginevyo inatumika kuamsha ukaguzi wa moja kwa moja kwa ClickPesa.
+app.post('/api/clickpesa-webhook', async (req, res) => {
   try {
-    const b = req.body || {};
-    if (!azamTrusted(req)) { logSecurity('AZAMPAY_CALLBACK_REJECTED', 'Callback haikuthibitishwa', 'HIGH', getIP(req)); return res.status(401).json({ error: 'Unauthorized' }); }
-    logSecurity('AZAMPAY_CALLBACK', String(b.utilityref).slice(0, 30) + ' ' + String(b.transactionstatus).slice(0, 20), 'LOW', getIP(req));
-    const order = readJson('orders.json', []).find(o => o.provider === 'AzamPay' && o.tx_ref === b.utilityref);
-    if (order) {
-      const state = String(b.transactionstatus).toLowerCase();
-      const short = b.amount != null && Number(b.amount) < order.amount - 5;
-      if (state === 'success') await updateOrder(order.tx_ref, { status: short ? 'amount_mismatch' : 'successful', providerStatus: state, confirmedVia: 'webhook', azampayRef: b.reference || null });
-      else if (state === 'failure' || state === 'failed') await updateOrder(order.tx_ref, { status: 'failed', providerStatus: state });
+    const body = req.body || {}, d = body.data || {};
+    const ref = String(d.orderReference || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 60);
+    const check = verifyCpChecksum(body);
+    logSecurity('CLICKPESA_WEBHOOK', String(body.event || '?').slice(0, 30) + ' ' + ref + ' checksum=' + (check === null ? 'n/a' : check ? 'ok' : 'BAD'), check === false ? 'HIGH' : 'LOW', getIP(req));
+    if (ref && (body.event === 'PAYMENT RECEIVED' || body.event === 'PAYMENT FAILED')) {
+      const trusted = check === true ? { status: d.status, amount: d.collectedAmount } : null;
+      await settleClickPesaOrder(ref, getIP(req), trusted);
     }
     res.json({ success: true });
-  } catch (err) { console.error('AzamPay callback:', err.message); res.status(500).json({ error: 'Server error' }); }
+  } catch (err) { console.error('ClickPesa webhook error:', err); res.status(500).json({ error: 'Server error' }); }
 });
 
-app.post('/api/paypal-pay', async (req, res) => {
-  let order;
-  try {
-    if (!ppReady()) return res.status(503).json({ error: 'PayPal bado haijawashwa. Tumia njia nyingine.' });
-    order = await createAutoOrder(req, res, 'PayPal', {});
-    if (!order) return;
-    await useCoupon(order.coupon);
-    const usd = Math.ceil(order.amount / Number(process.env.PAYPAL_TZS_PER_USD) * 100) / 100;
-    const base = appUrl(req);
-    const r = await paypalCall('/v2/checkout/orders', 'POST', { intent: 'CAPTURE', purchase_units: [{ reference_id: order.tx_ref, custom_id: order.tx_ref, amount: { currency_code: 'USD', value: usd.toFixed(2) } }], application_context: { user_action: 'PAY_NOW', shipping_preference: 'NO_SHIPPING', return_url: base + '/api/paypal-return', cancel_url: base + '/checkout.html' } }, order.tx_ref);
-    const link = r.ok && (r.data.links || []).find(l => l.rel === 'approve' || l.rel === 'payer-action');
-    if (!link) return startFailed(res, order, 'PayPal: malipo hayakuanza');
-    await updateOrder(order.tx_ref, { paypalOrderId: r.data.id, usdAmount: usd });
-    res.json({ success: true, tx_ref: order.tx_ref, redirectUrl: link.href });
-  } catch (err) { console.error('PayPal error:', err.message); await startFailed(res, order, 'PayPal haipatikani kwa sasa. Jaribu tena.'); }
-});
-app.get('/api/paypal-return', async (req, res) => {
-  try { await settlePayPal(readJson('orders.json', []).find(o => o.provider === 'PayPal' && o.paypalOrderId === String(req.query.token || ''))); }
-  catch (e) { console.error('PayPal return:', e.message); }
-  res.redirect('/myorders.html');
-});
-
-app.get('/api/pay-check/:ref', async (req, res) => {
+app.get('/api/clickpesa-check/:ref', async (req, res) => {
   const user = getUserByToken(req);
   if (!user) return res.status(401).json({ error: 'Ingia kwanza' });
   const find = () => readJson('orders.json', []).find(x => x.tx_ref === req.params.ref && x.customer === user.email);
   let o = find();
   if (!o) return res.status(404).json({ error: 'Order haipatikani' });
-  if (o.provider === 'PayPal') { try { await settlePayPal(o); o = find() || o; } catch (e) {} }
+  if (o.status === 'pending_clickpesa' && (!o.lastCheckedAt || Date.now() - new Date(o.lastCheckedAt).getTime() > 4000)) { await settleClickPesaOrder(o.tx_ref, getIP(req)); o = find() || o; }
   const st = o.status === 'successful' ? 'successful' : (o.status === 'failed' || o.status === 'failed_to_start' ? 'failed' : o.status === 'amount_mismatch' ? 'amount_mismatch' : 'pending');
   res.json({ success: true, status: st, waitingSeconds: Math.round((Date.now() - new Date(o.date).getTime()) / 1000) });
 });
 
-// 🔎 Admin: angalia upya order (PayPal inaulizwa moja kwa moja; AzamPay hutuma callback)
+// Hali ya malipo kwa kurasa mpya (success = true TU pale malipo yamethibitishwa)
+app.get(['/api/clickpesa/status', '/api/orders/status'], async (req, res) => {
+  const user = getUserByToken(req);
+  const ref = String(req.query.ref || req.query.orderReference || '');
+  const find = () => readJson('orders.json', []).find(x => x.tx_ref === ref && (!user || x.customer === user.email));
+  let o = ref && find();
+  if (!o) return res.status(404).json({ success: false, status: 'UNKNOWN' });
+  if (o.status === 'pending_clickpesa' && (!o.lastCheckedAt || Date.now() - new Date(o.lastCheckedAt).getTime() > 4000)) { await settleClickPesaOrder(ref, getIP(req)); o = find() || o; }
+  const paid = o.status === 'successful';
+  res.json({ success: paid, status: paid ? 'successful' : (/^failed/.test(o.status) ? 'failed' : 'pending') });
+});
+
+app.get('/api/livescores', async (req, res) => {
+  const key = process.env.LIVESCORE_API_KEY || process.env.API_FOOTBALL_KEY || '';
+  const host = process.env.LIVESCORE_API_HOST || 'v3.football.api-sports.io';
+  const league = req.query.league || '';
+  const filter = req.query.filter || 'live';
+
+  if (!key) {
+    // Return empty with hint — frontend shows empty state
+    return res.json({
+      success: true,
+      matches: [],
+      source: 'none',
+      message: 'Weka LIVESCORE_API_KEY (API-Football) kwenye Render'
+    });
+  }
+
+  try {
+    let url;
+    if (filter === 'live') {
+      url = `https://${host}/fixtures?live=all`;
+    } else if (filter === 'upcoming') {
+      url = `https://${host}/fixtures?next=30`;
+    } else if (filter === 'finished') {
+      const today = new Date().toISOString().slice(0, 10);
+      url = `https://${host}/fixtures?date=${today}&status=FT`;
+    } else {
+      const today = new Date().toISOString().slice(0, 10);
+      url = `https://${host}/fixtures?date=${today}`;
+    }
+    if (league) url += (url.includes('?') ? '&' : '?') + 'league=' + encodeURIComponent(league);
+
+    const r = await fetch(url, {
+      headers: {
+        'x-apisports-key': key,
+        'x-rapidapi-key': key,
+        'x-rapidapi-host': host
+      }
+    });
+    const data = await r.json();
+    const raw = data.response || [];
+    const matches = raw.map(fx => ({
+      id: fx.fixture && fx.fixture.id,
+      status: fx.fixture && fx.fixture.status && fx.fixture.status.short,
+      elapsed: fx.fixture && fx.fixture.status && fx.fixture.status.elapsed,
+      time: fx.fixture && fx.fixture.date ? new Date(fx.fixture.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
+      homeTeam: fx.teams && fx.teams.home && fx.teams.home.name,
+      awayTeam: fx.teams && fx.teams.away && fx.teams.away.name,
+      homeLogo: fx.teams && fx.teams.home && fx.teams.home.logo,
+      awayLogo: fx.teams && fx.teams.away && fx.teams.away.logo,
+      homeScore: fx.goals && fx.goals.home,
+      awayScore: fx.goals && fx.goals.away,
+      leagueId: fx.league && fx.league.id,
+      leagueName: fx.league && fx.league.name,
+      leagueLogo: fx.league && fx.league.logo,
+      country: fx.league && fx.league.country
+    }));
+    res.json({ success: true, matches, source: 'api-football', response: raw });
+  } catch (e) {
+    console.error('[livescores]', e.message);
+    res.status(500).json({ success: false, matches: [], error: e.message });
+  }
+});
+
+app.get('/api/sports/livescores', (req, res, next) => {
+  req.url = '/api/livescores' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
+  app._router.handle(req, res, next);
+});
+
+// 🔎 Admin: angalia upya order ya ClickPesa (inaonyesha ClickPesa inasema nini hasa)
 app.post('/api/admin/orders/verify', async (req, res) => {
   const user = getUserByToken(req);
   if (!user || !user.isAdmin) return res.status(403).json({ error: 'Wewe si admin' });
-  let o = readJson('orders.json', []).find(x => x.tx_ref === String((req.body && req.body.tx_ref) || ''));
-  if (!o || !['AzamPay', 'PayPal'].includes(o.provider)) return res.status(404).json({ error: 'Order ya malipo ya auto haipatikani' });
-  let queryError = '';
-  if (o.provider === 'PayPal') { try { o = (await settlePayPal(o)) || o; } catch (e) { queryError = e.message; } }
-  res.json({ success: true, status: o.status, queryError, note: o.provider === 'AzamPay' ? 'AzamPay huthibitisha kwa callback. Hakikisha kwenye dashboard ya AzamPay kabla ya kuthibitisha kwa mkono.' : '', providerStatuses: o.providerStatus ? [o.providerStatus] : [] });
+  const ref = String(req.body && req.body.tx_ref || '');
+  const order = readJson('orders.json', []).find(o => o.tx_ref === ref);
+  if (!order || order.provider !== 'ClickPesa') return res.status(404).json({ error: 'Order ya ClickPesa haipatikani' });
+  const q = await queryClickPesa(ref);
+  const o = await settleClickPesaOrder(ref, getIP(req), null, true);
+  res.json({ success: true, status: o ? o.status : order.status, queryError: q.error || '', http: q.http || null, providerStatuses: (q.attempts || []).map(a => a.status + (Number.isNaN(a.amount) ? '' : ' ' + a.amount)), note: o ? o.verifyNote || '' : '' });
 });
+
+// 🩺 Admin: hali ya mfumo wa malipo ya auto (kwa nini order zinasubiri?)
 app.get('/api/admin/payment-diagnostics', async (req, res) => {
   const user = getUserByToken(req);
   if (!user || !user.isAdmin) return res.status(403).json({ error: 'Wewe si admin' });
-  const config = { clientId: !!process.env.AZAMPAY_CLIENT_ID, apiKey: !!process.env.AZAMPAY_CLIENT_SECRET, checksumKey: !!(process.env.AZAMPAY_CALLBACK_SECRET || process.env.AZAMPAY_PUBLIC_KEY), paypal: ppReady() };
+  const cfg = { clientId: !!process.env.CLICKPESA_CLIENT_ID, apiKey: !!process.env.CLICKPESA_API_KEY, checksumKey: !!process.env.CLICKPESA_CHECKSUM_KEY };
   const token = { ok: false, note: '' };
-  try { await getAzamToken(true); token.ok = true; } catch (e) { token.note = e.message; }
-  const list = readJson('orders.json', []).filter(o => ['AzamPay', 'PayPal'].includes(o.provider));
-  const events = (readJson(securityFile, { events: [] }).events || []).filter(e => e.type === 'AZAMPAY_CALLBACK');
-  const last = events.sort((a, b) => String(b.time).localeCompare(String(a.time)))[0];
-  res.json({ success: true, config, token, queryTest: null, webhook: { url: appUrl(req) + '/api/azampay-callback?key=SIRI_YAKO', received: events.length, lastAt: last ? last.time : null, lastInfo: last ? last.details : '' }, orders: { total: list.length, successful: list.filter(o => o.status === 'successful').length, pending: list.filter(o => o.status === 'pending_azampay').length, pendingOver10Min: list.filter(o => o.status === 'pending_azampay' && Date.now() - new Date(o.date).getTime() > 600000).length, failed: list.filter(o => o.status === 'failed' || o.status === 'failed_to_start').length } });
+  if (cfg.clientId && cfg.apiKey) { try { await getClickPesaToken(true); token.ok = true; } catch (e) { token.note = e.message; } } else token.note = 'CLICKPESA_CLIENT_ID / CLICKPESA_API_KEY hazijawekwa kwenye Render';
+  const cp = readJson('orders.json', []).filter(o => o.provider === 'ClickPesa');
+  let queryTest = null; const sample = cp.slice(-1)[0];
+  if (sample && token.ok) { const q = await queryClickPesa(sample.tx_ref); queryTest = { ref: sample.tx_ref, http: q.http || null, error: q.error || '', statuses: (q.attempts || []).map(a => a.status) }; }
+  const events = (readJson(securityFile, { events: [] }).events || []).filter(e => e.type === 'CLICKPESA_WEBHOOK');
+  const lastWh = events[events.length - 1] || null;
+  const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+  res.json({ success: true, config: cfg, token, queryTest,
+    webhook: { url: (req.headers['x-forwarded-proto'] || 'https') + '://' + host + '/api/clickpesa-webhook', lastAt: lastWh ? lastWh.time : null, lastInfo: lastWh ? lastWh.details : null, received: events.length },
+    orders: { total: cp.length, successful: cp.filter(o => o.status === 'successful').length, pending: cp.filter(o => o.status === 'pending_clickpesa').length, pendingOver10Min: cp.filter(o => o.status === 'pending_clickpesa' && Date.now() - new Date(o.date).getTime() > 600000).length, failed: cp.filter(o => o.status === 'failed' || o.status === 'failed_to_start').length },
+    lastQueryError: cpState.lastQueryError || '' });
 });
 
 // 💵 MALIPO YA MANUAL — mteja anatuma pesa, anaandika Tx Ref + kiasi, admin anathibitisha
@@ -1699,8 +1801,9 @@ app.post('/api/admin/orders/reject', async (req, res) => {
 app.get('/api/my-orders', async (req, res) => {
   const user = getUserByToken(req);
   if (!user) return res.status(401).json({ error: 'Ingia kwanza' });
-  // Order za AzamPay zinazosubiri: ziulize AzamPay sasa hivi (My Orders inajirekebisha yenyewe)
-  for (const o of readJson('orders.json', []).filter(o => o.customer === user.email && o.provider === 'PayPal' && o.status === 'pending_azampay').slice(-3)) { await Promise.race([settlePayPal(o).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); }
+  // Order za ClickPesa zinazosubiri: ziulize ClickPesa sasa hivi (My Orders inajirekebisha yenyewe)
+  const stale = readJson('orders.json', []).filter(o => o.customer === user.email && o.provider === 'ClickPesa' && o.status === 'pending_clickpesa' && Date.now() - new Date(o.date).getTime() < 6 * 3600e3 && (!o.lastCheckedAt || Date.now() - new Date(o.lastCheckedAt).getTime() > 15000)).slice(0, 3);
+  for (const o of stale) { await Promise.race([settleClickPesaOrder(o.tx_ref, getIP(req)).catch(() => {}), new Promise(r => setTimeout(r, 6000))]); }
   const orders = readJson('orders.json', []);
   const products = readJson('products.json', {});
   const mine = orders.filter(o => o.customer === user.email).slice().reverse().map(o => {
@@ -1989,7 +2092,7 @@ ${productList}
 
 Cloud Gaming: ni bidhaa za kununua zilizo kwenye category ya Cloud Gaming (angalia orodha ya bidhaa hapo juu) — mteja anacheza kwenye simu/PC yoyote kwa internet nzuri, bila kupakua.
 
-Malipo: M-Pesa, Tigo Pesa, Airtel Money, HaloPesa kupitia AzamPay, PayPal au Malipo Manual.
+Malipo: M-Pesa, Mix by Yas, Airtel Money, HaloPesa kupitia ClickPesa au Malipo Manual.
 
 ${transcript}Jibu swali hili la sasa HIVI: "${message}"
 
@@ -2563,9 +2666,9 @@ app.delete('/api/admin/tv/channels/:id', async (req, res) => {
 // ═══════════ 💬 ADMIN AI CHAT — AI inayojua website yako yote ═══════════
 const SITE_KNOWLEDGE = `LIFEISGAMETZ ni website ya Tanzania ya kuuza games na huduma za gaming (Node.js/Express, data kwenye .data + Supabase, hosting Render).
 KURASA ZA WATEJA: Home, Store/Shop (kategoria PSP, PS2, PS3, Nintendo Switch, Android, PC, Winlator), Free Games, Game Advisor (AI inachambua kama game itacheza kwenye simu/PC), Winlator & GameHub, Gift Cards, eFootball Top Up, Steam Accounts, Cloud Gaming (bidhaa za kununua za cloud), Cart, Checkout, My Orders, My Games, Wishlist, Wallet (Mpila), Tournaments, Live Scores, Live/Watch, Sports News, TV Channels, Content (maudhui ya duka), Movies, Courses/Academy, Marketplace, Community Chat (ina AI), Health Assistant, AI Assistant, Requests, Contact, FAQ, Profile.
-MALIPO: AzamPay (simu na hosted checkout) na PayPal na Manual (mteja anatuma pesa, anaandika tx ref, admin anathibitisha kwenye tab ya Mauzo). Bei na kuponi zinahesabiwa na server. Baada ya malipo mteja anapata download/akaunti kwenye My Orders (faili/links zote, zenye lebo mf. APK na Data). Success page inaonyesha faili ya kwanza tu na kumwelekeza My Orders kwa zilizobaki.
+MALIPO: ClickPesa (USSD push, inathibitishwa na server kwa kuuliza ClickPesa) na Manual (mteja anatuma pesa, anaandika tx ref, admin anathibitisha kwenye tab ya Mauzo). Bei na kuponi zinahesabiwa na server. Baada ya malipo mteja anapata download/akaunti kwenye My Orders (faili/links zote, zenye lebo mf. APK na Data). Success page inaonyesha faili ya kwanza tu na kumwelekeza My Orders kwa zilizobaki.
 ADMIN (tabs): Dashboard, Command Center, Mauzo (thibitisha malipo manual), Payments, Public Chat, Wateja, Bidhaa (ongeza game: jina+platform → AI ya game inajaza maelezo/specs; picha kwa link au upload; file la game kwa upload au link; links nyingi zenye lebo; FREE game), Hero Studio, Requests, Marketplace, Coupons (punguzo % au TZS; kwa bidhaa zote/platform/games ulizochagua; tarehe ya mwisho; kiwango cha chini), Web Content (banners za Home, tangazo la juu, mawasiliano, mitandao, footer), Content Posts (machapisho ya wateja kwenye ukurasa wa Content), Habari za Michezo (posts za text/picha/video na AI), TV Channels, Withdraw (maombi ya kutoa salio — admin anatuma pesa kwa mkono kisha anabonyeza Nimelipa), Usalama, Media & Live, AI Chat (hapa).
-MIPANGILIO (Render env): ADMIN_EMAIL, ADMIN_SETUP_KEY, SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY (data ya kudumu), AZAMPAY_*/PAYPAL_*, AI keys (CEREBRAS/GROQ/GOOGLE/OPENROUTER/DEEPSEEK/OPENAI/ANTHROPIC), UPLOAD_MAX_MB, MIN_WITHDRAW_TZS.
+MIPANGILIO (Render env): ADMIN_EMAIL, ADMIN_SETUP_KEY, SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY (data ya kudumu), CLICKPESA_CLIENT_ID/CLICKPESA_API_KEY, AI keys (CEREBRAS/GROQ/GOOGLE/OPENROUTER/DEEPSEEK/OPENAI/ANTHROPIC), UPLOAD_MAX_MB, MIN_WITHDRAW_TZS.
 KUMBUKA: Supabase Storage ya bure ina kikomo cha ~50MB kwa file. Kwa games za GB tumia hifadhi ya S3-compatible (Tigris: S3_ENDPOINT=https://t3.storage.dev, au Cloudflare R2; vigezo: S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY) — upload inaenda moja kwa moja kutoka browser, na download ni za faragha za muda mfupi. Bila hifadhi ya nje, files za /uploads zinapotea Render ikiwashwa upya.`;
 
 function maskEmail(e) { e = String(e || ''); const [a, d] = e.split('@'); return d ? a.slice(0, 2) + '***@' + d : '***'; }
@@ -2596,7 +2699,7 @@ function buildAdminBriefing() {
     'WITHDRAW ZINAZOSUBIRI: ' + wds.length + ' (jumla ' + wds.reduce((t, w) => t + w.amount, 0).toLocaleString() + ' TZS)',
     'HABARI: michezo ' + news.filter(n => (n.section || 'sports') === 'sports' && n.status === 'published').length + ', content ' + news.filter(n => n.section === 'content' && n.status === 'published').length + ', rasimu ' + news.filter(n => n.status === 'draft').length + '. TV channels: ' + chans.length + ' (live ' + chans.filter(c => c.status === 'live').length + ').',
     'USALAMA (masaa 24): matukio ' + sec.events.filter(e => new Date(e.time).getTime() > sinceDay).length + ', HIGH ' + sec.events.filter(e => e.severity === 'HIGH' && new Date(e.time).getTime() > sinceDay).length + ', IP zilizofungwa ' + Object.values(sec.blocked || {}).filter(t => t > Date.now()).length,
-    'MIPANGILIO: Supabase ' + (supabase ? 'imeunganishwa' : 'HAIJAWEKWA (data inaweza kupotea)') + '; AI keys: ' + (keysSet.join(', ') || 'hakuna') + '; AzamPay ' + (process.env.AZAMPAY_CLIENT_ID && process.env.AZAMPAY_CLIENT_SECRET ? 'imewekwa' : 'haijawekwa') + '; ADMIN_EMAIL ' + (process.env.ADMIN_EMAIL ? 'imewekwa' : 'HAIJAWEKWA')
+    'MIPANGILIO: Supabase ' + (supabase ? 'imeunganishwa' : 'HAIJAWEKWA (data inaweza kupotea)') + '; AI keys: ' + (keysSet.join(', ') || 'hakuna') + '; ClickPesa ' + (process.env.CLICKPESA_CLIENT_ID && process.env.CLICKPESA_API_KEY ? 'imewekwa' : 'haijawekwa') + '; ADMIN_EMAIL ' + (process.env.ADMIN_EMAIL ? 'imewekwa' : 'HAIJAWEKWA')
   ].join('\n');
 }
 const adminChatRate = new Map();
@@ -2760,10 +2863,7 @@ app.delete('/api/admin/courses/:id/videos/:videoId', (req,res)=>{
 });
 
 // ═══════════ MOVIES ═══════════
-app.get('/api/movies',(req,res)=>{
-  const movies=readJson('movies.json',[]);
-  res.json({success:true,movies:movies.filter(m=>m.status!=='hidden')});
-});
+app.get('/api/movies',(req,res)=>{ res.json({success:true,movies:readJson('movies.json',[]).map(m=>({...m,videoUrl:resolveFileUrl(m.videoUrl)}))}); });
 
 app.post('/api/admin/movies/upload', requireAdmin, upload.single('video'), async (req,res)=>{
   const user=getUserByToken(req); if(!user||!user.isAdmin) return res.status(403).json({error:'Wewe si admin'});
@@ -2891,6 +2991,79 @@ const PRESENCE = require('./zppresence')({ app, crypto, readJson, writeJson, get
 const ADS = require('./zpads')({ requireLogin: () => AIC.requireLogin(), app, crypto, readJson, readJsonShared, writeJson, getUserByToken, getIP, cleanPublicText, resolveFileUrl });
 
 const KELVIN = require('./kelvin')({ app, crypto, readJson, writeJson, askAI, configuredProviders, getUserByToken, cleanPublicText, cleanBody, buildAdminBriefing, readNews, readChannels, usersFile, supabaseOn: !!supabase, AIC, PRESENCE, ADS });
+
+// 💳 PayPal na Mastercard/Visa. Bei inahesabiwa na server; USD_TZS_RATE = TZS kwa dola 1.
+const usdOf = tzs => { const r = Number(process.env.USD_TZS_RATE); return r > 0 ? (Math.ceil(tzs / r * 100) / 100).toFixed(2) : null; };
+const PP_BASE = String(process.env.PAYPAL_MODE).toLowerCase() === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+async function ppCall(path, body) {
+  const auth = Buffer.from(process.env.PAYPAL_CLIENT_ID + ':' + process.env.PAYPAL_CLIENT_SECRET).toString('base64');
+  const t = await (await fetch(PP_BASE + '/v1/oauth2/token', { method: 'POST', headers: { Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials' })).json();
+  if (!t.access_token) throw new Error('PayPal keys si sahihi');
+  const r = await fetch(PP_BASE + path, { method: 'POST', headers: { Authorization: 'Bearer ' + t.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+app.post('/api/pay/:how', async (req, res) => {
+  const user = getUserByToken(req); if (!user) return res.status(401).json({ error: 'Ingia kwanza kulipa' });
+  try {
+    const how = req.params.how; if (how !== 'paypal' && how !== 'card') return res.status(404).json({ error: 'Njia haipo' });
+    const calc = priceCart(req.body.items, req.body.coupon); if (calc.error) return res.status(400).json({ error: calc.error });
+    const usd = usdOf(calc.total); if (!usd) return res.status(503).json({ error: 'USD_TZS_RATE haijawekwa kwenye Render' });
+    if (how === 'paypal' && !(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET)) return res.status(503).json({ error: 'PayPal haijawekwa' });
+    const ref = 'GH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString('hex').toUpperCase();
+    const order = { tx_ref: ref, customer: user.email, customerName: user.name, amount: calc.total, subtotal: calc.subtotal, discount: calc.discount, coupon: calc.couponCode, items: calc.items, date: new Date().toISOString() };
+    const base = (process.env.PUBLIC_URL || 'https://' + req.get('host')).replace(/\/+$/, '');
+    let url;
+    if (how === 'paypal') {
+      const d = await ppCall('/v2/checkout/orders', { intent: 'CAPTURE', purchase_units: [{ reference_id: ref, amount: { currency_code: 'USD', value: usd } }], application_context: { return_url: base + '/api/paypal/return?ref=' + ref, cancel_url: base + '/checkout.html' } });
+      url = ((d.links || []).find(l => l.rel === 'approve') || {}).href;
+      Object.assign(order, { provider: 'PayPal', status: 'pending_paypal', paypalId: d.id, usd });
+    } else {
+      const d = await (await fetch(CLICKPESA_BASE + '/payments/initiate-card-payment', { method: 'POST', headers: { Authorization: await getClickPesaToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: usd, orderReference: ref, currency: 'USD', customer: { fullName: user.name, email: user.email, phoneNumber: String(user.phone || '').replace(/\D/g, '').replace(/^0/, '255') } }) })).json();
+      url = d.cardPaymentLink; if (!url) console.error('ClickPesa card:', d);
+      Object.assign(order, { provider: 'ClickPesa', status: 'pending_clickpesa', cardUsd: Number(usd) });
+    }
+    if (!url) return res.status(400).json({ error: 'Malipo hayakuanza. Angalia keys na logs za Render.' });
+    const orders = readJson('orders.json', []); orders.push(order); await writeJson('orders.json', orders); await useCoupon(calc.couponCode);
+    res.json({ success: true, url, usd });
+  } catch (e) { console.error('pay:', e.message); res.status(500).json({ error: 'Malipo yameshindikana: ' + e.message }); }
+});
+app.get('/api/paypal/return', async (req, res) => {
+  try {
+    const o = readJson('orders.json', []).find(x => x.tx_ref === req.query.ref && x.provider === 'PayPal');
+    if (!o || o.paypalId !== req.query.token) return res.redirect('/checkout.html');
+    if (o.status !== 'successful') {
+      const d = await ppCall('/v2/checkout/orders/' + encodeURIComponent(o.paypalId) + '/capture');
+      const c = d.purchase_units?.[0]?.payments?.captures?.[0];
+      if (!c || c.status !== 'COMPLETED' || c.amount.currency_code !== 'USD' || Number(c.amount.value) < Number(o.usd)) return res.redirect('/myorders.html');
+      const all = readJson('orders.json', []); const x = all.find(a => a.tx_ref === o.tx_ref);
+      Object.assign(x, { status: 'successful', confirmedAt: new Date().toISOString(), confirmedVia: 'paypal', paypalCapture: c.id });
+      await writeJson('orders.json', all);
+    }
+    res.redirect('/success.html?ref=' + encodeURIComponent(o.tx_ref));
+  } catch (e) { console.error('paypal return:', e.message); res.redirect('/myorders.html'); }
+});
+
+// 🌐 Tafsiri kwa AI (cache). Inakubali maandishi yaliyomo kwenye tovuti au bidhaa TU, ili isitumiwe vibaya.
+let _siteText = null; const _trHits = new Map();
+app.post('/api/translate', async (req, res) => {
+  try {
+    const lang = req.body && req.body.lang === 'en' ? 'en' : 'sw';
+    const ip = getIP(req), now = Date.now(), h = _trHits.get(ip) || { n: 0, t: now };
+    if (now - h.t > 60000) { h.n = 0; h.t = now; } if (++h.n > 30) return res.status(429).json({ error: 'Subiri kidogo.' }); _trHits.set(ip, h);
+    if (!_siteText) _siteText = fs.readdirSync(__dirname).filter(f => /\.(html|js)$/.test(f)).map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+    const products = Object.values(readJsonShared('products.json', {}));
+    const known = x => _siteText.includes(x) || products.some(p => p.name === x || p.desc === x || p.type === x);
+    const texts = (Array.isArray(req.body.texts) ? req.body.texts : []).slice(0, 40).filter(x => typeof x === 'string' && x.length > 1 && x.length <= 600);
+    const cache = readJson('translations.json', {});
+    const todo = texts.filter(x => !cache[lang + '|' + x] && known(x));
+    if (todo.length) {
+      const out = extractJson(await askAI('Translate each item into ' + (lang === 'en' ? 'English' : 'Kiswahili cha Tanzania') + '. Keep brand and game names, emojis, numbers and prices unchanged. If already in that language, return it unchanged. Reply with JSON only: {"t":[...]} in the same order.\n' + JSON.stringify(todo), undefined, { system: 'You are a precise website translator.', maxTokens: 3000 }));
+      if (out && Array.isArray(out.t) && out.t.length === todo.length) { todo.forEach((x, i) => { if (typeof out.t[i] === 'string') cache[lang + '|' + x] = out.t[i].replace(/[<>]/g, ''); }); await writeJson('translations.json', cache); }
+    }
+    const map = {}; texts.forEach(x => { if (cache[lang + '|' + x]) map[x] = cache[lang + '|' + x]; });
+    res.json({ success: true, map });
+  } catch (e) { console.error('translate:', e.message); res.status(500).json({ error: 'Tafsiri imeshindikana.' }); }
+});
 
 // ═══════════ UPLOAD/API ERROR HANDLER ═══════════
 app.use((err, req, res, next) => {
