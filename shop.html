@@ -4,144 +4,126 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Store — LIFEISGAMETZ</title>
-  <meta name="description" content="Duka la games: PSP, PS2, PS3, Switch, Android, PC, Cloud — keys, accounts na downloads.">
   <link rel="stylesheet" href="zoneplay-full.css">
 </head>
 <body>
 <div class="main">
-  <div class="or-wrap" style="max-width:1200px;margin:0 auto">
-    <header class="zp-page-head">
-      <div class="zp-ph-ic" data-ic="bag"></div>
-      <div>
-        <h1 data-i18n="nav.games">Duka la Games</h1>
-        <p>Keys, accounts, downloads — chagua platform na upate papo hapo baada ya malipo.</p>
-      </div>
-      <div class="zp-ph-side">
-        <a class="zp-btn ghost sm" href="games.html">Platforms</a>
-        <a class="zp-btn sm" href="cart.html" data-i18n="nav.cart">Kikapu</a>
-      </div>
-    </header>
 
-    <div class="st-toolbar">
-      <label class="zp-search">
-        <input type="search" id="stQ" placeholder="Tafuta game..." autocomplete="off" data-i18n-placeholder="search.placeholder">
-      </label>
-      <div class="st-chips" id="stPlatforms" role="group" aria-label="Platform"></div>
-      <select id="stSort" aria-label="Panga">
-        <option value="new">Mpya kwanza</option>
-        <option value="price-asc">Bei: chini → juu</option>
-        <option value="price-desc">Bei: juu → chini</option>
-        <option value="az">A – Z</option>
-        <option value="free">Free kwanza</option>
-      </select>
-    </div>
-    <p class="st-count" id="stCount" aria-live="polite"></p>
-    <section class="st-grid" id="stGrid">
-      <div class="zp-empty"><p data-i18n="common.loading">Inapakia...</p></div>
-    </section>
+  <header class="zp-page-head">
+    <div class="zp-ph-ic" id="phIcon"></div>
+    <div><h1 id="phTitle">Store</h1><p id="phSub">Game keys, top-up, gift cards na Steam accounts.</p></div>
+    <div class="zp-ph-side opt"><a class="zp-btn ghost" href="requests.html" id="reqTop"></a></div>
+  </header>
+
+  <nav class="zp-tabs" id="platTabs" aria-label="Platform"></nav>
+
+  <div class="zp-toolbar">
+    <label class="zp-search">
+      <span id="srchIc"></span>
+      <input type="search" id="searchBox" placeholder="Tafuta game... (mfano: FIFA)" autocomplete="off" aria-label="Tafuta game">
+    </label>
+    <div class="zp-chips" id="kindChips" role="group" aria-label="Aina ya bidhaa"></div>
+    <select id="sortSel" aria-label="Panga" style="height:36px;padding:0 12px;margin-left:auto">
+      <option value="new">Mpya kwanza</option>
+      <option value="low">Bei: chini → juu</option>
+      <option value="high">Bei: juu → chini</option>
+      <option value="az">A – Z</option>
+    </select>
   </div>
+
+  <p class="zp-count" id="countLine" aria-live="polite"></p>
+  <section class="zp-grid" id="productGrid"><div class="zp-empty"><p>Inapakia...</p></div></section>
+
+  <section id="advisorBox" style="margin-top:34px" hidden>
+    <h2 id="advisorTitle" style="font:700 24px var(--font-d);margin:0 0 4px"></h2>
+    <p style="margin:0 0 12px;color:var(--muted)">Angalia kama game itacheza kwenye simu/PC yako kabla ya kununua, na uulize AI settings bora.</p>
+    <div id="advisor"></div>
+  </section>
+
+  <section class="zp-ai" style="margin-top:34px">
+    <div>
+      <h2 style="font-size:26px">Game Haipo Kwenye Duka?</h2>
+      <p style="margin:0">Omba game yako — wateja wengi wakiiomba, tunaiweka haraka.</p>
+    </div>
+    <a class="zp-btn" href="requests.html" id="reqBottom"></a>
+  </section>
 </div>
 
-<script src="zp-i18n.js"></script>
 <script src="zoneplay-shell.js"></script>
 <script src="zp-catalog.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
+<script src="game-advisor.js"></script>
 <script>
-(function () {
-  'use strict';
-  document.querySelectorAll('[data-ic]').forEach(function (el) {
-    if (!el.innerHTML.trim() && window.ZP && ZP.icon) el.insertAdjacentHTML('afterbegin', ZP.icon(el.dataset.ic));
-  });
+(function(){
+  var esc=ZP.esc;
+  var params=new URLSearchParams(location.search);
+  var plat=params.get('cat')||'', kind=params.get('kind')||'all', q=params.get('search')||'', sort=params.get('sort')||'new';
+  if (['key','topup','gift','account','free'].indexOf(plat)>-1){ kind=plat; plat=''; }   // old links: ?cat=gift
+  if (!ZP.platformOf(plat)) plat='';
+  if (!ZP.KINDS.some(function(k){return k.key===kind;})) kind='all';
 
-  var params = new URLSearchParams(location.search);
-  var cat = (params.get('cat') || '').toLowerCase();
-  var q = (params.get('q') || '').trim();
-  var sort = 'new';
-  var all = [];
+  var pl=ZP.platformOf(plat);
+  document.getElementById('phIcon').innerHTML=ZP.icon(pl?pl.icon:'bag');
+  document.getElementById('phTitle').textContent=pl?pl.title:'Store';
+  document.getElementById('phSub').textContent=pl?pl.sub+' — chagua, lipa, cheza.':'Game keys, top-up, gift cards na Steam accounts.';
+  document.title=(pl?pl.title:'Store')+' — LIFEISGAMETZ';
+  document.getElementById('srchIc').innerHTML=ZP.icon('search');
+  document.getElementById('reqTop').innerHTML=ZP.icon('file')+'Omba Game';
+  document.getElementById('reqBottom').innerHTML=ZP.icon('file')+'Omba Game Sasa';
+  document.getElementById('searchBox').value=q;
+  document.getElementById('sortSel').value=sort;
 
-  document.getElementById('stQ').value = q;
+  document.getElementById('platTabs').innerHTML=
+    '<a class="zp-chip'+(plat?'':' active')+'" href="shop.html">Zote</a>'+
+    ZP.PLATFORMS.map(function(p){ return '<a class="zp-chip'+(p.key===plat?' active':'')+'" href="shop.html?cat='+p.key+'">'+esc(p.label)+'</a>'; }).join('');
 
-  function renderPlatforms() {
-    var counts = {};
-    all.forEach(function (p) {
-      if (p.platform) counts[p.platform] = (counts[p.platform] || 0) + 1;
-    });
-    var html = '<button type="button" class="st-chip' + (!cat ? ' on' : '') + '" data-cat="">Zote <i>' + all.length + '</i></button>';
-    (ZP.PLATFORMS || []).forEach(function (p) {
-      var n = counts[p.key] || 0;
-      html += '<button type="button" class="st-chip' + (cat === p.key ? ' on' : '') + '" data-cat="' + p.key + '">' +
-        p.emoji + ' ' + ZP.esc(p.label) + (n ? ' <i>' + n + '</i>' : '') + '</button>';
-    });
-    document.getElementById('stPlatforms').innerHTML = html;
+  var all=[], grid=document.getElementById('productGrid'), chipsEl=document.getElementById('kindChips'), countEl=document.getElementById('countLine');
+
+  function scoped(){ return all.filter(function(p){ return !plat || p.platform===plat; }); }
+  function renderChips(){
+    var base=scoped();
+    chipsEl.innerHTML=ZP.KINDS.map(function(k){
+      var n=base.filter(function(p){return ZP.matchKind(p,k.key);}).length;
+      return '<button type="button" class="zp-chip'+(k.key===kind?' active':'')+'" data-k="'+k.key+'">'+esc(k.label)+' <i>'+n+'</i></button>';
+    }).join('');
   }
-
-  function filtered() {
-    var term = q.trim().toLowerCase();
-    var list = all.filter(function (p) {
-      if (cat && p.platform !== cat) return false;
-      if (!term) return true;
-      return (p.name + ' ' + (p.type || '') + ' ' + (p.platform || '') + ' ' + (p.desc || '')).toLowerCase().indexOf(term) > -1;
-    });
-    if (sort === 'price-asc') list.sort(function (a, b) { return (a.price || 0) - (b.price || 0); });
-    else if (sort === 'price-desc') list.sort(function (a, b) { return (b.price || 0) - (a.price || 0); });
-    else if (sort === 'az') list.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
-    else if (sort === 'free') list.sort(function (a, b) { return (b.free ? 1 : 0) - (a.free ? 1 : 0); });
-    else list = list.slice().reverse(); // newest-ish
-    return list;
+  function sync(){
+    var u=new URLSearchParams();
+    if(plat) u.set('cat',plat); if(kind!=='all') u.set('kind',kind); if(q) u.set('search',q); if(sort!=='new') u.set('sort',sort);
+    history.replaceState(null,'', 'shop.html'+(u.toString()?'?'+u:''));
   }
-
-  function render() {
-    renderPlatforms();
-    var list = filtered();
-    document.getElementById('stCount').textContent = list.length
-      ? (list.length + ' bidhaa' + (cat ? ' • ' + cat.toUpperCase() : '') + (q ? ' • “' + q + '”' : ''))
-      : '';
-    var grid = document.getElementById('stGrid');
-    if (!list.length) {
-      grid.innerHTML = '<div class="zp-empty"><h3>Hakuna bidhaa</h3><p>' +
-        (all.length ? 'Jaribu platform nyingine au ondoa search.' : 'Admin akipakia bidhaa zitaonekana hapa.') +
-        '</p><a class="zp-btn" href="games.html">Angalia Platforms</a></div>';
+  function render(){
+    var term=q.trim().toLowerCase();
+    var list=scoped().filter(function(p){
+      return ZP.matchKind(p,kind) && (!term || (p.name+' '+p.type).toLowerCase().indexOf(term)>-1);
+    });
+    if (sort==='low') list.sort(function(a,b){return a.price-b.price;});
+    else if (sort==='high') list.sort(function(a,b){return b.price-a.price;});
+    else if (sort==='az') list.sort(function(a,b){return a.name.localeCompare(b.name);});
+    renderChips();
+    countEl.textContent=list.length+(list.length===1?' bidhaa':' bidhaa');
+    if(!list.length){
+      grid.innerHTML='<div class="zp-empty"><h3>'+(term?'Hakuna kilichopatikana':(pl?'Bado hakuna bidhaa za '+esc(pl.label):'Hakuna bidhaa'))+'</h3>'+
+        '<p>'+(term?'Jaribu neno lingine au ondoa vichujio.':'Omba game unayotaka na tutaiongeza haraka.')+'</p>'+
+        '<a class="zp-btn" href="requests.html">Omba Game</a></div>';
       return;
     }
-    grid.innerHTML = list.map(ZP.card).join('');
+    grid.innerHTML=list.map(ZP.card).join('');
   }
 
-  document.getElementById('stPlatforms').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-cat]');
-    if (!b) return;
-    cat = b.dataset.cat || '';
-    var u = new URL(location.href);
-    if (cat) u.searchParams.set('cat', cat); else u.searchParams.delete('cat');
-    history.replaceState(null, '', u.pathname + u.search);
-    render();
-  });
+  chipsEl.addEventListener('click',function(e){ var b=e.target.closest('[data-k]'); if(!b) return; kind=b.dataset.k; sync(); render(); });
+  document.getElementById('searchBox').addEventListener('input',function(e){ q=e.target.value; sync(); render(); });
+  document.getElementById('sortSel').addEventListener('change',function(e){ sort=e.target.value; sync(); render(); });
 
-  var qTimer;
-  document.getElementById('stQ').addEventListener('input', function (e) {
-    clearTimeout(qTimer);
-    qTimer = setTimeout(function () {
-      q = e.target.value;
-      var u = new URL(location.href);
-      if (q.trim()) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q');
-      history.replaceState(null, '', u.pathname + u.search);
-      render();
-    }, 180);
-  });
-
-  document.getElementById('stSort').addEventListener('change', function (e) {
-    sort = e.target.value;
-    render();
-  });
-
-  ZP.loadProducts().then(function (list) {
-    all = list || [];
-    render();
-  }).catch(function () {
-    document.getElementById('stGrid').innerHTML =
-      '<div class="zp-empty"><h3>Imeshindikana kupakia</h3><p>Angalia mtandao kisha jaribu tena.</p>' +
-      '<button class="zp-btn" type="button" onclick="location.reload()">Jaribu tena</button></div>';
-  });
+  if (pl){
+    document.getElementById('advisorBox').hidden=false;
+    document.getElementById('advisorTitle').textContent='🤖 AI Advisor — '+pl.label;
+    ZP.advisor.mount(document.getElementById('advisor'), { category: pl.key, compact: true });
+  }
+  ZP.loadProducts().then(function(list){ all=list; render(); });
 })();
 </script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

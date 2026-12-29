@@ -2,303 +2,170 @@
 <html lang="sw">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Malipo — LIFEISGAMETZ</title>
-  <meta name="description" content="Hali ya malipo yako baada ya checkout.">
-  <link rel="stylesheet" href="zoneplay-full.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Malipo Yamefika! — LIFEISGAMETZ</title>
+  <link rel="stylesheet" href="style.css">
   <style>
-    .su-wrap { max-width: 560px; margin: 40px auto; padding: 0 16px; }
-    .su-card {
-      background: linear-gradient(160deg, rgba(18,21,42,.97), rgba(10,12,24,.99));
-      border: 1px solid rgba(42,51,88,.9);
-      border-radius: 22px;
-      padding: 36px 28px;
-      text-align: center;
-      box-shadow: 0 16px 48px rgba(0,0,0,.45);
-    }
-    .su-icon {
-      width: 72px; height: 72px;
-      border-radius: 50%;
-      display: grid; place-items: center;
-      margin: 0 auto 18px;
-      font-size: 32px;
-    }
-    .su-icon.ok { background: rgba(34,255,136,.15); border: 2px solid rgba(34,255,136,.4); }
-    .su-icon.wait { background: rgba(255,193,74,.12); border: 2px solid rgba(255,193,74,.35); }
-    .su-icon.bad { background: rgba(255,59,92,.12); border: 2px solid rgba(255,59,92,.4); }
-    .su-card h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      background: linear-gradient(90deg,#fff,#00f0ff);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .su-card p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 0 0 12px; }
-    .su-ref {
-      display: inline-block;
-      margin: 8px 0 16px;
-      padding: 8px 14px;
-      background: rgba(139,92,255,.15);
-      border-radius: 10px;
-      font-family: monospace;
-      font-size: 13px;
-      color: var(--glow);
-      word-break: break-all;
-    }
-    .su-steps {
-      text-align: left;
-      margin: 20px 0 0;
-      padding: 16px;
-      background: rgba(8,12,28,.8);
-      border-radius: 14px;
-      border: 1px solid rgba(42,51,88,.7);
-    }
-    .su-steps h3 { margin: 0 0 10px; font-size: 13px; color: var(--cyan); text-transform: uppercase; letter-spacing: .06em; }
-    .su-steps ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
-    .su-actions {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-      margin-top: 24px;
-    }
-    .su-spin {
-      width: 40px; height: 40px;
-      border: 3px solid rgba(0,240,255,.2);
-      border-top-color: var(--cyan);
-      border-radius: 50%;
-      margin: 0 auto 16px;
-      animation: spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .su-status-line {
-      font-size: 13px;
-      color: var(--dim);
-      margin-top: 8px;
+    .sidebar { width:240px; height:100vh; background:#080912; border-right:1px solid #24243a; position:fixed; left:0; top:0; padding:25px 18px; overflow-y:auto; z-index:200; }
+    .sidebar .logo { font-size:22px; font-weight:bold; margin-bottom:35px; text-align:center; }
+    .sidebar .logo span { color:#9b35ff; }
+    .menu a { display:flex; align-items:center; gap:10px; color:#ddd; padding:14px 15px; margin:4px 0; border-radius:10px; transition:0.3s; font-size:14px; text-decoration:none; }
+    .menu a:hover { background:#7525d8; color:#fff; }
+    .menu a.active { background:linear-gradient(90deg,#7725d8,#9c35ff); color:#fff; }
+    .cart-badge { background:#ff3eb5; color:#fff; font-size:11px; font-weight:bold; border-radius:20px; padding:1px 7px; margin-left:auto; }
+    .main { margin-left:240px; }
+    .topbar { display:flex; justify-content:flex-end; align-items:center; padding:18px 30px 0; }
+    @media(max-width:700px) {
+      .sidebar { width:64px; padding:15px 6px; }
+      .sidebar .logo { font-size:0; }
+      .sidebar .logo::before { content:"🎮"; font-size:24px; }
+      .menu a span.label { display:none; }
+      .main { margin-left:64px; }
+      .topbar { padding:12px 15px 0; }
     }
   </style>
+  <link rel="stylesheet" href="zoneplay-full.css">
+  <link rel="stylesheet" href="zoneplay-v11-final.css">
+  <link rel="stylesheet" href="zoneplay-v12-final.css">
 </head>
 <body>
-<div class="main">
-  <div class="su-wrap">
-    <div class="su-card" id="suCard">
-      <div class="su-spin" id="suSpin"></div>
-      <div class="su-icon wait" id="suIcon" hidden>⏳</div>
-      <h1 id="suTitle" data-i18n="success.checking">Tunahakiki malipo yako...</h1>
-      <p id="suDesc" data-i18n="success.checking.hint">Subiri kidogo — tunathibitisha na ClickPesa / PayPal.</p>
-      <div class="su-ref" id="suRef" hidden></div>
-      <p class="su-status-line" id="suLine"></p>
-      <div class="su-steps" id="suSteps" hidden>
-        <h3>Hatua zinazofuata</h3>
-        <ol id="suStepsList"></ol>
-      </div>
-      <div class="su-actions" id="suActions"></div>
-    </div>
+
+  <div class="sidebar">
+  <div class="logo">🎮 GAME<span>HUB</span></div>
+  <div class="menu">
+    <a href="index.html">🏠 <span class="label">Home</span></a>
+    <a href="shop.html">🎮 <span class="label">All Games</span></a>
+    <a href="categories.html">🗂️ <span class="label">Categories</span></a>
+    <a href="steamaccounts.html">👤 <span class="label">Steam Accounts</span></a>
+    <a href="cloudgaming.html">☁️ <span class="label">Cloud Gaming</span></a>
+<a href="sports-tv.html">📺 <span class="label">Sports TV</span></a>
+    <a href="livescores.html">📊 <span class="label">Live Scores</span></a>
+    <a href="tournaments.html">🏆 <span class="label">Tournaments</span></a>
+    <a href="courses.html">🎓 <span class="label">Courses + AI</span></a>
+<a href="movies.html">🎬 <span class="label">Movies</span></a>
+    <a href="marketplace.html">🏪 <span class="label">Marketplace</span></a>
+    <a href="wishlist.html">❤️ <span class="label">Wishlist</span></a>
+    <a href="mygames.html">🕹️ <span class="label">My Games</span></a>
+    <a href="myorders.html">📦 <span class="label">My Orders</span></a>
+    <a href="requests.html">🔍 <span class="label">Requests</span></a>
+    <a href="profile.html">👤 <span class="label">Profile</span></a>
+    <a href="health.html">🩺 <span class="label">Health Support</span></a>
+    <a href="cart.html">🛒 <span class="label">Kikapu</span> <span class="cart-badge" id="cartCount">0</span></a>
+    <a href="contact.html">☎ <span class="label">Contact</span></a>
   </div>
 </div>
 
-<script src="zp-i18n.js"></script>
-<script src="zoneplay-shell.js"></script>
-<script src="app.js"></script>
-<script>
-(function () {
-  'use strict';
+  <div class="main">
+    <div class="topbar">
+      <a href="login.html" class="btn-login">🔐 Login</a>
+    </div>
 
-  var params = new URLSearchParams(location.search);
-  var ref = params.get('ref') || params.get('token') || params.get('orderId') || params.get('tx_ref') || '';
-  var paypalToken = params.get('token') || params.get('PayerID') || '';
-  var token = localStorage.getItem('gamehubToken') || '';
-  var polls = 0;
-  var maxPolls = 40; // ~2 min at 3s
 
-  var el = {
-    spin: document.getElementById('suSpin'),
-    icon: document.getElementById('suIcon'),
-    title: document.getElementById('suTitle'),
-    desc: document.getElementById('suDesc'),
-    ref: document.getElementById('suRef'),
-    line: document.getElementById('suLine'),
-    steps: document.getElementById('suSteps'),
-    stepsList: document.getElementById('suStepsList'),
-    actions: document.getElementById('suActions')
-  };
+  <section class="success-page">
+    <div class="success-box">
+      <div class="success-icon">✅</div>
+      <h1>MALIPO YAMEFIKA!</h1>
+      <p id="successMsg">Asante kwa kununua!</p>
+      <div id="orderSummary" class="order-summary"></div>
+      <div id="dlBox" aria-live="polite"></div>
+      <p class="success-note">💡 Una tatizo la download? Wasiliana nasi kwa WhatsApp.</p>
+      <a href="myorders.html" class="btn-primary">📦 My Orders</a>
+      <a href="shop.html" class="btn-secondary">🛒 Endelea Kununua</a>
+    </div>
+  </section>
 
-  if (ref) {
-    el.ref.textContent = 'Order: ' + ref;
-    el.ref.hidden = false;
-  }
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>🎮 LIFEISGAMETZ</h3>
+        <p>Duka la gaming la Tanzania: game keys, top-ups, gift cards na rental.</p>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html">Kikapu</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>📱 +255 786 095 758</p>
+        <p>📧 lifeisgametz@gmail.com</p>
+        <p>💬 <a href="https://wa.me/255786095758" target="_blank">WhatsApp Support</a></p>
+      </div>
+    </div>
+    <p class="copyright">© 2026 LIFEISGAMETZ. Haki zote zimehifadhiwa.</p>
+  </footer>
 
-  function setState(kind, title, desc, steps) {
-    el.spin.style.display = kind === 'wait' ? 'block' : 'none';
-    el.icon.hidden = kind === 'wait';
-    el.icon.className = 'su-icon ' + kind;
-    el.icon.textContent = kind === 'ok' ? '✅' : kind === 'bad' ? '❌' : '⏳';
-    el.title.textContent = title;
-    el.desc.textContent = desc;
-    if (steps && steps.length) {
-      el.steps.hidden = false;
-      el.stepsList.innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
-    } else {
-      el.steps.hidden = true;
-    }
-  }
+  </div>
 
-  function setActions(btns) {
-    el.actions.innerHTML = btns.map(function (b) {
-      if (b.href) return '<a class="zp-btn' + (b.ghost ? ' ghost' : '') + '" href="' + b.href + '">' + b.label + '</a>';
-      return '<button type="button" class="zp-btn' + (b.ghost ? ' ghost' : '') + '" id="' + (b.id || '') + '">' + b.label + '</button>';
-    }).join('');
-  }
+  <script src="app.js"></script>
+  <script src="chat.js"></script>
 
-  function clearCartBackup() {
-    localStorage.removeItem('gamehubCartBackup');
-    localStorage.removeItem('gamehubPayPalOrder');
-  }
+  <script>
+    const lastOrder = JSON.parse(localStorage.getItem('gamehubLastOrder') || 'null');
+    const summary = document.getElementById('orderSummary');
+    if (lastOrder) {
+      summary.innerHTML = lastOrder.items.map(i =>
+        `<p>${i.emoji} ${i.name} × ${i.qty} — ${(i.num * i.qty).toLocaleString()} TZS</p>`
+      ).join('') + `<p class="order-total">Jumla: ${lastOrder.total.toLocaleString()} TZS</p>`;
 
-  function restoreCart() {
-    var bak = localStorage.getItem('gamehubCartBackup');
-    if (bak) {
-      localStorage.setItem('gamehubCart', bak);
-      localStorage.removeItem('gamehubCartBackup');
-      if (window.ZP && ZP.updateCartBadge) ZP.updateCartBadge();
-    }
-  }
-
-  async function checkStatus() {
-    polls++;
-    el.line.textContent = 'Inahakiki... (' + polls + ')';
-
-    // Try ClickPesa status
-    if (ref) {
-      try {
-        var urls = [
-          '/api/clickpesa/status?ref=' + encodeURIComponent(ref),
-          '/api/clickpesa-check/' + encodeURIComponent(ref),
-          '/api/orders/status?ref=' + encodeURIComponent(ref)
-        ];
-        for (var i = 0; i < urls.length; i++) {
-          var res = await fetch(urls[i], {
-            headers: token ? { Authorization: 'Bearer ' + token } : {}
-          });
-          if (res.status === 404) continue;
-          var data = await res.json().catch(function () { return {}; });
-          var st = (data.status || data.paymentStatus || '').toString().toUpperCase();
-          if (data.success === true && (st === 'SUCCESS' || st === 'SETTLED' || st === 'SUCCESSFUL' || st === 'PAID' || data.status === 'successful')) {
-            onSuccess(data);
-            return;
-          }
-          if (st === 'FAILED' || st === 'CANCELLED' || data.status === 'failed') {
-            onFail(data.message || 'Malipo yameshindikana.');
-            return;
-          }
-          // still pending
-          break;
-        }
-      } catch (e) {}
-    }
-
-    // PayPal return: try capture
-    if (paypalToken || params.get('PayerID')) {
-      try {
-        var pr = await fetch('/api/paypal/capture', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token ? { Authorization: 'Bearer ' + token } : {})
-          },
-          body: JSON.stringify({
-            orderId: ref || params.get('token'),
-            payerId: params.get('PayerID'),
-            token: params.get('token')
-          })
+      // ⏱️ Kama order ilikuwa na rental — anza timer
+      const rentals = lastOrder.items.filter(i => i.rentalMinutes);
+      if (rentals.length) {
+        let stored = JSON.parse(localStorage.getItem('gamehubRentals') || '[]');
+        rentals.forEach(r => {
+          stored.push({ name: r.name, minutes: r.rentalMinutes, endTime: Date.now() + r.rentalMinutes * 60000 });
         });
-        var pd = await pr.json().catch(function () { return {}; });
-        if (pr.ok && (pd.success || pd.status === 'COMPLETED' || pd.status === 'successful')) {
-          onSuccess(pd);
-          return;
+        localStorage.setItem('gamehubRentals', JSON.stringify(stored));
+        summary.innerHTML += '<p style="color:#00e5ff; margin-top:8px;">⏱️ Timer yako imeanza! Angalia <a href="mygames.html">My Games</a>.</p>';
+      }
+    } else {
+      summary.innerHTML = '<p>Hakuna order mpya.</p>';
+    }
+
+    // 📦 Baada ya malipo: tunaonyesha download MOJA kuu; faili nyingine zote ziko My Orders
+    (function(){
+      const token = localStorage.getItem('gamehubToken');
+      if (!lastOrder || !lastOrder.tx_ref || !token) return;
+      const msgEl = document.getElementById('successMsg'), box = document.getElementById('dlBox');
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let tries = 0;
+      function show(o){
+        if (o.status === 'successful') {
+          msgEl.textContent = 'Malipo yamethibitishwa! Asante kwa kununua.';
+          const rows = (o.items || []).filter(i => !i.rentalMinutes).map(i => {
+            const files = ZPFiles(i), n = files.length;
+            if (!n && i.accountUser) return '<div class="order-summary" style="margin-top:10px"><p><b>' + esc(i.name) + '</b></p><p>🔐 Taarifa za akaunti yako ziko kwenye <a href="myorders.html">My Orders</a>.</p></div>';
+            if (!n) return '';
+            const others = files.slice(1).map(f => esc(f.label)).join(', ');
+            return '<div class="order-summary" style="margin-top:10px"><p><b>' + esc(i.name) + '</b></p>' +
+              '<a class="btn-primary" href="' + esc(files[0].url) + '" target="_blank" rel="noopener noreferrer">⬇️ Download sasa' + (n > 1 ? ' (' + esc(files[0].label) + ')' : '') + '</a>' +
+              (n > 1 ? '<p style="margin-top:10px;color:#ffd166">📦 Una faili ' + (n - 1) + ' nyingine (' + others + '). Zipo kwenye <a href="myorders.html"><b>My Orders</b></a> — nenda huko upate faili zote kabla ya kuanza kucheza.</p>' : '<p style="margin-top:8px;color:#9db0da">Unaweza kuipata tena wakati wowote kwenye <a href="myorders.html">My Orders</a>.</p>') + '</div>';
+          }).join('');
+          box.innerHTML = rows;
+        } else if (o.status === 'pending_manual') {
+          msgEl.textContent = 'Tumepokea ripoti ya malipo yako.';
+          box.innerHTML = '<div class="order-summary" style="margin-top:10px"><p>⏳ Admin akithibitisha malipo, download yako itaonekana kwenye <a href="myorders.html"><b>My Orders</b></a>.</p></div>';
+        } else if (o.status === 'rejected') {
+          msgEl.textContent = 'Malipo hayakuthibitishwa.';
+          box.innerHTML = '<div class="order-summary" style="margin-top:10px"><p>❌ ' + esc(o.rejectReason || 'Malipo hayakuthibitika') + '. Wasiliana nasi WhatsApp ukiwa na tx ref: <b>' + esc(o.tx_ref) + '</b>.</p></div>';
+        } else if (/^pending/.test(o.status)) {
+          msgEl.textContent = 'Tunasubiri uthibitisho wa malipo yako…';
+          box.innerHTML = '<div class="order-summary" style="margin-top:10px"><p>⏳ Malipo yakithibitishwa, download itaonekana hapa na kwenye <a href="myorders.html"><b>My Orders</b></a>. Kama pesa imekatwa, <b>usilipe tena</b>.</p></div>';
+          if (++tries < 60) setTimeout(load, 5000);
         }
-      } catch (e) {}
-    }
+      }
+      function load(){
+        fetch('/api/my-orders', { headers: { 'Authorization': token } }).then(r => r.json()).then(d => {
+          const o = (d.orders || []).find(x => x.tx_ref === lastOrder.tx_ref); if (o) show(o);
+        }).catch(() => {});
+      }
+      load();
+    })();
+  </script>
 
-    if (polls >= maxPolls) {
-      setState('wait', 'Bado tunangoja uthibitisho',
-        'Malipo yanaweza kuchukua dakika chache. Angalia My Orders baadaye — oda itaonekana automatic ikithibitishwa.',
-        [
-          'Fungua My Orders kuona hali ya sasa',
-          'Usilipie tena hadi uone kama oda imefika',
-          'Kama muda mrefu umepita, wasiliana support na Order ref'
-        ]);
-      setActions([
-        { label: '📦 My Orders', href: 'myorders.html' },
-        { label: '🏠 Home', href: 'index.html', ghost: true }
-      ]);
-      el.line.textContent = '';
-      return;
-    }
-
-    setTimeout(checkStatus, 3000);
-  }
-
-  function onSuccess(data) {
-    clearCartBackup();
-    localStorage.removeItem('gamehubCart');
-    if (window.ZP && ZP.updateCartBadge) ZP.updateCartBadge();
-
-    setState('ok', 'Malipo yamefanikiwa!',
-      'Asante. Bidhaa zako ziko tayari kwenye My Orders — download links au account credentials.',
-      [
-        'Nenda My Orders kupata faili / account',
-        'Hifadhi Order ref kwa kumbukumbu',
-        'Kuna tatizo? Wasiliana support na ref yako'
-      ]);
-    setActions([
-      { label: '📦 Fungua My Orders', href: 'myorders.html' },
-      { label: '🛍️ Endelea kununua', href: 'games.html', ghost: true }
-    ]);
-    el.line.textContent = '';
-    if (data.orderReference || data.tx_ref || data.orderId) {
-      el.ref.textContent = 'Order: ' + (data.orderReference || data.tx_ref || data.orderId);
-      el.ref.hidden = false;
-    }
-  }
-
-  function onFail(msg) {
-    restoreCart();
-    setState('bad', 'Malipo hayajakamilika',
-      msg || 'Jaribu tena au chagua njia nyingine ya malipo.',
-      [
-        'Cart yako imerejeshwa — unaweza kulipa tena',
-        'Hakikisha una salio la kutosha',
-        'Jaribu njia nyingine (M-Pesa, Mix by YAS, PayPal...)'
-      ]);
-    setActions([
-      { label: '🔄 Jaribu tena', href: 'checkout.html' },
-      { label: '📦 My Orders', href: 'myorders.html', ghost: true }
-    ]);
-    el.line.textContent = '';
-  }
-
-  // No ref at all — generic success hint (manual redirect)
-  if (!ref && !paypalToken && !params.get('PayerID')) {
-    setState('wait', 'Angalia My Orders',
-      'Kama umemaliza malipo, oda yako itaonekana kwenye My Orders baada ya uthibitisho.',
-      [
-        'Fungua My Orders',
-        'Subiri sekunde chache kama bado "inasubiri"',
-        'Usilipie mara mbili'
-      ]);
-    setActions([
-      { label: '📦 My Orders', href: 'myorders.html' },
-      { label: '🛒 Cart', href: 'cart.html', ghost: true }
-    ]);
-    el.spin.style.display = 'none';
-    el.icon.hidden = false;
-    return;
-  }
-
-  setState('wait', 'Tunahakiki malipo yako...',
-    'Subiri kidogo — usifunge ukurasa.',
-    null);
-  checkStatus();
-})();
-</script>
+  <script src="zoneplay-shell.js"></script>
+<script src="/zp-translate.js" defer></script>
 </body>
 </html>

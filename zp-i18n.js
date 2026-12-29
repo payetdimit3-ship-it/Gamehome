@@ -7,6 +7,7 @@
 
   const DICT = {
     sw: {
+      'trl.empty': 'Hakuna trailers bado', 'trl.empty.hint': 'Zikiongezwa zitaonekana hapa.', 'trl.cinema': 'Sinema',
       /* Nav */
       'nav.home': 'Home',
       'nav.games': 'Duka la Games',
@@ -164,6 +165,7 @@
     },
 
     en: {
+      'trl.empty': 'No trailers yet', 'trl.empty.hint': 'They will appear here once added.', 'trl.cinema': 'Cinema',
       /* Nav */
       'nav.home': 'Home',
       'nav.games': 'Games Store',
