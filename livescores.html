@@ -386,6 +386,9 @@
         data = await res2.json().catch(function () { return {}; });
       }
 
+      var warn = document.getElementById('lsWarn');
+      if (!warn) { warn = document.createElement('p'); warn.id = 'lsWarn'; warn.style.cssText = 'margin:12px;color:#fbbf24;text-align:center'; document.body.insertBefore(warn, document.body.firstChild); }
+      warn.textContent = data.message || ''; warn.hidden = !data.message;
       var matches = data.matches || data.fixtures || data.response || data.data || [];
       // Normalize if API-Football style
       if (matches.length && matches[0].fixture) {
@@ -459,5 +462,6 @@
 })();
 </script>
 <script src="/zp-translate.js" defer></script>
+<link rel="stylesheet" href="/zp-modern.css">
 </body>
 </html>

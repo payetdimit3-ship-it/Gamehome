@@ -6,4 +6,5 @@ function load(){api('/api/admin/mail').then(d=>{['hours','price','unlimited','in
 $('file').onchange=async()=>{const fd=new FormData();fd.append('file',$('file').files[0]);say('Inapakia...');const r=await fetch('/api/admin/upload/video',{method:'POST',headers:{Authorization:localStorage.getItem('gamehubToken')||''},body:fd});const d=await r.json();if(d.url){$('video').value=d.url;say('Video imepakiwa. Bonyeza Hifadhi.')}else say(d.error||'Imeshindikana')};
 $('save').onclick=()=>{const b={};['hours','price','unlimited','info','video','codes','uses'].forEach(k=>b[k]=$(k).value);api('/api/admin/mail',b).then(()=>{$('codes').value='';load()}).catch(e=>say(e.message))};
 load();
-</script></body></html>
+</script><link rel="stylesheet" href="/zp-modern.css">
+</body></html>
