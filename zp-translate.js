@@ -1,6 +1,7 @@
 /* Tafsiri SW <-> EN kwa maneno kamili. Kuongeza: "Kiswahili|English" kwenye mstari mpya. */
 (function(){
 if(window.zpTr) return; window.zpTr=1;
+if(/admin|management|staff/i.test(location.pathname)) return;   // Admin inabaki Kiswahili
 var P=`Zaidi|More
 ZAIDI|MORE
 Duka|Store
@@ -72,7 +73,7 @@ Zikiongezwa na admin zitaonekana hapa.|They will appear here once added.
 Unataka game ya kulipia?|Want a paid game?
 Tafuta free game…|Search free games…`.split('\n').map(function(l){return l.split('|')});
 var en={},sw={}; P.forEach(function(p){en[p[0]]=p[1]; if(!sw[p[1]]) sw[p[1]]=p[0];});
-var lang='sw'; try{lang=localStorage.getItem('zp_lang')||'sw'}catch(e){}
+var lang='en'; try{lang=localStorage.getItem('zp_lang')||'en'}catch(e){}
 var orig=new WeakMap(), done=new WeakMap(), ph=new WeakMap(), ai={sw:{},en:{}}, asked={sw:{},en:{}}, touched=false;
 function tr(o,need){var k=o.trim(); if(k.length<2||!/[A-Za-z]/.test(k)) return o; var d=lang==='en'?en:sw;
   var v=Object.prototype.hasOwnProperty.call(d,k)?d[k]:ai[lang][k];
@@ -92,7 +93,7 @@ function ask(need){
   fetch('/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:L,texts:list})})
    .then(function(r){return r.json()}).then(function(d){ Object.assign(ai[L],d.map||{}); run(); }).catch(function(){});
 }
-try{touched=!!localStorage.getItem('zp_lang')}catch(e){}
+touched=true;
 var b=document.createElement('button'); b.type='button';
 b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9999;padding:8px 12px;border-radius:20px;border:1px solid #22d3ee;background:#0b0b1a;color:#fff;font-weight:700';
 function label(){b.textContent=lang==='en'?'EN → SW':'SW → EN';}

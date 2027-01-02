@@ -59,8 +59,10 @@
     @media print { aside,.header-bar,.mobile-nav,.no-print { display:none !important; } body { background:#fff; color:#000; } .content { padding:0; } .card { border:none; padding:0; background:#fff; } }
     @media (max-width:980px) { .layout { grid-template-columns:1fr; } aside { display:none; } .mobile-nav { display:flex; } .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; } .content { padding:14px 12px 48px; } }
   </style>
+<link rel="stylesheet" href="zoneplay-full.css">
 </head>
 <body>
+<div class="main">
   <div class="layout">
     <aside>
       <div class="logo-box"><div class="logo-mark">v2</div><div><h1>Kifurushi Kikuu</h1><p>Zana Zote Zikifanya Kazi</p></div></div>
@@ -235,7 +237,9 @@
 
   <div class="toast" id="toast">Imekamilika!</div>
 
-  <script>
+  </div>
+<script src="/zoneplay-shell.js"></script>
+<script>
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2400); }
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -520,5 +524,6 @@ def process_video(inp: str, out: str = "out_9x16.mp4", model_name: str = "base")
     drawCsv(); drawCrm(); drawIdeas(); drawInv(); drawReels();
   </script>
 <script src="/zp-translate.js" defer></script>
+<link rel="stylesheet" href="/zp-modern.css">
 </body>
 </html>

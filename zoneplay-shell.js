@@ -60,7 +60,7 @@
   ZP.esc = function(x){ var d=document.createElement('div'); d.textContent = x==null?'':String(x); return d.innerHTML; };
 
   /* ---------- Navigation ---------- */
-  var NAV = [
+  var ALLNAV = [
     ['Home','index.html','home'], ['Store','shop.html','bag'], ['Games','categories.html','grid'],
     ['PSP Gaming','shop.html?cat=psp','gamepad'], ['PS2 Gaming','shop.html?cat=ps2','gamepad'], ['PS3 Gaming','shop.html?cat=ps3','gamepad'],
     ['Nintendo Switch','shop.html?cat=switch','gamepad'], ['Android Gaming','shop.html?cat=android','phone'], ['PC Gaming','shop.html?cat=pc','monitor'],
@@ -71,6 +71,9 @@
     ['AI Assistant','ai.html','bot'], ['Game Advisor (AI)','game-advisor.html','bot'], ['Wallet / Mpila','wallet.html','wallet'], ['Marketplace','marketplace.html','shop'], ['Wishlist','wishlist.html','heart'],
     ['Cart','cart.html','cart'], ['My Games / Library','mygames.html','book'], ['Profile','profile.html','user']
   ];
+  var pick=[['Home','index.html','home'],['Store','shop.html','bag'],['Cloud Gaming','cloudgaming.html','cloud'],['Free Games','free-games.html','download'],['Library','mygames.html','book'],['Deals','shop.html?sort=price','wallet'],['Community','community.html','chat'],['Support','contact.html','headset'],['Cart','cart.html','cart']];
+  var NAV = pick;
+
   var ADMIN_NAV = [
     ['Dashboard','overview','grid'], ['Command Center','command','bot'], ['Mauzo','orders','box'],
     ['Payments','payments','wallet'], ['Public Chat','publicchat','chat'], ['Wateja','customers','users'],
@@ -176,7 +179,7 @@
       side.innerHTML =
         '<a class="zp-brand" href="index.html">'+logoSvg()+'<span><b>LIFEIS<span>GAME</span>TZ</b><small>PLAY • LEARN • EARN</small></span></a>'+
         '<nav class="zp-nav">'+NAV.map(function(x){ return item(x[0],x[1],x[2], x[0]==='Cart'); }).join('')+
-        '<details class="zp-more"'+(MORE.some(function(m){return isActive(m[1],true);})?' open':'')+'><summary>ZAIDI</summary>'+MORE.map(function(x){ return item(x[0],x[1],x[2]); }).join('')+'</details></nav>'+
+        '<details class="zp-more"'+(MORE.some(function(m){return isActive(m[1],true);})?' open':'')+'><summary>ZAIDI</summary>'+ALLNAV.filter(function(x){return !pick.some(function(y){return y[1]===x[1];});}).concat(MORE).map(function(x){ return item(x[0],x[1],x[2]); }).join('')+'</details></nav>'+
         '<div class="zp-side-foot">'+(isAdmin?'<a href="admin.html">'+ZP.icon('settings')+'Admin Dashboard</a>':'')+'<a href="contact.html">'+ZP.icon('headset')+'Msaada</a></div>';
     }
 
@@ -190,6 +193,7 @@
         '<button class="zp-ibtn zp-mobile-search" id="zpSearchBtn" aria-label="Tafuta" style="display:none">'+ZP.icon('search')+'</button>'+
         '<button class="zp-ibtn hide-m" id="zpAiBtn" title="Uliza AI">'+ZP.icon('bot')+'<span>AI</span></button>'+
         '<div class=\"zp-notif\" id=\"zpNotif\"><button class=\"zp-ibtn\" id=\"zpNotifBtn\" aria-label=\"Taarifa\" aria-haspopup=\"true\">'+ZP.icon('bell')+'<b id=\"zpNotifN\" hidden>0</b></button><div class=\"zp-notif-pop\" id=\"zpNotifPop\" hidden></div></div>'+
+        '<a class="zp-ibtn hide-m" href="wishlist.html" aria-label="Wishlist">'+ZP.icon('heart')+'<span>Wishlist</span></a>'+
         '<a class="zp-ibtn" href="cart.html" aria-label="Kikapu">'+ZP.icon('cart')+'<b data-zpcart data-n="0">0</b></a>'+
         (user && user.wallet!=null ? '<a class="zp-ibtn zp-wallet hide-m" href="profile.html">'+ZP.icon('wallet')+'<strong>TSh '+Number(user.wallet).toLocaleString()+'</strong></a>' : '')+
         (user
@@ -368,3 +372,5 @@
   if(!window.ZPi18n){ var s=document.createElement('script'); s.src='/zp-i18n.js'; document.body.appendChild(s); }
 })();
 (function(){ if(!document.querySelector('script[src*="zp-translate"]')){ var s=document.createElement('script'); s.src='/zp-translate.js'; document.body.appendChild(s); } })();
+/* theme iwe ya mwisho kupakiwa */
+setTimeout(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='/zp-modern.css';document.head.appendChild(l);},0);

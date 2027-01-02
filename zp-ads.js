@@ -39,7 +39,11 @@
         document.body.appendChild(m);
         var left = d.seconds, total = d.seconds, done = false, timer;
         var N = m.querySelector('#admN'), B = m.querySelector('#admBar'), G = m.querySelector('#admGo');
-        function close() { clearInterval(timer); m.remove(); document.removeEventListener('keydown', onKey); }
+        var oldOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        var vid = m.querySelector('#admStage video');
+        if (vid) { var snd = document.createElement('button'); snd.type = 'button'; snd.className = 'adm-x'; snd.textContent = '🔇 Washa sauti';
+          snd.onclick = function () { vid.muted = !vid.muted; snd.textContent = vid.muted ? '🔇 Washa sauti' : '🔊 Zima sauti'; }; G.parentNode.insertBefore(snd, G.nextSibling); }
+        function close() { clearInterval(timer); document.body.style.overflow = oldOverflow; m.remove(); document.removeEventListener('keydown', onKey); }
         function onKey(e) { if (e.key === 'Escape') close(); }
         document.addEventListener('keydown', onKey);
         m.querySelector('#admClose').onclick = function () { close(); resolve(null); };
@@ -47,7 +51,8 @@
         timer = setInterval(function () {
           if (document.hidden) return;   // muda unahesabiwa tab ikiwa wazi
           left--; N.textContent = Math.max(0, left); B.style.width = Math.min(100, (total - left) / total * 100) + '%';
-          if (left <= 0) { clearInterval(timer); done = true; G.disabled = false; G.textContent = '⬇️ Pakua sasa'; }
+          if (left > 0) G.textContent = '⏳ Subiri sekunde ' + left;
+          else { clearInterval(timer); done = true; G.disabled = false; G.textContent = '⬇️ Pakua sasa'; G.click(); }   // link zinafunguka zenyewe
         }, 1000);
         G.onclick = function () {
           if (!done) return; G.disabled = true; G.textContent = '⏳ Inafungua…';

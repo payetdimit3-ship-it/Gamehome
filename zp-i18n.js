@@ -324,13 +324,13 @@
   };
 
   function t(key, lang) {
-    const L = lang || localStorage.getItem('zp_lang') || 'sw';
+    const L = lang || localStorage.getItem('zp_lang') || (/admin|management|staff/i.test(location.pathname)?'sw':'en');
     const dict = DICT[L] || DICT.sw;
     return dict[key] != null ? dict[key] : (DICT.sw[key] != null ? DICT.sw[key] : key);
   }
 
   function apply(lang) {
-    const L = lang || localStorage.getItem('zp_lang') || 'sw';
+    const L = lang || localStorage.getItem('zp_lang') || (/admin|management|staff/i.test(location.pathname)?'sw':'en');
     const dict = DICT[L] || DICT.sw;
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');

@@ -11,7 +11,7 @@
     b.onclick=function(){
       var items=[]; try{var q=new URLSearchParams(location.search).get('quick')||new URLSearchParams(location.search).get('buy'); var one=q?JSON.parse(localStorage.getItem('gamehubQuickBuy')||'null'):null; items=one?[one]:Object.values(JSON.parse(localStorage.getItem('gamehubCart')||'{}')||{})}catch(e){}
       var c=document.getElementById('couponInput'); b.disabled=true; msg.textContent='Inafungua malipo...';
-      fetch('/api/pay/'+m[0],{method:'POST',headers:{'Content-Type':'application/json',Authorization:localStorage.getItem('gamehubToken')||''},body:JSON.stringify({items:items,coupon:c?c.value:''})})
+      fetch('/api/pay/'+m[0],{method:'POST',headers:{'Content-Type':'application/json',Authorization:localStorage.getItem('gamehubToken')||''},body:JSON.stringify({items:items,coupon:c?c.value:'',phone:(document.getElementById('phone')||{}).value||''})})
        .then(function(r){return r.json()}).then(function(d){if(d.url) location.href=d.url; else {msg.textContent=d.error||'Imeshindikana'; b.disabled=false}})
        .catch(function(){msg.textContent='Hitilafu ya mtandao'; b.disabled=false});
     };

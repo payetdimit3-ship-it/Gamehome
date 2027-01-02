@@ -1,5 +1,9 @@
-<!DOCTYPE html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Cloud Email</title><link rel="stylesheet" href="/zp-gaming-theme.css"><style>body{background:#0b0b1a;color:#fff;font-family:system-ui;max-width:640px;margin:auto;padding:16px}section{border:1px solid #334;border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}input,textarea{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px}button{margin:4px}video{width:100%}pre{white-space:pre-wrap}</style></head><body><a href="/cloud-gaming.html" style="color:#22d3ee">← Cloud Gaming</a><h1>📧 Free Cloud Email</h1><p id="msg"></p>
+<!DOCTYPE html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Free Cloud Email</title><link rel="stylesheet" href="/zp-gaming-theme.css"><style>body{background:#0b0b1a;color:#fff;font-family:system-ui;max-width:640px;margin:auto;padding:16px}section{border:1px solid #334;border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}input,textarea{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px}button{margin:4px}video{width:100%}pre{white-space:pre-wrap}</style><link rel="stylesheet" href="zoneplay-full.css">
+</head><body>
+<div class="main"><a href="/cloud-gaming.html" style="color:#22d3ee">← Cloud Gaming</a><h1>📧 Free Cloud Email</h1><p id="msg"></p>
 <section id="act"></section><div id="boxes"></div><section><h3>Maelezo</h3><pre id="info"></pre><video id="vid" controls hidden></video></section>
+</div>
+<script src="/zoneplay-shell.js"></script>
 <script src="/zpmail-ui.js"></script><script>
 const $=i=>document.getElementById(i);let built=false,last='';
 function say(t){$('msg').textContent=t}
@@ -24,4 +28,6 @@ function load(){api('/api/mail').then(d=>{
   b.msgs.forEach(m=>{el('p',m.from+' — '+m.subject,s);if(m.code){el('h2','Code: '+m.code,s);el('button','Nakili code',s).onclick=()=>navigator.clipboard.writeText(m.code)}el('pre',m.text,s)})})
 }).catch(e=>{say(e.message);if(/Ingia/.test(e.message))location.href='/login.html'})}
 load();setInterval(()=>{if(!document.hidden)load()},7000);
-</script></body></html>
+</script><link rel="stylesheet" href="/zp-modern.css">
+<script src="/zp-translate.js" defer></script>
+</body></html>

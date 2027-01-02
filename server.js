@@ -1676,28 +1676,20 @@ app.get('/api/livescores', async (req, res) => {
   }
 
   try {
-    let url;
-    if (filter === 'live') {
-      url = `https://${host}/fixtures?live=all`;
-    } else if (filter === 'upcoming') {
-      url = `https://${host}/fixtures?next=30`;
-    } else if (filter === 'finished') {
-      const today = new Date().toISOString().slice(0, 10);
-      url = `https://${host}/fixtures?date=${today}&status=FT`;
-    } else {
-      const today = new Date().toISOString().slice(0, 10);
-      url = `https://${host}/fixtures?date=${today}`;
+    // Data halisi za leo/live kutoka API-Football. Cache inalinda kikomo cha maombi cha key yako.
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Dar_es_Salaam' }).format(new Date());
+    const q = filter === 'live' ? 'live=all' : 'date=' + today + '&timezone=Africa/Dar_es_Salaam';
+    const cache = global._scores || (global._scores = {});
+    let hit = cache[q];
+    if (!hit || Date.now() - hit.at > (filter === 'live' ? 60000 : 600000)) {
+      const r = await fetch(`https://${host}/fixtures?${q}`, { headers: { 'x-apisports-key': key, 'x-rapidapi-key': key, 'x-rapidapi-host': host }, signal: AbortSignal.timeout(15000) });
+      const d = await r.json();
+      const err = d.errors && Object.values(d.errors).join(' ') || (!r.ok && d.message);
+      if (err) { console.error('livescores:', err); return res.json({ success: false, matches: [], source: 'error', message: 'Live Score API: ' + String(err).slice(0, 200) }); }
+      hit = cache[q] = { at: Date.now(), list: d.response || [] };
     }
-    if (league) url += (url.includes('?') ? '&' : '?') + 'league=' + encodeURIComponent(league);
-
-    const r = await fetch(url, {
-      headers: {
-        'x-apisports-key': key,
-        'x-rapidapi-key': key,
-        'x-rapidapi-host': host
-      }
-    });
-    const data = await r.json();
+    const want = filter === 'upcoming' ? ['NS', 'TBD'] : filter === 'finished' ? ['FT', 'AET', 'PEN'] : null;
+    const data = { response: hit.list.filter(x => (!want || want.includes(x.fixture?.status?.short)) && (!league || String(x.league?.id) === String(league))) };
     const raw = data.response || [];
     const matches = raw.map(fx => ({
       id: fx.fixture && fx.fixture.id,
@@ -3117,6 +3109,7 @@ app.use((err, req, res, next) => {
 // ═══════════ START SERVER ═══════════
 require('./zpmail')(app, { readJson, writeJson, getUserByToken, requireAdmin });
 if (!TRACKED_FILES.includes('mail.json')) TRACKED_FILES.push('mail.json');
+if (!TRACKED_FILES.includes('translations.json')) TRACKED_FILES.push('translations.json');
 restoreFromSupabase()
   .then(() => ensureMediaBucket())
   .catch(err => console.error('☁️ Imeshindwa kurudisha data kutoka Supabase:', err.message))
